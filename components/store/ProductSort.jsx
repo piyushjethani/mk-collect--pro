@@ -8,6 +8,7 @@ export default function ProductSort({
   onOpenMobileFilter,
   viewMode = 'grid',
   onToggleViewMode,
+  activeFilterCount = 0,
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -24,15 +25,33 @@ export default function ProductSort({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-b border-rose-light/70 mb-6">
-      {/* Product count & Mobile filter button */}
+      {/* Filter Button & Product Count */}
       <div className="flex items-center gap-3">
         <button
+          type="button"
           onClick={onOpenMobileFilter}
-          className="lg:hidden flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-burgundy text-burgundy text-xs font-semibold hover:bg-blush transition-colors"
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-semibold shadow-xs transition-all duration-200 cursor-pointer ${
+            activeFilterCount > 0
+              ? 'bg-burgundy text-white border-burgundy hover:bg-deep-rose'
+              : 'border-burgundy/80 bg-white text-burgundy hover:bg-blush/60'
+          }`}
+          aria-label="Open filter pop-up"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" />
           <span>Filters</span>
+          {activeFilterCount > 0 && (
+            <span
+              className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                activeFilterCount > 0
+                  ? 'bg-white text-burgundy'
+                  : 'bg-burgundy text-white'
+              }`}
+            >
+              {activeFilterCount}
+            </span>
+          )}
         </button>
+
         <span className="text-xs sm:text-sm text-ink/70 font-medium">
           Showing <span className="font-bold text-ink">{totalProducts}</span> Products
         </span>
