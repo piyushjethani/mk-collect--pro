@@ -149,7 +149,7 @@ export default function ContactPage() {
               {/* 1-Click WhatsApp Button */}
               <div className="pt-2">
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  href={`https://wa.me/919829356967?text=${encodeURIComponent(
                     'Namaste! I would like to enquire about bridal couture outfits and boutique appointments.'
                   )}`}
                   target="_blank"

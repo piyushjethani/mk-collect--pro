@@ -223,7 +223,7 @@ export default function VideoShowcasePage() {
               {/* Concierge CTA */}
               <div className="mt-6 pt-4 border-t border-rose-light">
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  href={`https://wa.me/919829356967?text=${encodeURIComponent(
                     `Hello Muskan Collection, I saw the video "${activeVideo.title}" and would love to enquire about pricing and customization options.`
                   )}`}
                   target="_blank"

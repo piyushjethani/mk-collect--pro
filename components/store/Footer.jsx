@@ -18,7 +18,7 @@ export default function Footer({ settings }) {
   const shopName = settings?.shopName || 'Muskan Collection';
   const founderName = settings?.founderName || 'Piyush Jethani';
   const tagline = settings?.tagline || 'Elegance in Every Thread';
-  const phone = settings?.phone || '+91 98200 12345';
+  const phone = settings?.phone || '+91 98293 56967';
   const email = settings?.email || 'contact@muskancollection.com';
   const address = settings?.address || 'Shop No. 12-14, Heritage Couture Plaza, Fashion Street, Fort, Mumbai, Maharashtra 400001';
   const mapsEmbed = settings?.googleMapsEmbedUrl;

@@ -114,7 +114,7 @@ export default function ProductDetailView({ product }) {
     }\nPrice: ${formatINR(effectivePrice)}\nLink: ${pageUrl}`;
 
     window.open(
-      `https://wa.me/919820012345?text=${encodeURIComponent(message)}`,
+      `https://wa.me/919829356967?text=${encodeURIComponent(message)}`,
       '_blank'
     );
   };

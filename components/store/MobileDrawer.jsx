@@ -166,7 +166,7 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
           {/* Footer Contact Strip */}
           <div className="p-4 border-t border-rose-light bg-blush/30 space-y-2">
             <a
-              href="https://wa.me/919820012345?text=Hello%20Muskan%20Collection,%20I%20have%20an%20enquiry"
+              href="https://wa.me/919829356967?text=Hello%20Muskan%20Collection,%20I%20have%20an%20enquiry"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
@@ -175,7 +175,7 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
               <span>WhatsApp Us</span>
             </a>
             <a
-              href="tel:+919820012345"
+              href="tel:+919829356967"
               className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-burgundy text-burgundy hover:bg-blush text-xs font-semibold transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />

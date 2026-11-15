@@ -156,7 +156,7 @@ export default function AboutUsPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
-              href={`https://wa.me/919876543210?text=${encodeURIComponent(
+              href={`https://wa.me/919829356967?text=${encodeURIComponent(
                 'Namaste Piyush ji! I would like to schedule a personal bridal styling consultation.'
               )}`}
               target="_blank"

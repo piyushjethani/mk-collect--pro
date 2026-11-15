@@ -23,7 +23,7 @@ export default function OrderSuccessPage() {
 
   // WhatsApp click-to-chat URL with prefilled message
   const whatsappUrl = useMemo(() => {
-    const boutiquePhone = '919890146340'; // Muskan Collection WhatsApp
+    const boutiquePhone = '919829356967'; // Muskan Collection WhatsApp
     const message = `Hello Muskan Collection, I have just placed order #${orderNumber}. Please confirm my order details and dispatch timeline.`;
     return `https://wa.me/${boutiquePhone}?text=${encodeURIComponent(message)}`;
   }, [orderNumber]);
