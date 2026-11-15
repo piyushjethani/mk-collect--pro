@@ -101,7 +101,7 @@ export default function AdminVideosPage() {
     try {
       const res = await uploadToCloudinary(file);
       setFormData((prev) => ({ ...prev, [field]: res.url }));
-      toast.success(`${field === 'videoUrl' ? 'Video' : 'Thumbnail'} uploaded to Cloudinary`);
+      toast.success(`${field === 'videoUrl' ? 'Video' : 'Thumbnail'} uploaded successfully`);
     } catch (err) {
       console.error(err);
       toast.error('Upload failed');

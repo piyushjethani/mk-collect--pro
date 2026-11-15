@@ -56,8 +56,16 @@ export default function AdminMediaPage() {
     setIsUploading(true);
     try {
       const uploadPromises = files.map((file) => uploadToCloudinary(file));
-      await Promise.all(uploadPromises);
-      toast.success(`Successfully uploaded ${files.length} asset(s) to Cloudinary!`);
+      const results = await Promise.all(uploadPromises);
+      const hasLocal = results.some((r) => r.provider === 'local');
+      if (hasLocal) {
+        toast.info(
+          `Uploaded ${files.length} asset(s) to local storage. (Check Cloudinary Cloud Name in .env to upload to your cloud)`,
+          { duration: 6000 }
+        );
+      } else {
+        toast.success(`Successfully uploaded ${files.length} asset(s) to Cloudinary!`);
+      }
       loadMedia();
     } catch (err) {
       console.error('Upload error:', err);

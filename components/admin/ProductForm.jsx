@@ -152,7 +152,15 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
       }));
 
       setImages([...images, ...newImages]);
-      toast.success(`Uploaded ${results.length} images to Cloudinary successfully!`);
+      const hasLocalFallback = results.some((r) => r.provider === 'local');
+      if (hasLocalFallback) {
+        toast.info(
+          `Uploaded ${results.length} image(s) to local storage. (To save directly to Cloudinary, check your Cloud Name in Cloudinary console)`,
+          { duration: 6000 }
+        );
+      } else {
+        toast.success(`Uploaded ${results.length} images to Cloudinary successfully!`);
+      }
     } catch (err) {
       console.error('Cloudinary upload error:', err);
       toast.error('Upload failed. Please check Cloudinary configuration.');

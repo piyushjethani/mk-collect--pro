@@ -102,6 +102,7 @@ export const uploadToCloudinary = async (file) => {
       publicId: cldData.public_id,
       width: cldData.width,
       height: cldData.height,
+      provider: 'cloudinary',
     };
   } catch (directErr) {
     console.warn('[Admin Media] Direct client upload failed, routing through backend upload:', directErr.message);
@@ -120,6 +121,8 @@ export const uploadToCloudinary = async (file) => {
       publicId: resData.publicId,
       width: resData.width,
       height: resData.height,
+      provider: resData.provider || 'local',
+      warning: resData.warning,
     };
   }
 };
