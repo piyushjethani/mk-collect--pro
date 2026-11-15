@@ -126,7 +126,7 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -398,7 +398,7 @@ export default function AdminSettingsPage() {
               Google Maps Directions Link
             </label>
             <input
-              type="url"
+              type="text"
               name="googleMapsDirectionsUrl"
               value={form.googleMapsDirectionsUrl}
               onChange={handleChange}
@@ -419,7 +419,7 @@ export default function AdminSettingsPage() {
             <div>
               <label className="text-xs font-semibold text-stone-700 block mb-1">Instagram URL</label>
               <input
-                type="url"
+                type="text"
                 name="instagramUrl"
                 value={form.instagramUrl}
                 onChange={handleChange}
@@ -430,7 +430,7 @@ export default function AdminSettingsPage() {
             <div>
               <label className="text-xs font-semibold text-stone-700 block mb-1">Facebook URL</label>
               <input
-                type="url"
+                type="text"
                 name="facebookUrl"
                 value={form.facebookUrl}
                 onChange={handleChange}
@@ -441,7 +441,7 @@ export default function AdminSettingsPage() {
             <div>
               <label className="text-xs font-semibold text-stone-700 block mb-1">YouTube URL</label>
               <input
-                type="url"
+                type="text"
                 name="youtubeUrl"
                 value={form.youtubeUrl}
                 onChange={handleChange}
@@ -452,7 +452,7 @@ export default function AdminSettingsPage() {
             <div>
               <label className="text-xs font-semibold text-stone-700 block mb-1">Pinterest URL</label>
               <input
-                type="url"
+                type="text"
                 name="pinterestUrl"
                 value={form.pinterestUrl}
                 onChange={handleChange}

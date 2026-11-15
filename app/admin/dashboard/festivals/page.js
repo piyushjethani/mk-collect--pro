@@ -453,7 +453,7 @@ export default function AdminFestivalsOccasionsPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="text-xs font-semibold text-stone-700 block mb-1">Name *</label>
                 <input
@@ -488,8 +488,8 @@ export default function AdminFestivalsOccasionsPage() {
                 </label>
                 <div className="flex gap-2">
                   <input
-                    type="url"
-                    placeholder="https://... or upload"
+                    type="text"
+                    placeholder="https://... or /uploads/... from device"
                     value={activeTab === 'festivals' ? formData.banner || '' : formData.image || ''}
                     onChange={(e) =>
                       setFormData({

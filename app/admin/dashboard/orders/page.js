@@ -505,7 +505,7 @@ export default function AdminOrdersPage() {
                     />
                   </div>
                   <input
-                    type="url"
+                    type="text"
                     value={trackingUrl}
                     onChange={(e) => setTrackingUrl(e.target.value)}
                     placeholder="Courier Tracking URL (optional)"

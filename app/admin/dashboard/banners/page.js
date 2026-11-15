@@ -324,7 +324,7 @@ export default function AdminBannersPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
               <div>
                 <label className="text-xs font-semibold text-stone-700 block mb-1">
                   Banner Title *
@@ -357,9 +357,9 @@ export default function AdminBannersPage() {
                 </label>
                 <div className="flex gap-2">
                   <input
-                    type="url"
+                    type="text"
                     required
-                    placeholder="https://... or upload from device"
+                    placeholder="https://... or /uploads/... from device"
                     value={formData.imageUrl}
                     onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
                     className="flex-1 text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"

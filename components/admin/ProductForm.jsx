@@ -305,7 +305,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {/* Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-rose-light/70">
         <div className="flex items-center gap-3">
@@ -761,10 +761,10 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
           {/* Image URL fallback */}
           <div className="flex gap-2">
             <input
-              type="url"
+              type="text"
               value={manualImageUrl}
               onChange={(e) => setManualImageUrl(e.target.value)}
-              placeholder="Or paste external image URL (e.g. Unsplash / Cloudinary)"
+              placeholder="Or paste image URL (e.g. /uploads/... or https://...)"
               className="flex-1 px-4 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
             />
             <button

@@ -407,7 +407,7 @@ export default function AdminCategoriesPage() {
               {editingCategory ? 'Edit Category' : 'Create New Category'}
             </h3>
 
-            <form onSubmit={handleSaveCategory} className="space-y-4">
+            <form onSubmit={handleSaveCategory} noValidate className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-deep-rose mb-1">
                   Category Name <span className="text-burgundy">*</span>
@@ -440,10 +440,10 @@ export default function AdminCategoriesPage() {
                   Arch Image URL
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   value={categoryImage}
                   onChange={(e) => setCategoryImage(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="https://... or /uploads/..."
                   className="w-full px-3.5 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
                 />
               </div>
