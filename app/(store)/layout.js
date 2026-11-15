@@ -3,6 +3,7 @@ import AnnouncementBar from '@/components/store/AnnouncementBar';
 import Header from '@/components/store/Header';
 import Footer from '@/components/store/Footer';
 import MobileBottomNav from '@/components/store/MobileBottomNav';
+import CartDrawer from '@/components/store/CartDrawer';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,6 +78,9 @@ export default async function StoreLayout({ children }) {
 
       {/* Mobile Sticky Tab Navigation */}
       <MobileBottomNav />
+
+      {/* Slide-over Mini Cart */}
+      <CartDrawer />
     </div>
   );
 }
