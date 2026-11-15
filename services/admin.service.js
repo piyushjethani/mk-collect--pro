@@ -165,11 +165,208 @@ export const getAdminSizes = async () => {
 };
 
 export const getAdminFestivals = async () => {
-  const res = await api.get('/festivals');
+  const res = await api.get('/admin/festivals');
+  return res.data;
+};
+
+export const createAdminFestival = async (payload) => {
+  const res = await api.post('/admin/festivals', payload);
+  return res.data;
+};
+
+export const updateAdminFestival = async (id, payload) => {
+  const res = await api.put(`/admin/festivals/${id}`, payload);
+  return res.data;
+};
+
+export const deleteAdminFestival = async (id) => {
+  const res = await api.delete(`/admin/festivals/${id}`);
   return res.data;
 };
 
 export const getAdminOccasions = async () => {
-  const res = await api.get('/occasions');
+  const res = await api.get('/admin/occasions');
+  return res.data;
+};
+
+export const createAdminOccasion = async (payload) => {
+  const res = await api.post('/admin/occasions', payload);
+  return res.data;
+};
+
+export const updateAdminOccasion = async (id, payload) => {
+  const res = await api.put(`/admin/occasions/${id}`, payload);
+  return res.data;
+};
+
+export const deleteAdminOccasion = async (id) => {
+  const res = await api.delete(`/admin/occasions/${id}`);
+  return res.data;
+};
+
+// Orders
+export const getAdminOrders = async (params = {}) => {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, val]) => {
+    if (val !== undefined && val !== null && val !== '') {
+      query.append(key, val);
+    }
+  });
+  const res = await api.get(`/admin/orders?${query.toString()}`);
+  return res;
+};
+
+export const getAdminOrderById = async (id) => {
+  const res = await api.get(`/admin/orders/${id}`);
+  return res.data;
+};
+
+export const updateOrderStatus = async (id, status, notes) => {
+  const res = await api.patch(`/admin/orders/${id}/status`, { status, notes });
+  return res.data;
+};
+
+export const updateOrderTracking = async (id, trackingData) => {
+  const res = await api.patch(`/admin/orders/${id}/tracking`, trackingData);
+  return res.data;
+};
+
+export const updateOrderNotes = async (id, internalNotes) => {
+  const res = await api.patch(`/admin/orders/${id}/notes`, { internalNotes });
+  return res.data;
+};
+
+// Customers
+export const getAdminCustomers = async (params = {}) => {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, val]) => {
+    if (val !== undefined && val !== null && val !== '') {
+      query.append(key, val);
+    }
+  });
+  const res = await api.get(`/admin/customers?${query.toString()}`);
+  return res;
+};
+
+export const getAdminCustomerById = async (id) => {
+  const res = await api.get(`/admin/customers/${id}`);
+  return res.data;
+};
+
+// Enquiries
+export const getAdminEnquiries = async (params = {}) => {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, val]) => {
+    if (val !== undefined && val !== null && val !== '') {
+      query.append(key, val);
+    }
+  });
+  const res = await api.get(`/admin/enquiries?${query.toString()}`);
+  return res;
+};
+
+export const updateEnquiryStatus = async (id, status, internalNotes) => {
+  const res = await api.patch(`/admin/enquiries/${id}`, { status, internalNotes });
+  return res.data;
+};
+
+export const deleteEnquiry = async (id) => {
+  const res = await api.delete(`/admin/enquiries/${id}`);
+  return res.data;
+};
+
+// Coupons
+export const getAdminCoupons = async () => {
+  const res = await api.get('/admin/coupons');
+  return res.data;
+};
+
+export const createAdminCoupon = async (payload) => {
+  const res = await api.post('/admin/coupons', payload);
+  return res.data;
+};
+
+export const updateAdminCoupon = async (id, payload) => {
+  const res = await api.put(`/admin/coupons/${id}`, payload);
+  return res.data;
+};
+
+export const deleteAdminCoupon = async (id) => {
+  const res = await api.delete(`/admin/coupons/${id}`);
+  return res.data;
+};
+
+// Banners
+export const getAdminBanners = async () => {
+  const res = await api.get('/admin/banners');
+  return res.data;
+};
+
+export const createAdminBanner = async (payload) => {
+  const res = await api.post('/admin/banners', payload);
+  return res.data;
+};
+
+export const updateAdminBanner = async (id, payload) => {
+  const res = await api.put(`/admin/banners/${id}`, payload);
+  return res.data;
+};
+
+export const deleteAdminBanner = async (id) => {
+  const res = await api.delete(`/admin/banners/${id}`);
+  return res.data;
+};
+
+// Videos
+export const getAdminVideos = async () => {
+  const res = await api.get('/admin/videos');
+  return res.data;
+};
+
+export const createAdminVideo = async (payload) => {
+  const res = await api.post('/admin/videos', payload);
+  return res.data;
+};
+
+export const updateAdminVideo = async (id, payload) => {
+  const res = await api.put(`/admin/videos/${id}`, payload);
+  return res.data;
+};
+
+export const deleteAdminVideo = async (id) => {
+  const res = await api.delete(`/admin/videos/${id}`);
+  return res.data;
+};
+
+// Reviews
+export const getAdminReviews = async (params = {}) => {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, val]) => {
+    if (val !== undefined && val !== null && val !== '') {
+      query.append(key, val);
+    }
+  });
+  const res = await api.get(`/admin/reviews?${query.toString()}`);
+  return res;
+};
+
+export const updateAdminReview = async (id, isApproved) => {
+  const res = await api.patch(`/admin/reviews/${id}`, { isApproved });
+  return res.data;
+};
+
+export const deleteAdminReview = async (id) => {
+  const res = await api.delete(`/admin/reviews/${id}`);
+  return res.data;
+};
+
+// Shop Settings
+export const getShopSettings = async () => {
+  const res = await api.get('/settings');
+  return res.data;
+};
+
+export const updateShopSettings = async (payload) => {
+  const res = await api.put('/admin/settings', payload);
   return res.data;
 };

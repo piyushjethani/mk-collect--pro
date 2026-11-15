@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   Package,
+  Boxes,
   Layers,
   Image as ImageIcon,
   ShoppingCart,
@@ -22,6 +23,8 @@ import {
   X,
   ChevronRight,
   Shield,
+  Sparkles,
+  Star,
 } from 'lucide-react';
 import { logout } from '@/services/auth.service';
 import { toast } from 'sonner';
@@ -29,14 +32,17 @@ import { toast } from 'sonner';
 const NAV_ITEMS = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
   { label: 'Products', href: '/admin/dashboard/products', icon: Package },
+  { label: 'Inventory', href: '/admin/dashboard/inventory', icon: Boxes },
   { label: 'Categories', href: '/admin/dashboard/categories', icon: Layers },
   { label: 'Media Library', href: '/admin/dashboard/media', icon: ImageIcon },
   { label: 'Orders', href: '/admin/dashboard/orders', icon: ShoppingCart },
   { label: 'Customers', href: '/admin/dashboard/customers', icon: Users },
   { label: 'Enquiries', href: '/admin/dashboard/enquiries', icon: MessageSquare },
   { label: 'Coupons', href: '/admin/dashboard/coupons', icon: Tag },
+  { label: 'Festivals & Occasions', href: '/admin/dashboard/festivals', icon: Sparkles },
   { label: 'Banners', href: '/admin/dashboard/banners', icon: Flag },
   { label: 'Videos', href: '/admin/dashboard/videos', icon: Video },
+  { label: 'Reviews', href: '/admin/dashboard/reviews', icon: Star },
   { label: 'Settings', href: '/admin/dashboard/settings', icon: Settings },
 ];
 
