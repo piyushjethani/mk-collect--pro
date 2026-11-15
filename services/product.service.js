@@ -11,6 +11,27 @@ export const getProducts = async (params = {}) => {
   return res;
 };
 
+export const getProductBySlug = async (slug) => {
+  const res = await api.get(`/products/${slug}`);
+  return res.data;
+};
+
+export const getProductFacets = async (category) => {
+  const query = category ? `?category=${category}` : '';
+  const res = await api.get(`/products/facets${query}`);
+  return res.data;
+};
+
+export const getSearchSuggestions = async (q) => {
+  const res = await api.get(`/products/search-suggestions?q=${encodeURIComponent(q)}`);
+  return res.data;
+};
+
+export const checkDeliveryPincode = async (pincode) => {
+  const res = await api.get(`/delivery/check?pincode=${pincode}`);
+  return res.data;
+};
+
 export const getNewArrivals = async (limit = 8) => {
   const res = await api.get(`/products?isNew=true&limit=${limit}`);
   return res.data;
