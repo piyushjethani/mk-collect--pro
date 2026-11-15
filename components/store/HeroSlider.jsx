@@ -58,15 +58,29 @@ export default function HeroSlider({ banners = [] }) {
           transition={{ duration: 0.9, ease: 'easeOut' }}
           className="absolute inset-0"
         >
-          {/* Background Image */}
-          <Image
-            src={current.imageUrl}
-            alt={current.title}
-            fill
-            className="object-cover object-top brightness-[0.78]"
-            priority={currentIndex === 0}
-            sizes="100vw"
-          />
+          {/* Background Image / Video */}
+          {current.type === 'VIDEO' && current.videoUrl ? (
+            <video
+              src={current.videoUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="w-full h-full object-cover brightness-[0.78]"
+            />
+          ) : current.imageUrl ? (
+            <Image
+              src={current.imageUrl}
+              alt={current.title}
+              fill
+              unoptimized={current.imageUrl.startsWith('/uploads')}
+              className="object-cover object-top brightness-[0.78]"
+              priority={currentIndex === 0}
+              sizes="100vw"
+            />
+          ) : (
+            <div className="w-full h-full bg-stone-900" />
+          )}
 
           {/* Luxury Rose-Gold Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-burgundy/30 to-transparent" />

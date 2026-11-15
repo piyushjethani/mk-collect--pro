@@ -29,22 +29,35 @@ export default function VideoShowcase({ videos = [] }) {
             </p>
           </div>
 
-          {/* 3 Video Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {videos.slice(0, 3).map((v) => (
+          {/* Video Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {videos.slice(0, 6).map((v) => (
               <div
                 key={v.id}
                 onClick={() => setActiveVideo(v)}
                 className="group relative aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-rose transition-all duration-300 border border-rose-light/70 bg-ink"
               >
-                {/* Thumbnail */}
-                <Image
-                  src={v.thumbnailUrl || 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80'}
-                  alt={v.title}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-700 brightness-[0.75]"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
+                {/* Thumbnail or Video Loop Preview */}
+                {v.thumbnailUrl ? (
+                  <Image
+                    src={v.thumbnailUrl}
+                    alt={v.title}
+                    fill
+                    unoptimized={v.thumbnailUrl.startsWith('/uploads')}
+                    className="object-cover group-hover:scale-105 transition-transform duration-700 brightness-[0.75]"
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                  />
+                ) : v.videoUrl ? (
+                  <video
+                    src={v.videoUrl}
+                    muted
+                    loop
+                    playsInline
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-[0.75]"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-stone-900" />
+                )}
 
                 {/* Gradient */}
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />

@@ -13,12 +13,12 @@ async function getHomeData() {
   try {
     const [bannersRes, settingsRes, categoriesRes, festivalsRes, newArrivalsRes, videosRes] =
       await Promise.allSettled([
-        fetch(`${apiUrl}/banners`, { next: { revalidate: 60 } }),
-        fetch(`${apiUrl}/settings`, { next: { revalidate: 60 } }),
-        fetch(`${apiUrl}/categories`, { next: { revalidate: 60 } }),
-        fetch(`${apiUrl}/festivals`, { next: { revalidate: 60 } }),
-        fetch(`${apiUrl}/products?isNew=true&limit=8`, { next: { revalidate: 60 } }),
-        fetch(`${apiUrl}/videos`, { next: { revalidate: 60 } }),
+        fetch(`${apiUrl}/banners`, { cache: 'no-store' }),
+        fetch(`${apiUrl}/settings`, { cache: 'no-store' }),
+        fetch(`${apiUrl}/categories`, { cache: 'no-store' }),
+        fetch(`${apiUrl}/festivals`, { cache: 'no-store' }),
+        fetch(`${apiUrl}/products?isNew=true&limit=8`, { cache: 'no-store' }),
+        fetch(`${apiUrl}/videos`, { cache: 'no-store' }),
       ]);
 
     const banners = bannersRes.status === 'fulfilled' && bannersRes.value.ok
