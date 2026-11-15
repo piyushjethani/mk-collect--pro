@@ -48,51 +48,80 @@ export const updateInventory = async (variantId, stock) => {
 // Cloudinary Direct Signed Uploads
 export const getUploadSignature = async () => {
   const res = await api.post('/admin/media/signature');
-  return res.data;
+  return res.data?.data || res.data;
 };
 
 export const uploadToCloudinary = async (file) => {
-  const sigData = await getUploadSignature();
-  const { signature, timestamp, apiKey, cloudName, folder } = sigData;
-
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('api_key', apiKey);
-  formData.append('timestamp', timestamp);
-  formData.append('signature', signature);
-  formData.append('folder', folder);
-
-  const resourceType = file.type.startsWith('video/') ? 'video' : 'image';
-  const uploadUrl = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
-
-  const uploadRes = await axios.post(uploadUrl, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
-
-  const cldData = uploadRes.data;
-
-  // Record into database
+  // 1. Try Direct Signed Upload to Cloudinary
   try {
-    await saveMediaRecord({
-      publicId: cldData.public_id,
+    const sigData = await getUploadSignature();
+    const signature = sigData?.signature;
+    const timestamp = sigData?.timestamp;
+    const apiKey = sigData?.apiKey;
+    const cloudName = sigData?.cloudName || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    const folder = sigData?.folder || 'muskancollection';
+
+    if (!signature || !apiKey || !cloudName) {
+      throw new Error('Incomplete signature received from server.');
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('api_key', apiKey);
+    formData.append('timestamp', timestamp);
+    formData.append('signature', signature);
+    formData.append('folder', folder);
+
+    const resourceType = file.type.startsWith('video/') ? 'video' : 'image';
+    const uploadUrl = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+
+    const uploadRes = await axios.post(uploadUrl, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    const cldData = uploadRes.data;
+
+    // Record into database
+    try {
+      await saveMediaRecord({
+        publicId: cldData.public_id,
+        url: cldData.secure_url || cldData.url,
+        type: resourceType === 'video' ? 'VIDEO' : 'IMAGE',
+        format: cldData.format,
+        size: cldData.bytes,
+        width: cldData.width,
+        height: cldData.height,
+        folder: cldData.folder || folder,
+      });
+    } catch (err) {
+      console.warn('[Admin Media] Could not record media to database:', err.message);
+    }
+
+    return {
       url: cldData.secure_url || cldData.url,
-      type: resourceType === 'video' ? 'VIDEO' : 'IMAGE',
-      format: cldData.format,
-      size: cldData.bytes,
+      publicId: cldData.public_id,
       width: cldData.width,
       height: cldData.height,
-      folder: cldData.folder || folder,
-    });
-  } catch (err) {
-    console.warn('[Admin Media] Could not record media to database:', err.message);
-  }
+    };
+  } catch (directErr) {
+    console.warn('[Admin Media] Direct client upload failed, routing through backend upload:', directErr.message);
 
-  return {
-    url: cldData.secure_url || cldData.url,
-    publicId: cldData.public_id,
-    width: cldData.width,
-    height: cldData.height,
-  };
+    // 2. Fallback to Backend Direct Upload (/api/admin/media/upload)
+    const backendFormData = new FormData();
+    backendFormData.append('file', file);
+
+    const backendRes = await api.post('/admin/media/upload', backendFormData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    const resData = backendRes.data?.data || backendRes.data;
+    return {
+      url: resData.url,
+      publicId: resData.publicId,
+      width: resData.width,
+      height: resData.height,
+    };
+  }
 };
 
 // Media Library
