@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 38 33% 97%;
+  --foreground: 0 0% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 13%;
+  --primary: 343 56% 39%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 343 56% 92%;
+  --secondary-foreground: 340 36% 38%;
+  --muted: 343 56% 96%;
+  --muted-foreground: 340 25% 45%;
+  --accent: 46 65% 52%;
+  --accent-foreground: 0 0% 13%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 343 35% 90%;
+  --input: 343 35% 90%;
+  --ring: 343 56% 39%;
+  --radius: 0.5rem;
+}
+
+body {
+  color: #222222;
+  background: #FAF8F5;
+  font-feature-settings: 'rlig' 1, 'calt' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom golden scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FCE8EF;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B76E79;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9B2C4B;
+}
+
+/* Selection highlight */
+::selection {
+  background-color: #F6DDE5;
+  color: #853E56;
+}

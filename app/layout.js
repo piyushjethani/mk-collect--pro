@@ -1,0 +1,31 @@
+import './globals.css';
+import { Toaster } from 'sonner';
+
+export const metadata = {
+  title: 'MUSKAN COLLECTION | Premium Ethnic & Western Wear',
+  description:
+    'Elegance in Every Thread - Luxury Indian lehengas, sarees, kurta sets, suits, gowns, and couture wear by Piyush Jethani since 2015.',
+  keywords: [
+    'Muskan Collection',
+    'Ethnic Wear',
+    'Lehengas',
+    'Sarees',
+    'Kurta Sets',
+    'Bridal Wear',
+    'Indian Couture',
+  ],
+  icons: {
+    icon: '/logo/logo.png',
+  },
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body className="font-sans min-h-screen bg-offwhite text-ink antialiased">
+        {children}
+        <Toaster position="top-right" richColors />
+      </body>
+    </html>
+  );
+}
