@@ -20,6 +20,10 @@ import {
   Tag,
   DollarSign,
   Info,
+  Video,
+  Film,
+  Play,
+  Check,
 } from 'lucide-react';
 import {
   getAdminCategories,
@@ -81,9 +85,11 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
   const [isTrending, setIsTrending] = useState(initialData?.isTrending || false);
   const [isFeatured, setIsFeatured] = useState(initialData?.isFeatured || false);
 
-  // Media
+  const MAX_IMAGES = 5;
+
+  // Media: Images (Max 5)
   const [images, setImages] = useState(
-    initialData?.images?.map((img) => ({
+    initialData?.images?.slice(0, 5).map((img) => ({
       url: img.url,
       altText: img.altText || '',
       colorId: img.colorId || null,
@@ -92,6 +98,19 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
     })) || []
   );
   const [manualImageUrl, setManualImageUrl] = useState('');
+
+  // Media: Product Video (1 Option)
+  const [productVideo, setProductVideo] = useState(
+    initialData?.videos?.[0]
+      ? {
+          url: initialData.videos[0].url,
+          thumbnail: initialData.videos[0].thumbnail || '',
+          title: initialData.videos[0].title || '',
+        }
+      : null
+  );
+  const [manualVideoUrl, setManualVideoUrl] = useState('');
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
 
   // Variants Matrix
   const [variants, setVariants] = useState(
@@ -133,14 +152,27 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
     fetchMeta();
   }, [categoryId]);
 
-  // Handle direct Cloudinary upload
+  // Handle direct Cloudinary upload for images (Enforce Max 5 Images)
   const handleFileUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
+    if (images.length >= MAX_IMAGES) {
+      toast.warning(`Maximum ${MAX_IMAGES} images allowed per product. Please remove an image before uploading more.`);
+      e.target.value = '';
+      return;
+    }
+
+    const remainingSlots = MAX_IMAGES - images.length;
+    const filesToUpload = files.slice(0, remainingSlots);
+
+    if (files.length > remainingSlots) {
+      toast.info(`Uploading first ${remainingSlots} image(s). Only ${MAX_IMAGES} images allowed per product.`);
+    }
+
     setIsUploading(true);
     try {
-      const uploadPromises = files.map((file) => uploadToCloudinary(file));
+      const uploadPromises = filesToUpload.map((file) => uploadToCloudinary(file));
       const results = await Promise.all(uploadPromises);
 
       const newImages = results.map((res, idx) => ({
@@ -151,7 +183,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
         displayOrder: images.length + idx,
       }));
 
-      setImages([...images, ...newImages]);
+      setImages((prev) => [...prev, ...newImages].slice(0, MAX_IMAGES));
       const hasLocalFallback = results.some((r) => r.provider === 'local');
       if (hasLocalFallback) {
         toast.info(
@@ -159,7 +191,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
           { duration: 6000 }
         );
       } else {
-        toast.success(`Uploaded ${results.length} images to Cloudinary successfully!`);
+        toast.success(`Uploaded ${results.length} image(s) to gallery successfully!`);
       }
     } catch (err) {
       console.error('Cloudinary upload error:', err);
@@ -172,18 +204,61 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
 
   const handleAddManualImage = () => {
     if (!manualImageUrl.trim()) return;
-    setImages([
-      ...images,
+    if (images.length >= MAX_IMAGES) {
+      toast.warning(`Maximum ${MAX_IMAGES} images allowed per product. Please remove an image first.`);
+      return;
+    }
+    setImages((prev) => [
+      ...prev,
       {
         url: manualImageUrl.trim(),
         altText: `${name || 'Product'} view`,
         colorId: null,
-        isPrimary: images.length === 0,
-        displayOrder: images.length,
+        isPrimary: prev.length === 0,
+        displayOrder: prev.length,
       },
-    ]);
+    ].slice(0, MAX_IMAGES));
     setManualImageUrl('');
     toast.info('Image added to gallery');
+  };
+
+  // Video Handlers (Enforce Max 1 Video Option)
+  const handleVideoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingVideo(true);
+    try {
+      const res = await uploadToCloudinary(file);
+      setProductVideo({
+        url: res.url,
+        thumbnail: '',
+        title: `${name || 'Product'} Video`,
+      });
+      toast.success('Product video uploaded successfully!');
+    } catch (err) {
+      console.error('Video upload error:', err);
+      toast.error('Video upload failed. Please try again or paste a video URL.');
+    } finally {
+      setIsUploadingVideo(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleAddManualVideo = () => {
+    if (!manualVideoUrl.trim()) return;
+    setProductVideo({
+      url: manualVideoUrl.trim(),
+      thumbnail: '',
+      title: `${name || 'Product'} Video`,
+    });
+    setManualVideoUrl('');
+    toast.info('Product video link attached');
+  };
+
+  const handleRemoveVideo = () => {
+    setProductVideo(null);
+    toast.info('Product video removed');
   };
 
   const handleSetPrimaryImage = (index) => {
@@ -275,7 +350,18 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
         isNew: Boolean(isNew),
         isTrending: Boolean(isTrending),
         isFeatured: Boolean(isFeatured),
-        images,
+        images: images.slice(0, MAX_IMAGES),
+        videos: productVideo
+          ? [
+              {
+                url: productVideo.url,
+                thumbnail: productVideo.thumbnail || null,
+                title: productVideo.title || `${name.trim()} Video`,
+                displayOrder: 0,
+              },
+            ]
+          : [],
+        videoUrl: productVideo?.url || null,
         variants: variants.map((v, i) => ({
           sku: v.sku.trim() || `${sku.toUpperCase()}-${i + 1}`,
           colorId: v.colorId || null,
@@ -715,106 +801,273 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
         </div>
       )}
 
-      {/* Tab 4: Imagery & Media */}
+      {/* Tab 4: Imagery & Media (Enforce Max 5 Images & 1 Video Option) */}
       {activeTab === 'media' && (
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-rose-light shadow-sm space-y-6">
-          <div>
-            <h3 className="font-serif text-base font-bold text-burgundy">
-              Ensemble Gallery (Cloudinary Signed Direct Upload)
-            </h3>
-            <p className="text-xs text-ink/70 mt-0.5">
-              Upload 3:4 portrait luxury images. The first or starred image is used as the primary catalog thumbnail.
-            </p>
-          </div>
-
-          {/* Cloudinary Upload Dropzone */}
-          <div className="border-2 border-dashed border-rose-light hover:border-burgundy rounded-2xl p-6 text-center transition-colors bg-blush/10">
-            <input
-              type="file"
-              id="file-upload"
-              multiple
-              accept="image/*,video/*"
-              onChange={handleFileUpload}
-              className="hidden"
-              disabled={isUploading}
-            />
-            <label
-              htmlFor="file-upload"
-              className="cursor-pointer flex flex-col items-center justify-center gap-2"
-            >
-              <div className="w-12 h-12 rounded-full bg-blush flex items-center justify-center text-burgundy shadow-sm">
-                {isUploading ? (
-                  <Loader2 className="w-6 h-6 animate-spin" />
-                ) : (
-                  <Upload className="w-6 h-6" />
-                )}
-              </div>
-              <span className="text-xs font-bold text-burgundy">
-                {isUploading ? 'Signing & Uploading to Cloudinary...' : 'Click to Upload Images or Videos'}
-              </span>
-              <span className="text-[11px] text-deep-rose/60">
-                Direct signed upload to Cloudinary cloud &ldquo;muskancollection&rdquo;
-              </span>
-            </label>
-          </div>
-
-          {/* Image URL fallback */}
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={manualImageUrl}
-              onChange={(e) => setManualImageUrl(e.target.value)}
-              placeholder="Or paste image URL (e.g. /uploads/... or https://...)"
-              className="flex-1 px-4 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={handleAddManualImage}
-              className="px-4 py-2 rounded-xl bg-burgundy hover:bg-deep-rose text-white text-xs font-semibold transition-colors"
-            >
-              Add URL
-            </button>
-          </div>
-
-          {/* Image Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
-            {images.map((img, idx) => (
-              <div
-                key={idx}
-                className={`relative aspect-[3/4] rounded-xl overflow-hidden border-2 bg-blush/20 group ${
-                  img.isPrimary ? 'border-burgundy shadow-md ring-2 ring-champagne' : 'border-rose-light'
-                }`}
-              >
-                <Image src={img.url} alt={img.altText || 'Product'} fill className="object-cover" />
-
-                {/* Primary Tag */}
-                {img.isPrimary && (
-                  <span className="absolute top-1.5 left-1.5 bg-burgundy text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider z-10">
-                    Primary
+        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-rose-light shadow-sm space-y-8">
+          {/* Section A: Images Gallery (Max 5 Images) */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-rose-light/60">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-serif text-base font-bold text-burgundy">
+                    Ensemble Gallery (Max 5 Images)
+                  </h3>
+                  <span
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      images.length >= MAX_IMAGES
+                        ? 'bg-burgundy text-white border-burgundy'
+                        : 'bg-blush text-burgundy border-rose-light'
+                    }`}
+                  >
+                    {images.length} / {MAX_IMAGES} {images.length >= MAX_IMAGES ? '(Limit Reached)' : 'Images'}
                   </span>
-                )}
+                </div>
+                <p className="text-xs text-ink/70 mt-0.5">
+                  Upload up to 5 luxury portrait views (3:4 aspect ratio). Star an image to set it as the primary catalog thumbnail.
+                </p>
+              </div>
+            </div>
 
-                {/* Actions overlay */}
-                <div className="absolute inset-0 bg-ink/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+            {/* Image Dropzone (Disabled when 5 images reached) */}
+            {images.length >= MAX_IMAGES ? (
+              <div className="rounded-2xl p-4 bg-blush/20 border border-rose-light text-center">
+                <p className="text-xs font-semibold text-burgundy">
+                  ✓ Maximum 5 images limit reached for this product.
+                </p>
+                <p className="text-[11px] text-ink/60 mt-0.5">
+                  To upload or attach a different image, click the trash icon on one of the existing images below.
+                </p>
+              </div>
+            ) : (
+              <div className="border-2 border-dashed border-rose-light hover:border-burgundy rounded-2xl p-6 text-center transition-colors bg-blush/10">
+                <input
+                  type="file"
+                  id="file-upload"
+                  multiple
+                  accept="image/*"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  disabled={isUploading || images.length >= MAX_IMAGES}
+                />
+                <label
+                  htmlFor="file-upload"
+                  className="cursor-pointer flex flex-col items-center justify-center gap-2"
+                >
+                  <div className="w-12 h-12 rounded-full bg-blush flex items-center justify-center text-burgundy shadow-sm">
+                    {isUploading ? (
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                    ) : (
+                      <Upload className="w-6 h-6" />
+                    )}
+                  </div>
+                  <span className="text-xs font-bold text-burgundy">
+                    {isUploading
+                      ? 'Signing & Uploading to Cloudinary...'
+                      : `Click to Upload Images (${MAX_IMAGES - images.length} slot${
+                          MAX_IMAGES - images.length > 1 ? 's' : ''
+                        } remaining)`}
+                  </span>
+                  <span className="text-[11px] text-deep-rose/60">
+                    Direct signed upload to Cloudinary or local storage (Max {MAX_IMAGES} photos)
+                  </span>
+                </label>
+              </div>
+            )}
+
+            {/* Image URL fallback */}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                disabled={images.length >= MAX_IMAGES}
+                value={manualImageUrl}
+                onChange={(e) => setManualImageUrl(e.target.value)}
+                placeholder={
+                  images.length >= MAX_IMAGES
+                    ? 'Maximum 5 images reached (remove an image below to add another)'
+                    : 'Or paste image URL (e.g. /uploads/... or https://...)'
+                }
+                className="flex-1 px-4 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none disabled:bg-gray-50 disabled:cursor-not-allowed"
+              />
+              <button
+                type="button"
+                disabled={images.length >= MAX_IMAGES}
+                onClick={handleAddManualImage}
+                className="px-4 py-2 rounded-xl bg-burgundy hover:bg-deep-rose text-white text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Add Image
+              </button>
+            </div>
+
+            {/* Image Grid */}
+            {images.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 pt-2">
+                {images.map((img, idx) => (
+                  <div
+                    key={idx}
+                    className={`relative aspect-[3/4] rounded-xl overflow-hidden border-2 bg-blush/20 group ${
+                      img.isPrimary
+                        ? 'border-burgundy shadow-md ring-2 ring-champagne'
+                        : 'border-rose-light'
+                    }`}
+                  >
+                    <Image
+                      src={img.url}
+                      alt={img.altText || `Product view ${idx + 1}`}
+                      fill
+                      className="object-cover"
+                    />
+
+                    {/* Primary Badge & Index */}
+                    <div className="absolute top-1.5 left-1.5 flex items-center gap-1 z-10">
+                      <span className="bg-ink/75 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">
+                        #{idx + 1}
+                      </span>
+                      {img.isPrimary && (
+                        <span className="bg-burgundy text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                          Primary
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Actions overlay */}
+                    <div className="absolute inset-0 bg-ink/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSetPrimaryImage(idx)}
+                        className="p-1.5 rounded-full bg-white text-burgundy hover:bg-champagne hover:text-ink transition-colors"
+                        title="Set as Primary"
+                      >
+                        <Star className="w-4 h-4 fill-current" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveImage(idx)}
+                        className="p-1.5 rounded-full bg-white text-red-600 hover:bg-red-600 hover:text-white transition-colors"
+                        title="Remove Image"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Section B: Product Video (1 Video Option) */}
+          <div className="space-y-4 pt-6 border-t border-rose-light/70">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-rose-light/60">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Video className="w-4 h-4 text-burgundy" />
+                  <h3 className="font-serif text-base font-bold text-burgundy">
+                    Product Video (1 Video Option)
+                  </h3>
+                  <span
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      productVideo
+                        ? 'bg-burgundy text-white border-burgundy'
+                        : 'bg-blush text-burgundy border-rose-light'
+                    }`}
+                  >
+                    {productVideo ? '1 / 1 Video Attached' : '0 / 1 Video Attached'}
+                  </span>
+                </div>
+                <p className="text-xs text-ink/70 mt-0.5">
+                  Attach 1 video to showcase fabric sheen, movement, silhouette drape, and twirl (Upload MP4/WebM or enter video URL).
+                </p>
+              </div>
+            </div>
+
+            {productVideo ? (
+              /* Attached Video Preview Card */
+              <div className="p-4 rounded-2xl border border-rose-light bg-blush/10 space-y-3">
+                <div className="flex flex-col md:flex-row gap-4 items-start">
+                  <div className="w-full md:w-72 aspect-video rounded-xl overflow-hidden bg-black relative border border-rose-light shadow-xs shrink-0">
+                    <video
+                      src={productVideo.url}
+                      controls
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 space-y-2 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-green-100 text-green-800">
+                        Active Video
+                      </span>
+                      <span className="text-xs font-semibold text-burgundy truncate">
+                        {productVideo.title || `${name || 'Product'} Video`}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-ink/70 break-all font-mono bg-white/70 p-2 rounded-lg border border-rose-light/60">
+                      {productVideo.url}
+                    </p>
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleRemoveVideo}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove Video</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Video Upload & URL Input */
+              <div className="space-y-3">
+                <div className="border-2 border-dashed border-rose-light hover:border-burgundy rounded-2xl p-6 text-center transition-colors bg-blush/10">
+                  <input
+                    type="file"
+                    id="video-upload"
+                    accept="video/*"
+                    onChange={handleVideoUpload}
+                    className="hidden"
+                    disabled={isUploadingVideo}
+                  />
+                  <label
+                    htmlFor="video-upload"
+                    className="cursor-pointer flex flex-col items-center justify-center gap-2"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-blush flex items-center justify-center text-burgundy shadow-sm">
+                      {isUploadingVideo ? (
+                        <Loader2 className="w-6 h-6 animate-spin" />
+                      ) : (
+                        <Film className="w-6 h-6" />
+                      )}
+                    </div>
+                    <span className="text-xs font-bold text-burgundy">
+                      {isUploadingVideo
+                        ? 'Uploading Video...'
+                        : 'Click to Upload 1 Product Video (MP4, WebM, MOV)'}
+                    </span>
+                    <span className="text-[11px] text-deep-rose/60">
+                      Demonstrate real drape and motion in the storefront gallery
+                    </span>
+                  </label>
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={manualVideoUrl}
+                    onChange={(e) => setManualVideoUrl(e.target.value)}
+                    placeholder="Or paste video URL (e.g. /uploads/... or https://...)"
+                    className="flex-1 px-4 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
+                  />
                   <button
                     type="button"
-                    onClick={() => handleSetPrimaryImage(idx)}
-                    className="p-1.5 rounded-full bg-white text-burgundy hover:bg-champagne hover:text-ink transition-colors"
-                    title="Set as Primary"
+                    onClick={handleAddManualVideo}
+                    className="px-4 py-2 rounded-xl bg-burgundy hover:bg-deep-rose text-white text-xs font-semibold transition-colors"
                   >
-                    <Star className="w-4 h-4 fill-current" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveImage(idx)}
-                    className="p-1.5 rounded-full bg-white text-red-600 hover:bg-red-600 hover:text-white transition-colors"
-                    title="Remove Image"
-                  >
-                    <Trash2 className="w-4 h-4" />
+                    Attach Video
                   </button>
                 </div>
               </div>
-            ))}
+            )}
           </div>
         </div>
       )}

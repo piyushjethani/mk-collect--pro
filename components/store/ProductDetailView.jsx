@@ -14,6 +14,8 @@ import {
   HelpCircle,
   ChevronRight,
   ZoomIn,
+  Play,
+  Video,
 } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 import { useCartStore } from '@/store/cartStore';
@@ -39,6 +41,9 @@ export default function ProductDetailView({ product }) {
   const [isCheckingPincode, setIsCheckingPincode] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 0, y: 0 });
+  const [isVideoActive, setIsVideoActive] = useState(false);
+
+  const productVideo = product.videos?.[0] || null;
 
   const addItemToCart = useCartStore((state) => state.addItem);
   const openCart = useCartStore((state) => state.openCart);
@@ -192,9 +197,12 @@ export default function ProductDetailView({ product }) {
               {displayImages.map((img, idx) => (
                 <button
                   key={img.id || idx}
-                  onClick={() => setActiveImageIndex(idx)}
+                  onClick={() => {
+                    setActiveImageIndex(idx);
+                    setIsVideoActive(false);
+                  }}
                   className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
-                    activeImageIndex === idx
+                    !isVideoActive && activeImageIndex === idx
                       ? 'border-burgundy shadow-sm ring-1 ring-burgundy/30'
                       : 'border-rose-light hover:border-rose-gold opacity-75 hover:opacity-100'
                   }`}
@@ -208,37 +216,78 @@ export default function ProductDetailView({ product }) {
                   />
                 </button>
               ))}
+
+              {/* Optional 1 Video Thumbnail */}
+              {productVideo && (
+                <button
+                  onClick={() => setIsVideoActive(true)}
+                  className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-lg overflow-hidden border-2 shrink-0 transition-all group flex flex-col items-center justify-center bg-stone-900 ${
+                    isVideoActive
+                      ? 'border-burgundy shadow-sm ring-1 ring-burgundy/30'
+                      : 'border-rose-light hover:border-rose-gold opacity-85 hover:opacity-100'
+                  }`}
+                  title="Play product video"
+                >
+                  {productVideo.thumbnail || displayImages[0]?.url ? (
+                    <Image
+                      src={productVideo.thumbnail || displayImages[0]?.url}
+                      alt={`${product.name} video thumbnail`}
+                      fill
+                      className="object-cover object-top opacity-60 group-hover:opacity-40 transition-opacity"
+                      sizes="80px"
+                    />
+                  ) : null}
+                  <div className="relative z-10 w-7 h-7 rounded-full bg-burgundy/90 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                    <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
+                  </div>
+                  <span className="relative z-10 text-[9px] font-bold uppercase tracking-wider text-white mt-1 drop-shadow-sm">
+                    Video
+                  </span>
+                </button>
+              )}
             </div>
 
-            {/* Large Main Zoomable Image */}
-            <div
-              className="relative flex-1 aspect-[3/4] rounded-2xl overflow-hidden bg-blush/30 border border-rose-light/80 shadow-rose cursor-crosshair group"
-              onMouseEnter={() => setIsZoomed(true)}
-              onMouseLeave={() => setIsZoomed(false)}
-              onMouseMove={handleMouseMove}
-            >
-              <Image
-                src={displayImages[activeImageIndex]?.url || displayImages[0]?.url}
-                alt={product.name}
-                fill
-                priority
-                className={`object-cover object-top transition-transform duration-200 ${
-                  isZoomed ? 'scale-150' : 'scale-100'
-                }`}
-                style={
-                  isZoomed
-                    ? {
-                        transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
-                      }
-                    : undefined
-                }
-                sizes="(max-width: 1024px) 100vw, 55vw"
-              />
-
-              <div className="absolute top-4 right-4 p-2 rounded-full bg-white/80 backdrop-blur-sm text-deep-rose pointer-events-none group-hover:opacity-0 transition-opacity">
-                <ZoomIn className="w-4 h-4" />
+            {/* Large Main Viewer: Video Player or Zoomable Image */}
+            {isVideoActive && productVideo ? (
+              <div className="relative flex-1 aspect-[3/4] rounded-2xl overflow-hidden bg-black border border-rose-light/80 shadow-rose flex items-center justify-center">
+                <video
+                  src={productVideo.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
               </div>
-            </div>
+            ) : (
+              <div
+                className="relative flex-1 aspect-[3/4] rounded-2xl overflow-hidden bg-blush/30 border border-rose-light/80 shadow-rose cursor-crosshair group"
+                onMouseEnter={() => setIsZoomed(true)}
+                onMouseLeave={() => setIsZoomed(false)}
+                onMouseMove={handleMouseMove}
+              >
+                <Image
+                  src={displayImages[activeImageIndex]?.url || displayImages[0]?.url}
+                  alt={product.name}
+                  fill
+                  priority
+                  className={`object-cover object-top transition-transform duration-200 ${
+                    isZoomed ? 'scale-150' : 'scale-100'
+                  }`}
+                  style={
+                    isZoomed
+                      ? {
+                          transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                        }
+                      : undefined
+                  }
+                  sizes="(max-width: 1024px) 100vw, 55vw"
+                />
+
+                <div className="absolute top-4 right-4 p-2 rounded-full bg-white/80 backdrop-blur-sm text-deep-rose pointer-events-none group-hover:opacity-0 transition-opacity">
+                  <ZoomIn className="w-4 h-4" />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* RIGHT: Product Details & Controls */}
