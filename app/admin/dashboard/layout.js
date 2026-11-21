@@ -25,6 +25,7 @@ import {
   Shield,
   Sparkles,
   Star,
+  Award,
 } from 'lucide-react';
 import { logout } from '@/services/auth.service';
 import { toast } from 'sonner';
@@ -41,6 +42,7 @@ const NAV_ITEMS = [
   { label: 'Coupons', href: '/admin/dashboard/coupons', icon: Tag },
   { label: 'Festivals & Occasions', href: '/admin/dashboard/festivals', icon: Sparkles },
   { label: 'Banners', href: '/admin/dashboard/banners', icon: Flag },
+  { label: 'In MC (Icons)', href: '/admin/dashboard/celebrity-looks', icon: Award },
   { label: 'Videos', href: '/admin/dashboard/videos', icon: Video },
   { label: 'Reviews', href: '/admin/dashboard/reviews', icon: Star },
   { label: 'Settings', href: '/admin/dashboard/settings', icon: Settings },

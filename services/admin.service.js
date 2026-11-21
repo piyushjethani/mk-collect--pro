@@ -407,3 +407,25 @@ export const updateShopSettings = async (payload) => {
   const res = await api.put('/admin/settings', payload);
   return res.data;
 };
+
+// In MC (Celebrity Looks & Seen on Icons)
+export const getAdminCelebrityLooks = async () => {
+  const res = await api.get('/admin/celebrity-looks');
+  return res.data;
+};
+
+export const createAdminCelebrityLook = async (payload) => {
+  const res = await api.post('/admin/celebrity-looks', payload);
+  return res.data;
+};
+
+export const updateAdminCelebrityLook = async (id, payload) => {
+  const res = await api.put(`/admin/celebrity-looks/${id}`, payload);
+  return res.data;
+};
+
+export const deleteAdminCelebrityLook = async (id) => {
+  const res = await api.delete(`/admin/celebrity-looks/${id}`);
+  return res.data;
+};
+

@@ -12,9 +12,10 @@ async function getHomeData() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
   try {
-    const [bannersRes, settingsRes, categoriesRes, festivalsRes, newArrivalsRes, videosRes] =
+    const [bannersRes, celebrityLooksRes, settingsRes, categoriesRes, festivalsRes, newArrivalsRes, videosRes] =
       await Promise.allSettled([
         fetch(`${apiUrl}/banners`, { cache: 'no-store' }),
+        fetch(`${apiUrl}/celebrity-looks`, { cache: 'no-store' }),
         fetch(`${apiUrl}/settings`, { cache: 'no-store' }),
         fetch(`${apiUrl}/categories`, { cache: 'no-store' }),
         fetch(`${apiUrl}/festivals`, { cache: 'no-store' }),
@@ -24,6 +25,10 @@ async function getHomeData() {
 
     const banners = bannersRes.status === 'fulfilled' && bannersRes.value.ok
       ? (await bannersRes.value.json()).data
+      : [];
+
+    const celebrityLooks = celebrityLooksRes.status === 'fulfilled' && celebrityLooksRes.value.ok
+      ? (await celebrityLooksRes.value.json()).data
       : [];
 
     const settings = settingsRes.status === 'fulfilled' && settingsRes.value.ok
@@ -48,6 +53,7 @@ async function getHomeData() {
 
     return {
       banners,
+      celebrityLooks,
       settings,
       categories,
       festivals,
@@ -58,6 +64,7 @@ async function getHomeData() {
     console.error('[Home] Failed to fetch homepage data:', error);
     return {
       banners: [],
+      celebrityLooks: [],
       settings: null,
       categories: [],
       festivals: [],
@@ -68,7 +75,7 @@ async function getHomeData() {
 }
 
 export default async function HomePage() {
-  const { banners, settings, categories, festivals, newArrivals, videos } = await getHomeData();
+  const { banners, celebrityLooks, settings, categories, festivals, newArrivals, videos } = await getHomeData();
 
   return (
     <div className="flex flex-col w-full overflow-x-hidden">
@@ -76,7 +83,7 @@ export default async function HomePage() {
       <HeroSlider banners={banners} />
 
       {/* 2. In MC (Seen on Icons) Editorial Carousel */}
-      <InMCSection />
+      <InMCSection looks={celebrityLooks} />
 
       {/* 3. Trust Strip */}
       <TrustStrip items={settings?.trustStrip} />

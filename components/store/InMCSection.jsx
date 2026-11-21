@@ -42,12 +42,13 @@ export const CELEBRITY_LOOKS = [
   },
 ];
 
-export default function InMCSection({ looks = CELEBRITY_LOOKS }) {
+export default function InMCSection({ looks }) {
+  const items = looks && looks.length > 0 ? looks : CELEBRITY_LOOKS;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [touchStartX, setTouchStartX] = useState(null);
   const [touchEndX, setTouchEndX] = useState(null);
-  const count = looks.length;
+  const count = items.length;
 
   // Next Slide (Infinite Loop)
   const handleNext = useCallback(() => {
@@ -148,7 +149,7 @@ export default function InMCSection({ looks = CELEBRITY_LOOKS }) {
 
           {/* Carousel Track */}
           <div className="relative w-full h-full flex items-center justify-center">
-            {looks.map((item, idx) => {
+            {items.map((item, idx) => {
               const diff = getDiff(idx);
               const isCenter = diff === 0;
               const isVisible = Math.abs(diff) <= 2;
@@ -190,7 +191,7 @@ export default function InMCSection({ looks = CELEBRITY_LOOKS }) {
 
               return (
                 <div
-                  key={item.id}
+                  key={item.id || idx}
                   onClick={() => !isCenter && setCurrentIndex(idx)}
                   className={`absolute top-0 left-1/2 -translate-x-1/2 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] flex flex-col items-center ${
                     isCenter ? 'cursor-default' : 'cursor-pointer hover:opacity-100'
@@ -210,7 +211,7 @@ export default function InMCSection({ looks = CELEBRITY_LOOKS }) {
                     }`}
                   >
                     <Image
-                      src={item.image}
+                      src={item.imageUrl || item.image}
                       alt={item.celebrity}
                       fill
                       sizes="(max-width: 640px) 240px, (max-width: 768px) 300px, 360px"
@@ -241,7 +242,7 @@ export default function InMCSection({ looks = CELEBRITY_LOOKS }) {
 
         {/* Minimal Dot Indicators */}
         <div className="flex items-center justify-center gap-1.5 mt-4 sm:mt-6">
-          {looks.map((_, idx) => (
+          {items.map((_, idx) => (
             <button
               key={idx}
               type="button"
