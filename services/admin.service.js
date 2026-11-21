@@ -191,6 +191,11 @@ export const getAdminColors = async () => {
   return res.data;
 };
 
+export const createAdminColor = async (payload) => {
+  const res = await api.post('/admin/colors', payload);
+  return res.data?.data || res.data;
+};
+
 export const getAdminSizes = async () => {
   const res = await api.get('/sizes');
   return res.data;

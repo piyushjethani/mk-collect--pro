@@ -24,10 +24,12 @@ import {
   Film,
   Play,
   Check,
+  X,
 } from 'lucide-react';
 import {
   getAdminCategories,
   getAdminColors,
+  createAdminColor,
   getAdminSizes,
   getAdminFestivals,
   getAdminOccasions,
@@ -111,6 +113,13 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
   );
   const [manualVideoUrl, setManualVideoUrl] = useState('');
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+
+  // Manual Color Creation Modal State
+  const [isAddColorModalOpen, setIsAddColorModalOpen] = useState(false);
+  const [targetVariantIndex, setTargetVariantIndex] = useState(null);
+  const [newColorName, setNewColorName] = useState('');
+  const [newColorHex, setNewColorHex] = useState('#008080');
+  const [isCreatingColor, setIsCreatingColor] = useState(false);
 
   // Variants Matrix
   const [variants, setVariants] = useState(
@@ -298,6 +307,57 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
       return;
     }
     setVariants(variants.filter((_, i) => i !== index));
+  };
+
+  // Handle manual creation of a new color type
+  const handleCreateColor = async (e) => {
+    if (e) e.preventDefault();
+    if (!newColorName.trim()) {
+      toast.error('Please enter a color name (e.g. Teal Blue, Peach, Rust Orange)');
+      return;
+    }
+
+    let formattedHex = newColorHex.trim();
+    if (!formattedHex.startsWith('#')) {
+      formattedHex = '#' + formattedHex;
+    }
+    if (!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(formattedHex)) {
+      toast.error('Please enter a valid hex color code (e.g. #008080 or #B76E79)');
+      return;
+    }
+
+    setIsCreatingColor(true);
+    try {
+      const created = await createAdminColor({
+        name: newColorName.trim(),
+        hex: formattedHex,
+      });
+
+      toast.success(`Color "${created.name}" created and added to palette!`);
+
+      // Add to local colors list if not already present
+      setColors((prev) => {
+        if (prev.some((c) => c.id === created.id || c.name.toLowerCase() === created.name.toLowerCase())) {
+          return prev;
+        }
+        return [...prev, created];
+      });
+
+      // Auto-assign to the variant row that triggered the modal
+      if (targetVariantIndex !== null && targetVariantIndex >= 0 && targetVariantIndex < variants.length) {
+        handleUpdateVariant(targetVariantIndex, 'colorId', created.id);
+      }
+
+      setIsAddColorModalOpen(false);
+      setNewColorName('');
+      setNewColorHex('#008080');
+      setTargetVariantIndex(null);
+    } catch (err) {
+      console.error('Failed to create color:', err);
+      toast.error(err.response?.data?.message || err.message || 'Failed to create color');
+    } finally {
+      setIsCreatingColor(false);
+    }
   };
 
   // Form Submit
@@ -1085,14 +1145,27 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleAddVariant}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-burgundy hover:bg-deep-rose text-white text-xs font-semibold transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Variant
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setTargetVariantIndex(null);
+                  setIsAddColorModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-rose-light bg-blush/40 hover:bg-blush text-burgundy text-xs font-semibold transition-colors shadow-xs"
+              >
+                <Palette className="w-3.5 h-3.5" />
+                <span>+ Add Color Type</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleAddVariant}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-burgundy hover:bg-deep-rose text-white text-xs font-semibold transition-colors shadow-xs"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Variant
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -1103,21 +1176,55 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
               >
                 {/* Color */}
                 <div className="sm:col-span-3">
-                  <label className="block text-[10px] font-bold text-deep-rose uppercase mb-1">
-                    Color Swatch
-                  </label>
-                  <select
-                    value={v.colorId}
-                    onChange={(e) => handleUpdateVariant(idx, 'colorId', e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-rose-light bg-white focus:outline-none"
-                  >
-                    <option value="">No Color Assigned</option>
-                    {colors.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[10px] font-bold text-deep-rose uppercase">
+                      Color Swatch
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTargetVariantIndex(idx);
+                        setIsAddColorModalOpen(true);
+                      }}
+                      className="text-[10px] text-burgundy hover:underline font-semibold flex items-center gap-0.5"
+                      title="Add a new color type manually"
+                    >
+                      <Plus className="w-2.5 h-2.5" />
+                      <span>New Color</span>
+                    </button>
+                  </div>
+                  <div className="relative flex items-center">
+                    {v.colorId && colors.find((c) => c.id === v.colorId) && (
+                      <span
+                        className="absolute left-2.5 w-3 h-3 rounded-full border border-black/20 pointer-events-none z-10"
+                        style={{ backgroundColor: colors.find((c) => c.id === v.colorId)?.hex }}
+                      />
+                    )}
+                    <select
+                      value={v.colorId}
+                      onChange={(e) => {
+                        if (e.target.value === '__ADD_NEW__') {
+                          setTargetVariantIndex(idx);
+                          setIsAddColorModalOpen(true);
+                        } else {
+                          handleUpdateVariant(idx, 'colorId', e.target.value);
+                        }
+                      }}
+                      className={`w-full py-1.5 text-xs rounded-lg border border-rose-light bg-white focus:outline-none ${
+                        v.colorId && colors.find((c) => c.id === v.colorId) ? 'pl-7 pr-2.5' : 'px-2.5'
+                      }`}
+                    >
+                      <option value="">No Color Assigned</option>
+                      {colors.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                      <option value="__ADD_NEW__" className="font-bold text-burgundy">
+                        + Add Color Type Manually...
                       </option>
-                    ))}
-                  </select>
+                    </select>
+                  </div>
                 </div>
 
                 {/* Size */}
@@ -1180,6 +1287,169 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Add New Color Type Manually */}
+      {isAddColorModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl border border-rose-light shadow-2xl max-w-md w-full p-6 space-y-5">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-rose-light">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-blush flex items-center justify-center text-burgundy">
+                  <Palette className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="font-serif text-lg font-bold text-burgundy">
+                    Add Color Type Manually
+                  </h4>
+                  <p className="text-[11px] text-ink/70">
+                    Define a custom couture color swatch with hex code and name.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddColorModalOpen(false);
+                  setTargetVariantIndex(null);
+                }}
+                className="p-1.5 rounded-lg text-ink/60 hover:text-ink hover:bg-rose-light transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Form Fields */}
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-ink mb-1">
+                  Color Name *
+                </label>
+                <input
+                  type="text"
+                  value={newColorName}
+                  onChange={(e) => setNewColorName(e.target.value)}
+                  placeholder="e.g. Teal Blue, Peach, Rust Orange, Sage Green"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
+                  autoFocus
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-ink mb-1">
+                  Color Shade (Hex Code) *
+                </label>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="color"
+                    value={newColorHex.startsWith('#') && newColorHex.length === 7 ? newColorHex : '#008080'}
+                    onChange={(e) => setNewColorHex(e.target.value.toUpperCase())}
+                    className="w-10 h-10 rounded-xl cursor-pointer border border-rose-light p-0.5 bg-white shrink-0"
+                    title="Choose from color picker"
+                  />
+                  <input
+                    type="text"
+                    value={newColorHex}
+                    onChange={(e) => setNewColorHex(e.target.value.toUpperCase())}
+                    placeholder="#008080"
+                    maxLength={7}
+                    className="flex-1 px-3.5 py-2 text-xs font-mono uppercase rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Swatch Preview */}
+              <div className="p-3 rounded-xl border border-rose-light bg-blush/15 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="w-7 h-7 rounded-full border border-black/20 shadow-xs shrink-0"
+                    style={{ backgroundColor: newColorHex }}
+                  />
+                  <div>
+                    <span className="text-xs font-bold text-burgundy block">
+                      {newColorName.trim() || 'Color Preview'}
+                    </span>
+                    <span className="text-[10px] font-mono text-ink/60">
+                      {newColorHex}
+                    </span>
+                  </div>
+                </div>
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white border border-rose-light text-deep-rose">
+                  Swatch Preview
+                </span>
+              </div>
+
+              {/* Quick Luxury Presets */}
+              <div>
+                <span className="block text-[11px] font-bold text-ink/70 mb-1.5">
+                  Or pick a luxury preset shade:
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { name: 'Teal Blue', hex: '#008080' },
+                    { name: 'Peach', hex: '#FFE5B4' },
+                    { name: 'Rust Orange', hex: '#C85A17' },
+                    { name: 'Pista Green', hex: '#93C572' },
+                    { name: 'Dusty Rose', hex: '#DCAE96' },
+                    { name: 'Lavender', hex: '#E6E6FA' },
+                    { name: 'Maroon', hex: '#800000' },
+                    { name: 'Champagne Gold', hex: '#D4AF37' },
+                  ].map((preset) => (
+                    <button
+                      key={preset.name}
+                      type="button"
+                      onClick={() => {
+                        setNewColorName(preset.name);
+                        setNewColorHex(preset.hex);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-rose-light bg-white hover:bg-blush/40 text-[11px] font-medium transition-colors"
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-black/10"
+                        style={{ backgroundColor: preset.hex }}
+                      />
+                      <span>{preset.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-rose-light/70">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddColorModalOpen(false);
+                  setTargetVariantIndex(null);
+                }}
+                className="px-4 py-2 rounded-xl border border-rose-light hover:bg-blush/30 text-ink text-xs font-semibold transition-colors"
+                disabled={isCreatingColor}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleCreateColor}
+                disabled={isCreatingColor}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-burgundy hover:bg-deep-rose text-white text-xs font-semibold shadow-sm transition-colors disabled:opacity-50"
+              >
+                {isCreatingColor ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Creating...</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Save & Apply Color</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}
