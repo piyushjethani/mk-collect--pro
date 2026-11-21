@@ -330,7 +330,7 @@ export default function ProductDetailView({ product }) {
                   onMouseLeave={() => setIsZoomed(false)}
                   onMouseMove={handleMouseMove}
                   onClick={() => setIsZoomModalOpen(true)}
-                  title="Click to open Amazon-style full zoom view"
+                  title="Click to open full zoom view"
                 >
                   <Image
                     src={displayImages[activeImageIndex]?.url || displayImages[0]?.url}
@@ -364,12 +364,6 @@ export default function ProductDetailView({ product }) {
                   {/* Top Corner View Tag */}
                   <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[10px] font-bold text-burgundy border border-rose-light uppercase tracking-wider shadow-xs pointer-events-none z-10">
                     {getViewLabel(displayImages[activeImageIndex] || displayImages[0], activeImageIndex)}
-                  </div>
-
-                  {/* Amazon-Style Click to Expand Action Pill */}
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-burgundy shadow-md border border-rose-light text-xs font-semibold flex items-center gap-1.5 z-10 transition-all hover:scale-105 pointer-events-auto">
-                    <ZoomIn className="w-3.5 h-3.5 text-burgundy" />
-                    <span>Click to zoom in / out (Amazon Style)</span>
                   </div>
 
                   {/* Amazon-Style Magnification Flyout Panel (Desktop XL) */}
