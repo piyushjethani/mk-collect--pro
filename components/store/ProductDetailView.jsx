@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -16,6 +16,8 @@ import {
   ZoomIn,
   Play,
   Video,
+  Sparkles,
+  Layers,
 } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 import { useCartStore } from '@/store/cartStore';
@@ -24,6 +26,7 @@ import { checkDeliveryPincode } from '@/services/product.service';
 import { toast } from 'sonner';
 import SizeGuideModal from './SizeGuideModal';
 import ProductCard from './ProductCard';
+import InteractiveZoomModal from './InteractiveZoomModal';
 
 export default function ProductDetailView({ product }) {
   const [selectedColor, setSelectedColor] = useState(
@@ -42,6 +45,7 @@ export default function ProductDetailView({ product }) {
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 0, y: 0 });
   const [isVideoActive, setIsVideoActive] = useState(false);
+  const [isZoomModalOpen, setIsZoomModalOpen] = useState(false);
 
   const productVideo = product.videos?.[0] || null;
 
@@ -50,13 +54,49 @@ export default function ProductDetailView({ product }) {
   const toggleWishlist = useWishlistStore((state) => state.toggleWishlist);
   const isInWishlist = useWishlistStore((state) => state.isInWishlist(product.id));
 
+  // Check if a color is completely out of stock across all its sizes
+  const isColorOutOfStock = useCallback(
+    (colorId) => {
+      const colorVariants = product.variants?.filter((v) => v.colorId === colorId) || [];
+      if (colorVariants.length === 0) return false;
+      return colorVariants.every((v) => (v.stock || 0) <= 0);
+    },
+    [product.variants]
+  );
+
+  // Handle color change with smooth transition and size sync
+  const handleSelectColor = (col) => {
+    setSelectedColor(col);
+    setActiveImageIndex(0);
+    setIsVideoActive(false);
+
+    // If currently selected size is out of stock in new color, auto-select first available size
+    const currentSizeStock =
+      product.variants?.find((v) => v.colorId === col.id && v.sizeId === selectedSize?.id)
+        ?.stock || 0;
+
+    if (currentSizeStock <= 0) {
+      const firstAvailableSize = product.availableSizes?.find((s) => {
+        const v = product.variants?.find(
+          (item) => item.colorId === col.id && item.sizeId === s.id
+        );
+        return (v?.stock || 0) > 0;
+      });
+
+      if (firstAvailableSize) {
+        setSelectedSize(firstAvailableSize);
+      }
+    }
+  };
+
   // Filter gallery images by selected color (or show all images)
   const displayImages = useMemo(() => {
     if (!product.images || product.images.length === 0) {
       return [
         {
           id: 'placeholder',
-          url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=900&h=1200&q=85',
+          url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&h=1600&q=85',
+          altText: product.name,
         },
       ];
     }
@@ -68,6 +108,18 @@ export default function ProductDetailView({ product }) {
     }
     return product.images;
   }, [product.images, selectedColor]);
+
+  // Helper to get descriptive view label for gallery images
+  const getViewLabel = (img, idx) => {
+    if (img?.altText) {
+      if (/front/i.test(img.altText)) return 'Front View';
+      if (/side|angle|profile/i.test(img.altText)) return 'Side View';
+      if (/back/i.test(img.altText)) return 'Back View';
+      if (/detail|fabric|print|gota|zari|lace/i.test(img.altText)) return 'Fabric Detail';
+      if (/flare|twirl|ghera/i.test(img.altText)) return 'Flare Twirl';
+    }
+    return `View ${idx + 1}`;
+  };
 
   // Current active variant based on selectedColor + selectedSize
   const currentVariant = useMemo(() => {
@@ -97,15 +149,18 @@ export default function ProductDetailView({ product }) {
       productId: product.id,
       variantId: currentVariant.id,
       name: product.name,
+      title: product.name,
       sku: currentVariant.sku,
       color: selectedColor.name,
+      colorName: selectedColor.name,
       size: selectedSize.name,
+      sizeName: selectedSize.name,
       price: effectivePrice,
       image: displayImages[0]?.url,
       quantity,
     });
 
-    toast.success(`Added ${product.name} (${selectedSize.name}) to cart!`);
+    toast.success(`Added ${product.name} in ${selectedColor.name} (${selectedSize.name}) to bag!`);
     openCart();
   };
 
@@ -191,100 +246,217 @@ export default function ProductDetailView({ product }) {
         {/* Main 2-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">
           {/* LEFT: Image Gallery (Thumbnail Strip + Main Large Image) */}
-          <div className="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4 sticky top-28">
-            {/* Vertical Thumbnail Strip */}
-            <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-y-auto sm:max-h-[620px] scrollbar-none py-1 sm:py-0">
-              {displayImages.map((img, idx) => (
-                <button
-                  key={img.id || idx}
-                  onClick={() => {
-                    setActiveImageIndex(idx);
-                    setIsVideoActive(false);
-                  }}
-                  className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
-                    !isVideoActive && activeImageIndex === idx
-                      ? 'border-burgundy shadow-sm ring-1 ring-burgundy/30'
-                      : 'border-rose-light hover:border-rose-gold opacity-75 hover:opacity-100'
-                  }`}
+          <div className="lg:col-span-7 flex flex-col gap-4 sticky top-28">
+            <div className="flex flex-col-reverse sm:flex-row gap-4 relative">
+              {/* Vertical Thumbnail Strip */}
+              <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-y-auto sm:max-h-[620px] scrollbar-none py-1 sm:py-0">
+                {displayImages.map((img, idx) => {
+                  const label = getViewLabel(img, idx);
+                  return (
+                    <button
+                      key={img.id || idx}
+                      type="button"
+                      onClick={() => {
+                        setActiveImageIndex(idx);
+                        setIsVideoActive(false);
+                      }}
+                      className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-lg overflow-hidden border-2 shrink-0 transition-all group ${
+                        !isVideoActive && activeImageIndex === idx
+                          ? 'border-burgundy shadow-sm ring-2 ring-burgundy/40 scale-102'
+                          : 'border-rose-light hover:border-rose-gold opacity-75 hover:opacity-100'
+                      }`}
+                      title={label}
+                    >
+                      <Image
+                        src={img.url}
+                        alt={`${product.name} - ${label}`}
+                        fill
+                        className="object-cover object-top"
+                        sizes="80px"
+                      />
+                      <span className="absolute bottom-0 inset-x-0 bg-black/75 backdrop-blur-xs text-[9px] text-white py-0.5 text-center truncate px-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {label}
+                      </span>
+                    </button>
+                  );
+                })}
+
+                {/* Optional 1 Video Thumbnail */}
+                {productVideo && (
+                  <button
+                    type="button"
+                    onClick={() => setIsVideoActive(true)}
+                    className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-lg overflow-hidden border-2 shrink-0 transition-all group flex flex-col items-center justify-center bg-stone-900 ${
+                      isVideoActive
+                        ? 'border-burgundy shadow-sm ring-2 ring-burgundy/40 scale-102'
+                        : 'border-rose-light hover:border-rose-gold opacity-85 hover:opacity-100'
+                    }`}
+                    title="Play product video"
+                  >
+                    {productVideo.thumbnail || displayImages[0]?.url ? (
+                      <Image
+                        src={productVideo.thumbnail || displayImages[0]?.url}
+                        alt={`${product.name} video thumbnail`}
+                        fill
+                        className="object-cover object-top opacity-60 group-hover:opacity-40 transition-opacity"
+                        sizes="80px"
+                      />
+                    ) : null}
+                    <div className="relative z-10 w-7 h-7 rounded-full bg-burgundy/90 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                      <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
+                    </div>
+                    <span className="relative z-10 text-[9px] font-bold uppercase tracking-wider text-white mt-1 drop-shadow-sm">
+                      Video
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              {/* Large Main Viewer: Video Player or Amazon Zoomable Image */}
+              {isVideoActive && productVideo ? (
+                <div className="relative flex-1 aspect-[3/4] rounded-2xl overflow-hidden bg-black border border-rose-light/80 shadow-rose flex items-center justify-center">
+                  <video
+                    src={productVideo.url}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="relative flex-1 aspect-[3/4] rounded-2xl overflow-hidden bg-blush/30 border border-rose-light/80 shadow-rose cursor-crosshair group"
+                  onMouseEnter={() => setIsZoomed(true)}
+                  onMouseLeave={() => setIsZoomed(false)}
+                  onMouseMove={handleMouseMove}
+                  onClick={() => setIsZoomModalOpen(true)}
+                  title="Click to open Amazon-style full zoom view"
                 >
                   <Image
-                    src={img.url}
-                    alt={`${product.name} view ${idx + 1}`}
+                    src={displayImages[activeImageIndex]?.url || displayImages[0]?.url}
+                    alt={product.name}
                     fill
-                    className="object-cover object-top"
-                    sizes="80px"
+                    priority
+                    className={`object-cover object-top transition-transform duration-200 ${
+                      isZoomed ? 'scale-110 xl:scale-100' : 'scale-100'
+                    }`}
+                    style={
+                      isZoomed
+                        ? {
+                            transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                          }
+                        : undefined
+                    }
+                    sizes="(max-width: 1024px) 100vw, 55vw"
                   />
-                </button>
-              ))}
 
-              {/* Optional 1 Video Thumbnail */}
-              {productVideo && (
-                <button
-                  onClick={() => setIsVideoActive(true)}
-                  className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-lg overflow-hidden border-2 shrink-0 transition-all group flex flex-col items-center justify-center bg-stone-900 ${
-                    isVideoActive
-                      ? 'border-burgundy shadow-sm ring-1 ring-burgundy/30'
-                      : 'border-rose-light hover:border-rose-gold opacity-85 hover:opacity-100'
-                  }`}
-                  title="Play product video"
-                >
-                  {productVideo.thumbnail || displayImages[0]?.url ? (
-                    <Image
-                      src={productVideo.thumbnail || displayImages[0]?.url}
-                      alt={`${product.name} video thumbnail`}
-                      fill
-                      className="object-cover object-top opacity-60 group-hover:opacity-40 transition-opacity"
-                      sizes="80px"
+                  {/* Amazon-Style Lens Rectangle Overlay (Desktop XL) */}
+                  {isZoomed && !isVideoActive && (
+                    <div
+                      className="hidden xl:block absolute w-36 h-44 border-2 border-burgundy/70 bg-burgundy/15 pointer-events-none rounded-lg shadow-sm z-20 backdrop-blur-[0.5px]"
+                      style={{
+                        left: `clamp(0px, calc(${zoomPos.x}% - 72px), calc(100% - 144px))`,
+                        top: `clamp(0px, calc(${zoomPos.y}% - 88px), calc(100% - 176px))`,
+                      }}
                     />
-                  ) : null}
-                  <div className="relative z-10 w-7 h-7 rounded-full bg-burgundy/90 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                    <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
+                  )}
+
+                  {/* Top Corner View Tag */}
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[10px] font-bold text-burgundy border border-rose-light uppercase tracking-wider shadow-xs pointer-events-none z-10">
+                    {getViewLabel(displayImages[activeImageIndex] || displayImages[0], activeImageIndex)}
                   </div>
-                  <span className="relative z-10 text-[9px] font-bold uppercase tracking-wider text-white mt-1 drop-shadow-sm">
-                    Video
-                  </span>
-                </button>
+
+                  {/* Amazon-Style Click to Expand Action Pill */}
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-burgundy shadow-md border border-rose-light text-xs font-semibold flex items-center gap-1.5 z-10 transition-all hover:scale-105 pointer-events-auto">
+                    <ZoomIn className="w-3.5 h-3.5 text-burgundy" />
+                    <span>Click to zoom in / out (Amazon Style)</span>
+                  </div>
+
+                  {/* Amazon-Style Magnification Flyout Panel (Desktop XL) */}
+                  {isZoomed && !isVideoActive && (
+                    <div className="hidden xl:block absolute left-[103%] top-0 w-[520px] h-[550px] z-40 bg-white border-2 border-rose-light/90 rounded-2xl overflow-hidden shadow-2xl pointer-events-none">
+                      <div
+                        className="w-full h-full relative"
+                        style={{
+                          backgroundImage: `url(${displayImages[activeImageIndex]?.url || displayImages[0]?.url})`,
+                          backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
+                          backgroundSize: '280%',
+                          backgroundRepeat: 'no-repeat',
+                        }}
+                      />
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-sm text-[10px] text-white font-semibold flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-champagne" />
+                        <span>2.8x Fabric Inspection</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
-            {/* Large Main Viewer: Video Player or Zoomable Image */}
-            {isVideoActive && productVideo ? (
-              <div className="relative flex-1 aspect-[3/4] rounded-2xl overflow-hidden bg-black border border-rose-light/80 shadow-rose flex items-center justify-center">
-                <video
-                  src={productVideo.url}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            ) : (
-              <div
-                className="relative flex-1 aspect-[3/4] rounded-2xl overflow-hidden bg-blush/30 border border-rose-light/80 shadow-rose cursor-crosshair group"
-                onMouseEnter={() => setIsZoomed(true)}
-                onMouseLeave={() => setIsZoomed(false)}
-                onMouseMove={handleMouseMove}
-              >
-                <Image
-                  src={displayImages[activeImageIndex]?.url || displayImages[0]?.url}
-                  alt={product.name}
-                  fill
-                  priority
-                  className={`object-cover object-top transition-transform duration-200 ${
-                    isZoomed ? 'scale-150' : 'scale-100'
-                  }`}
-                  style={
-                    isZoomed
-                      ? {
-                          transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
-                        }
-                      : undefined
-                  }
-                  sizes="(max-width: 1024px) 100vw, 55vw"
-                />
+            {/* Quick Color Switcher Under Gallery (Requirement: Display below the product image) */}
+            {product.availableColors && product.availableColors.length > 1 && (
+              <div className="p-3.5 rounded-2xl bg-white border border-rose-light shadow-xs">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-burgundy" />
+                    <span>Available Colors:</span>
+                    <span className="text-burgundy font-serif font-bold text-sm">
+                      {selectedColor?.name}
+                    </span>
+                  </span>
+                  <span className="text-[11px] text-deep-rose/70 font-medium">
+                    {product.availableColors.length} variations
+                  </span>
+                </div>
 
-                <div className="absolute top-4 right-4 p-2 rounded-full bg-white/80 backdrop-blur-sm text-deep-rose pointer-events-none group-hover:opacity-0 transition-opacity">
-                  <ZoomIn className="w-4 h-4" />
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {product.availableColors.map((col) => {
+                    const isSelected = selectedColor?.id === col.id;
+                    const isOOS = isColorOutOfStock(col.id);
+                    const colorSampleImg = product.images?.find((img) => img.colorId === col.id)?.url;
+
+                    return (
+                      <button
+                        key={col.id}
+                        type="button"
+                        onClick={() => handleSelectColor(col)}
+                        className={`p-2 rounded-xl border text-left flex items-center gap-2.5 transition-all ${
+                          isSelected
+                            ? 'border-burgundy bg-blush/35 ring-2 ring-burgundy/25 shadow-xs'
+                            : 'border-rose-light/70 bg-white hover:border-burgundy/40 hover:bg-blush/10'
+                        } ${isOOS ? 'opacity-50' : ''}`}
+                      >
+                        {colorSampleImg ? (
+                          <div className="relative w-8 h-10 rounded-md overflow-hidden shrink-0 border border-rose-light/60">
+                            <Image
+                              src={colorSampleImg}
+                              alt={col.name}
+                              fill
+                              className="object-cover object-top"
+                              sizes="32px"
+                            />
+                          </div>
+                        ) : (
+                          <span
+                            className="w-6 h-6 rounded-full shrink-0 border border-black/15 shadow-2xs"
+                            style={{ backgroundColor: col.hex }}
+                          />
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-ink truncate leading-tight">{col.name}</p>
+                          <p
+                            className={`text-[10px] font-medium mt-0.5 ${
+                              isOOS ? 'text-rose-600' : 'text-emerald-700'
+                            }`}
+                          >
+                            {isOOS ? 'Sold Out' : 'In Stock'}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -341,38 +513,77 @@ export default function ProductDetailView({ product }) {
               </span>
             </div>
 
-            {/* Color Swatches */}
+            {/* Color Swatches Near Title (Requirement: Display clickable color swatches near title) */}
             {product.availableColors && product.availableColors.length > 0 && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ink">
-                    Color: <span className="text-burgundy">{selectedColor?.name}</span>
+                  <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                    <span>Colour:</span>
+                    <span className="text-burgundy font-serif font-bold text-sm">
+                      {selectedColor?.name}
+                    </span>
+                    {isColorOutOfStock(selectedColor?.id) && (
+                      <span className="text-[10px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                        Out of Stock
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[11px] text-deep-rose/70 font-medium">
+                    {product.availableColors.length}{' '}
+                    {product.availableColors.length === 1 ? 'color' : 'colors'} available
                   </span>
                 </div>
-                <div className="flex items-center gap-2.5">
+
+                <div className="flex flex-wrap items-center gap-2.5">
                   {product.availableColors.map((col) => {
                     const isSelected = selectedColor?.id === col.id;
+                    const isOOS = isColorOutOfStock(col.id);
+
                     return (
                       <button
                         key={col.id}
-                        onClick={() => setSelectedColor(col)}
-                        className={`relative w-8 h-8 rounded-full border-2 transition-all flex items-center justify-center hover:scale-105 ${
+                        type="button"
+                        onClick={() => handleSelectColor(col)}
+                        className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-full border-2 transition-all ${
                           isSelected
-                            ? 'border-burgundy ring-2 ring-burgundy/30 scale-105'
-                            : 'border-rose-light'
-                        }`}
-                        style={{ backgroundColor: col.hex }}
-                        title={col.name}
+                            ? 'border-burgundy bg-blush/40 ring-2 ring-burgundy/20 scale-105 shadow-xs'
+                            : 'border-rose-light bg-white hover:border-burgundy/40 hover:bg-blush/10'
+                        } ${isOOS ? 'opacity-50' : ''}`}
+                        title={`${col.name}${isOOS ? ' (Out of stock)' : ''}`}
                       >
-                        {isSelected && (
-                          <Check
-                            className={`w-4 h-4 ${
-                              col.hex.toLowerCase() === '#ffffff' ||
-                              col.hex.toLowerCase() === '#fffff0'
-                                ? 'text-ink'
-                                : 'text-white'
-                            }`}
-                          />
+                        {/* Swatch circle with checkmark or strike */}
+                        <span
+                          className="relative w-5 h-5 rounded-full border border-black/15 shadow-2xs shrink-0 flex items-center justify-center overflow-hidden"
+                          style={{ backgroundColor: col.hex }}
+                        >
+                          {isSelected && !isOOS && (
+                            <Check
+                              className={`w-3 h-3 ${
+                                col.hex.toLowerCase() === '#ffffff' ||
+                                col.hex.toLowerCase() === '#fffff0'
+                                  ? 'text-ink'
+                                  : 'text-white'
+                              }`}
+                            />
+                          )}
+                          {isOOS && (
+                            <span className="absolute w-[140%] h-[1.5px] bg-red-500 rotate-45 pointer-events-none" />
+                          )}
+                        </span>
+
+                        {/* Color Name Beside Swatch */}
+                        <span
+                          className={`text-xs font-semibold ${
+                            isSelected ? 'text-burgundy' : 'text-ink/80'
+                          }`}
+                        >
+                          {col.name}
+                        </span>
+
+                        {isOOS && (
+                          <span className="text-[9px] uppercase font-bold text-rose-500 bg-rose-50 px-1 rounded">
+                            Out
+                          </span>
                         )}
                       </button>
                     );
@@ -691,6 +902,17 @@ export default function ProductDetailView({ product }) {
           </div>
         )}
       </div>
+
+      {/* Amazon-Style Interactive Fullscreen Zoom Modal */}
+      <InteractiveZoomModal
+        isOpen={isZoomModalOpen}
+        onClose={() => setIsZoomModalOpen(false)}
+        images={displayImages}
+        activeImageIndex={activeImageIndex}
+        setActiveImageIndex={setActiveImageIndex}
+        productName={product.name}
+        colorName={selectedColor?.name || ''}
+      />
 
       {/* Size Guide Modal */}
       <SizeGuideModal
