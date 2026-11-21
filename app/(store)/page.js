@@ -1,4 +1,5 @@
 import HeroSlider from '@/components/store/HeroSlider';
+import InMCSection from '@/components/store/InMCSection';
 import TrustStrip from '@/components/store/TrustStrip';
 import ShopByCategory from '@/components/store/ShopByCategory';
 import FestivalSpecial from '@/components/store/FestivalSpecial';
@@ -74,7 +75,10 @@ export default async function HomePage() {
       {/* 1. Hero Banner Slider */}
       <HeroSlider banners={banners} />
 
-      {/* 2. Trust Strip */}
+      {/* 2. In MC (Seen on Icons) Editorial Carousel */}
+      <InMCSection />
+
+      {/* 3. Trust Strip */}
       <TrustStrip items={settings?.trustStrip} />
 
       {/* 3. Shop By Category (Arch Tiles) */}
