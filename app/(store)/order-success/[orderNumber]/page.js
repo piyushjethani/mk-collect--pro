@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import {
@@ -8,25 +8,31 @@ import {
   MessageCircle,
   Package,
   PhoneCall,
-  Clock,
   Sparkles,
   ArrowRight,
   ShieldCheck,
   Truck,
   Scissors,
+  CreditCard,
+  Banknote,
+  AlertCircle,
 } from 'lucide-react';
 
-export default function OrderSuccessPage() {
+function OrderSuccessContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const orderNumber = params?.orderNumber || 'MC-2026-000001';
+  const payment = searchParams.get('payment'); // 'online' | 'cod' | 'pending' | 'failed'
+  const paymentId = searchParams.get('paymentId');
 
   // WhatsApp click-to-chat URL with prefilled message
   const whatsappUrl = useMemo(() => {
     const boutiquePhone = '919829356967'; // Muskan Collection WhatsApp
-    const message = `Hello Muskan Collection, I have just placed order #${orderNumber}. Please confirm my order details and dispatch timeline.`;
+    const message = payment === 'online'
+      ? `Hello Muskan Collection, I have placed order #${orderNumber} and completed payment via Razorpay (ID: ${paymentId || 'Verified'}). Please confirm my order details and dispatch timeline.`
+      : `Hello Muskan Collection, I have just placed order #${orderNumber}. Please confirm my order details and dispatch timeline.`;
     return `https://wa.me/${boutiquePhone}?text=${encodeURIComponent(message)}`;
-  }, [orderNumber]);
+  }, [orderNumber, payment, paymentId]);
 
   return (
     <div className="bg-offwhite min-h-screen py-12 sm:py-16">
@@ -54,13 +60,48 @@ export default function OrderSuccessPage() {
           </div>
 
           {/* Order Reference Box */}
-          <div className="relative z-10 inline-block bg-blush/30 border border-rose-gold/30 rounded-2xl px-6 py-4 mb-8">
+          <div className="relative z-10 inline-block bg-blush/30 border border-rose-gold/30 rounded-2xl px-6 py-4 mb-4">
             <div className="text-xs uppercase tracking-widest text-deep-rose/80 font-medium">
               Order Reference Number
             </div>
             <div className="font-serif text-2xl sm:text-3xl font-bold text-burgundy tracking-wider mt-1">
               #{orderNumber}
             </div>
+          </div>
+
+          {/* Payment Status Pill */}
+          <div className="relative z-10 mb-8">
+            {payment === 'online' && (
+              <div className="inline-flex flex-col items-center gap-1 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
+                <span className="font-semibold flex items-center gap-1.5">
+                  <CreditCard className="w-4 h-4 text-emerald-600" />
+                  Payment Verified via Razorpay (Paid)
+                </span>
+                {paymentId && (
+                  <span className="text-[11px] text-emerald-700/80 font-mono">
+                    Payment ID: {paymentId}
+                  </span>
+                )}
+              </div>
+            )}
+            {payment === 'cod' && (
+              <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                <Banknote className="w-4 h-4 text-amber-600" />
+                Payment Method: Cash on Delivery (Pay at Doorstep)
+              </div>
+            )}
+            {payment === 'pending' && (
+              <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-semibold">
+                <Clock className="w-4 h-4 text-blue-600" />
+                Payment Status: Pending Boutique Confirmation
+              </div>
+            )}
+            {payment === 'failed' && (
+              <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
+                <AlertCircle className="w-4 h-4 text-red-600" />
+                Online Payment Incomplete — Boutique Concierge will assist via WhatsApp/Phone
+              </div>
+            )}
           </div>
 
           {/* Action CTAs: WhatsApp Primary Button */}
@@ -118,7 +159,11 @@ export default function OrderSuccessPage() {
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <h4 className="text-xs font-bold text-burgundy">4. Doorstep Delivery</h4>
-                <p className="text-[11px] text-ink/70 mt-1">Pay on delivery after receiving your parcel.</p>
+                <p className="text-[11px] text-ink/70 mt-1">
+                  {payment === 'online'
+                    ? 'Handed over directly (Prepaid ₹0 balance).'
+                    : 'Pay on delivery after receiving your parcel.'}
+                </p>
               </div>
             </div>
           </div>
@@ -128,8 +173,8 @@ export default function OrderSuccessPage() {
         <div className="mt-8 text-center text-xs text-deep-rose/80 space-y-2">
           <p>
             Questions about your order? Call our boutique concierge at{' '}
-            <a href="tel:+919890146340" className="font-semibold text-burgundy hover:underline">
-              +91 98901 46340
+            <a href="tel:+919829356967" className="font-semibold text-burgundy hover:underline">
+              +91 98293 56967
             </a>{' '}
             or email{' '}
             <a href="mailto:info@muskancollection.com" className="font-semibold text-burgundy hover:underline">
@@ -147,5 +192,22 @@ export default function OrderSuccessPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function OrderSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-offwhite flex items-center justify-center">
+          <div className="text-center">
+            <Sparkles className="w-8 h-8 text-burgundy animate-spin mx-auto mb-2" />
+            <p className="text-xs text-deep-rose font-medium">Loading order confirmation...</p>
+          </div>
+        </div>
+      }
+    >
+      <OrderSuccessContent />
+    </Suspense>
   );
 }

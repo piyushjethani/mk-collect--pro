@@ -25,3 +25,19 @@ export const trackOrder = async (orderNumber, phone) => {
   );
   return res.data;
 };
+
+// Razorpay Payment Services
+export const getRazorpayConfig = async () => {
+  const res = await api.get('/payment/config');
+  return res.data;
+};
+
+export const createRazorpayPaymentOrder = async (orderNumber) => {
+  const res = await api.post('/payment/create-order', { orderNumber });
+  return res.data;
+};
+
+export const verifyRazorpayPayment = async (payload) => {
+  const res = await api.post('/payment/verify', payload);
+  return res.data;
+};

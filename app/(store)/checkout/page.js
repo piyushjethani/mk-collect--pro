@@ -18,10 +18,18 @@ import {
   Lock,
   ArrowRight,
   Info,
+  CreditCard,
+  Banknote,
+  CheckCircle,
 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { formatINR } from '@/lib/utils';
-import { createOrder, validateCoupon } from '@/services/order.service';
+import {
+  createOrder,
+  validateCoupon,
+  createRazorpayPaymentOrder,
+  verifyRazorpayPayment,
+} from '@/services/order.service';
 import { toast } from 'sonner';
 
 // Zod schema matching Indian ecommerce guest checkout
@@ -73,6 +81,23 @@ export default function CheckoutPage() {
   const [couponInput, setCouponInput] = useState('');
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('ONLINE'); // 'ONLINE' | 'COD'
+
+  // Dynamic Razorpay script loader
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      if (typeof window !== 'undefined' && window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
 
   const subtotal = getSubtotal();
   const freeShippingThreshold = 25000;
@@ -149,6 +174,7 @@ export default function CheckoutPage() {
         pincode: formData.pincode.trim(),
         notes: formData.notes?.trim() || null,
         couponCode: appliedCoupon ? appliedCoupon.code : null,
+        paymentMethod,
         items: items.map((item) => ({
           variantId: item.variantId,
           quantity: item.quantity,
@@ -157,16 +183,107 @@ export default function CheckoutPage() {
 
       const result = await createOrder(orderPayload);
 
-      // Order created successfully!
+      // Handle Razorpay Online Payment Flow
+      if (paymentMethod === 'ONLINE') {
+        const isLoaded = await loadRazorpayScript();
+        if (!isLoaded) {
+          toast.error(
+            'Unable to connect to Razorpay payment gateway. Please check your internet connection or choose Cash on Delivery.'
+          );
+          setIsSubmitting(false);
+          return;
+        }
+
+        // Retrieve or generate Razorpay order info
+        let rzpData = result.razorpay;
+        if (!rzpData?.orderId) {
+          try {
+            const fetched = await createRazorpayPaymentOrder(result.orderNumber);
+            rzpData = {
+              orderId: fetched.razorpayOrderId,
+              amount: fetched.amount,
+              currency: fetched.currency,
+              keyId: fetched.keyId,
+            };
+          } catch (createErr) {
+            console.error('[Razorpay Order Fallback Error]', createErr);
+          }
+        }
+
+        const keyId =
+          rzpData?.keyId ||
+          process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+          'rzp_test_SdJwqPowTwbC86';
+
+        const razorpayOptions = {
+          key: keyId,
+          amount: rzpData?.amount || Math.round(Number(result.total) * 100),
+          currency: rzpData?.currency || 'INR',
+          name: 'Muskan Collection',
+          description: `Order #${result.orderNumber} - Luxury Ethnic Wear`,
+          image: '/logo/logo.png',
+          order_id: rzpData?.orderId,
+          prefill: {
+            name: formData.customerName.trim(),
+            contact: formData.customerPhone.trim(),
+            email: formData.customerEmail?.trim() || '',
+          },
+          theme: {
+            color: '#800020',
+          },
+          modal: {
+            ondismiss: function () {
+              toast.info(
+                'Payment window closed. Your order is reserved; you can complete payment later or pay via COD.'
+              );
+              clearCart();
+              router.push(`/order-success/${result.orderNumber}?payment=pending`);
+            },
+          },
+          handler: async function (response) {
+            try {
+              toast.loading('Verifying payment securely with bank...', { id: 'rzp-verify' });
+              await verifyRazorpayPayment({
+                orderNumber: result.orderNumber,
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              });
+              toast.success('Payment verified successfully!', { id: 'rzp-verify' });
+              clearCart();
+              router.push(
+                `/order-success/${result.orderNumber}?payment=online&paymentId=${encodeURIComponent(
+                  response.razorpay_payment_id
+                )}`
+              );
+            } catch (verifyErr) {
+              console.error('[Verification Error]', verifyErr);
+              toast.error(
+                verifyErr.message || 'Payment verification failed. Please contact boutique support.',
+                { id: 'rzp-verify' }
+              );
+              clearCart();
+              router.push(`/order-success/${result.orderNumber}?payment=failed`);
+            }
+          },
+        };
+
+        const rzp = new window.Razorpay(razorpayOptions);
+        rzp.on('payment.failed', function (failure) {
+          toast.error(failure.error?.description || 'Payment was declined or cancelled.');
+        });
+        rzp.open();
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Cash on Delivery Flow
       toast.success(`Order #${result.orderNumber} placed successfully!`);
       clearCart();
-
-      // Redirect to Order Success Page
-      router.push(`/order-success/${result.orderNumber}`);
+      router.push(`/order-success/${result.orderNumber}?payment=cod`);
     } catch (err) {
       console.error('[Checkout Error]', err);
       toast.error(err.message || 'Failed to place order. Please review your details and try again.');
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -209,17 +326,33 @@ export default function CheckoutPage() {
           <div className="lg:col-span-7">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               {/* Payment Mode Notice Banner */}
-              <div className="bg-blush/40 border-l-4 border-burgundy p-4 rounded-r-xl">
+              <div className="bg-blush/40 border-l-4 border-burgundy p-4 rounded-r-xl transition-all">
                 <div className="flex items-start gap-3">
-                  <PhoneCall className="w-5 h-5 text-burgundy flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="font-serif text-sm font-bold text-burgundy">
-                      Cash on Delivery / Manual Boutique Confirmation
-                    </h3>
-                    <p className="text-xs text-ink/70 mt-0.5 leading-relaxed">
-                      Zero upfront payment required. After placing your order, Founder Piyush Jethani&apos;s boutique concierge will contact you via phone/WhatsApp to confirm measurements and confirm dispatch.
-                    </p>
-                  </div>
+                  {paymentMethod === 'ONLINE' ? (
+                    <>
+                      <ShieldCheck className="w-5 h-5 text-burgundy flex-shrink-0 mt-0.5" />
+                      <div>
+                        <h3 className="font-serif text-sm font-bold text-burgundy">
+                          Razorpay 100% Secure Instant Checkout
+                        </h3>
+                        <p className="text-xs text-ink/70 mt-0.5 leading-relaxed">
+                          Pay securely with UPI (Google Pay, PhonePe, Paytm), Debit/Credit Cards, or NetBanking. Priority boutique dispatch for online orders.
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <PhoneCall className="w-5 h-5 text-burgundy flex-shrink-0 mt-0.5" />
+                      <div>
+                        <h3 className="font-serif text-sm font-bold text-burgundy">
+                          Cash on Delivery / Boutique Phone Confirmation
+                        </h3>
+                        <p className="text-xs text-ink/70 mt-0.5 leading-relaxed">
+                          Zero upfront payment required. Founder Piyush Jethani&apos;s boutique concierge will contact you via phone/WhatsApp to confirm measurements and confirm dispatch.
+                        </p>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -384,6 +517,117 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
+              {/* Payment Method Selection */}
+              <div className="bg-white p-6 rounded-2xl border border-rose-light shadow-sm space-y-4">
+                <div className="flex items-center justify-between border-b border-rose-light/50 pb-3">
+                  <h2 className="font-serif text-lg font-bold text-burgundy flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-burgundy text-white text-xs flex items-center justify-center font-sans font-semibold">
+                      3
+                    </span>
+                    Payment Method
+                  </h2>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    <ShieldCheck className="w-3.5 h-3.5" /> 100% Encrypted
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {/* Option 1: Razorpay Online */}
+                  <div
+                    onClick={() => setPaymentMethod('ONLINE')}
+                    className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                      paymentMethod === 'ONLINE'
+                        ? 'border-burgundy bg-blush/25 ring-1 ring-burgundy/20 shadow-xs'
+                        : 'border-rose-light/70 bg-white hover:border-burgundy/40'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <input
+                        type="radio"
+                        id="payment-online"
+                        name="paymentMethod"
+                        value="ONLINE"
+                        checked={paymentMethod === 'ONLINE'}
+                        onChange={() => setPaymentMethod('ONLINE')}
+                        className="mt-1 h-4 w-4 text-burgundy focus:ring-burgundy accent-burgundy cursor-pointer"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <label htmlFor="payment-online" className="font-serif text-sm font-bold text-burgundy flex items-center gap-2 cursor-pointer">
+                            <CreditCard className="w-4 h-4 text-burgundy" />
+                            Pay Online via Razorpay
+                          </label>
+                          <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-burgundy text-white">
+                            Recommended
+                          </span>
+                        </div>
+                        <p className="text-xs text-ink/75 mt-1 leading-relaxed">
+                          Instant checkout with UPI (Google Pay, PhonePe, Paytm, BHIM), Credit/Debit Cards, NetBanking, and Wallets.
+                        </p>
+
+                        {/* Supported Payment Badges */}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2 border-t border-rose-light/40 text-[11px]">
+                          <span className="px-2 py-0.5 rounded bg-white border border-rose-light text-burgundy font-semibold text-[10px] shadow-2xs">
+                            UPI
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-white border border-rose-light text-burgundy font-semibold text-[10px] shadow-2xs">
+                            Google Pay
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-white border border-rose-light text-burgundy font-semibold text-[10px] shadow-2xs">
+                            PhonePe
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-white border border-rose-light text-burgundy font-semibold text-[10px] shadow-2xs">
+                            Paytm
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-white border border-rose-light text-burgundy font-semibold text-[10px] shadow-2xs">
+                            Visa / Mastercard / RuPay
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-white border border-rose-light text-burgundy font-semibold text-[10px] shadow-2xs">
+                            NetBanking
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Option 2: Cash on Delivery */}
+                  <div
+                    onClick={() => setPaymentMethod('COD')}
+                    className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                      paymentMethod === 'COD'
+                        ? 'border-burgundy bg-blush/25 ring-1 ring-burgundy/20 shadow-xs'
+                        : 'border-rose-light/70 bg-white hover:border-burgundy/40'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <input
+                        type="radio"
+                        id="payment-cod"
+                        name="paymentMethod"
+                        value="COD"
+                        checked={paymentMethod === 'COD'}
+                        onChange={() => setPaymentMethod('COD')}
+                        className="mt-1 h-4 w-4 text-burgundy focus:ring-burgundy accent-burgundy cursor-pointer"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <label htmlFor="payment-cod" className="font-serif text-sm font-bold text-burgundy flex items-center gap-2 cursor-pointer">
+                            <Banknote className="w-4 h-4 text-burgundy" />
+                            Cash on Delivery (COD)
+                          </label>
+                          <span className="text-[10px] font-semibold text-deep-rose/80 px-2 py-0.5 rounded bg-blush/60">
+                            Zero Upfront Payment
+                          </span>
+                        </div>
+                        <p className="text-xs text-ink/75 mt-1 leading-relaxed">
+                          Pay with cash or UPI directly to the delivery executive upon receiving your order parcel.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Submit Button (Desktop & Tablet) */}
               <button
                 type="submit"
@@ -393,12 +637,18 @@ export default function CheckoutPage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Placing Your Order...
+                    {paymentMethod === 'ONLINE' ? 'Connecting to Razorpay...' : 'Placing Your Order...'}
+                  </>
+                ) : paymentMethod === 'ONLINE' ? (
+                  <>
+                    <Lock className="w-4 h-4" />
+                    Pay {formatINR(grandTotal)} via Razorpay
+                    <ArrowRight className="w-5 h-5 ml-1" />
                   </>
                 ) : (
                   <>
                     <Lock className="w-4 h-4" />
-                    Confirm Order ({formatINR(grandTotal)})
+                    Confirm Cash on Delivery ({formatINR(grandTotal)})
                     <ArrowRight className="w-5 h-5 ml-1" />
                   </>
                 )}
@@ -530,7 +780,9 @@ export default function CheckoutPage() {
                   </span>
                 </div>
                 <p className="text-[11px] text-deep-rose/70">
-                  Payable on Delivery / Post phone confirmation
+                  {paymentMethod === 'ONLINE'
+                    ? 'Payable securely online via Razorpay'
+                    : 'Payable on Delivery / Post phone confirmation'}
                 </p>
               </div>
             </div>
