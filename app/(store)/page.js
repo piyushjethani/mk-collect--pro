@@ -82,13 +82,13 @@ export default async function HomePage() {
       {/* 1. Hero Banner Slider */}
       <HeroSlider banners={banners} />
 
-      {/* 2. In MC (Seen on Icons) Editorial Carousel */}
-      <InMCSection looks={celebrityLooks} />
-
-      {/* 3. Trust Strip */}
+      {/* 2. Trust Strip */}
       <TrustStrip items={settings?.trustStrip} />
 
-      {/* 3. Shop By Category (Arch Tiles) */}
+      {/* 3. In MC (Seen on Icons) Editorial Carousel */}
+      <InMCSection looks={celebrityLooks} />
+
+      {/* 4. Shop By Category (Arch Tiles) */}
       <ShopByCategory categories={categories} />
 
       {/* 4. Festival Special Edits */}
