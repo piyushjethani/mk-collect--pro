@@ -429,3 +429,25 @@ export const deleteAdminCelebrityLook = async (id) => {
   return res.data;
 };
 
+// Upcoming Collection Videos
+export const getAdminUpcomingVideos = async () => {
+  const res = await api.get('/admin/upcoming-videos');
+  return res.data;
+};
+
+export const createAdminUpcomingVideo = async (payload) => {
+  const res = await api.post('/admin/upcoming-videos', payload);
+  return res.data;
+};
+
+export const updateAdminUpcomingVideo = async (id, payload) => {
+  const res = await api.put(`/admin/upcoming-videos/${id}`, payload);
+  return res.data;
+};
+
+export const deleteAdminUpcomingVideo = async (id) => {
+  const res = await api.delete(`/admin/upcoming-videos/${id}`);
+  return res.data;
+};
+
+

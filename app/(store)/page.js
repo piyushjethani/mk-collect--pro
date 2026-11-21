@@ -4,6 +4,7 @@ import TrustStrip from '@/components/store/TrustStrip';
 import ShopByCategory from '@/components/store/ShopByCategory';
 import FestivalSpecial from '@/components/store/FestivalSpecial';
 import NewArrivals from '@/components/store/NewArrivals';
+import UpcomingVideoSection from '@/components/store/UpcomingVideoSection';
 import VideoShowcase from '@/components/store/VideoShowcase';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +13,7 @@ async function getHomeData() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
   try {
-    const [bannersRes, celebrityLooksRes, settingsRes, categoriesRes, festivalsRes, newArrivalsRes, videosRes] =
+    const [bannersRes, celebrityLooksRes, settingsRes, categoriesRes, festivalsRes, newArrivalsRes, upcomingVideosRes, videosRes] =
       await Promise.allSettled([
         fetch(`${apiUrl}/banners`, { cache: 'no-store' }),
         fetch(`${apiUrl}/celebrity-looks`, { cache: 'no-store' }),
@@ -20,6 +21,7 @@ async function getHomeData() {
         fetch(`${apiUrl}/categories`, { cache: 'no-store' }),
         fetch(`${apiUrl}/festivals`, { cache: 'no-store' }),
         fetch(`${apiUrl}/products?isNew=true&limit=8`, { cache: 'no-store' }),
+        fetch(`${apiUrl}/upcoming-videos`, { cache: 'no-store' }),
         fetch(`${apiUrl}/videos`, { cache: 'no-store' }),
       ]);
 
@@ -47,6 +49,10 @@ async function getHomeData() {
       ? (await newArrivalsRes.value.json()).data
       : [];
 
+    const upcomingVideos = upcomingVideosRes.status === 'fulfilled' && upcomingVideosRes.value.ok
+      ? (await upcomingVideosRes.value.json()).data
+      : [];
+
     const videos = videosRes.status === 'fulfilled' && videosRes.value.ok
       ? (await videosRes.value.json()).data
       : [];
@@ -58,6 +64,7 @@ async function getHomeData() {
       categories,
       festivals,
       newArrivals,
+      upcomingVideos,
       videos,
     };
   } catch (error) {
@@ -69,13 +76,14 @@ async function getHomeData() {
       categories: [],
       festivals: [],
       newArrivals: [],
+      upcomingVideos: [],
       videos: [],
     };
   }
 }
 
 export default async function HomePage() {
-  const { banners, celebrityLooks, settings, categories, festivals, newArrivals, videos } = await getHomeData();
+  const { banners, celebrityLooks, settings, categories, festivals, newArrivals, upcomingVideos, videos } = await getHomeData();
 
   return (
     <div className="flex flex-col w-full overflow-x-hidden">
@@ -97,7 +105,10 @@ export default async function HomePage() {
       {/* 5. New Arrivals (Product Grid) */}
       <NewArrivals products={newArrivals} />
 
-      {/* 6. Video Showcase */}
+      {/* 6. Upcoming Collection Runway Video */}
+      <UpcomingVideoSection videos={upcomingVideos} />
+
+      {/* 7. Video Showcase */}
       <VideoShowcase videos={videos} />
     </div>
   );
