@@ -7,6 +7,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { Search, Heart, ShoppingBag, User, Menu, X } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
+import { useCustomerStore } from '@/store/customerStore';
 import MobileDrawer from './MobileDrawer';
 
 export default function Header({ categories = [], festivals = [], occasions = [] }) {
@@ -23,6 +24,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
   const cartItemsCount = useCartStore((state) => state.getTotalItems());
   const openCart = useCartStore((state) => state.openCart);
   const wishlistItemsCount = useWishlistStore((state) => state.getTotalItems());
+  const isCustomerAuthenticated = useCustomerStore((state) => state.isAuthenticated);
 
   useEffect(() => {
     let ticking = false;
@@ -195,12 +197,15 @@ export default function Header({ categories = [], festivals = [], occasions = []
             </button>
 
             <Link
-              href="/admin/login"
-              className="hidden sm:grid w-10 h-10 place-items-center text-[#1a1816] hover:text-[#b08d4f] transition-colors"
-              title="Admin Portal"
-              aria-label="Admin Portal"
+              href={isCustomerAuthenticated ? '/account' : '/auth'}
+              className="relative w-10 h-10 grid place-items-center text-[#1a1816] hover:text-[#b08d4f] transition-colors"
+              title={isCustomerAuthenticated ? 'My Account' : 'Sign In / Create Account'}
+              aria-label={isCustomerAuthenticated ? 'My Account' : 'Sign In'}
             >
               <User className="w-5 h-5 stroke-[1.4]" />
+              {isCustomerAuthenticated && (
+                <span className="absolute top-2 right-1.5 w-2 h-2 rounded-full bg-[#b08d4f]" />
+              )}
             </Link>
           </div>
         </div>

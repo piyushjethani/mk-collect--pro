@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ShoppingBag, ArrowRight, Trash2, Tag, CheckCircle2, Truck, ShieldCheck, Sparkles, AlertCircle } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
+import { useCustomerStore } from '@/store/customerStore';
 import { formatINR } from '@/lib/utils';
 import { validateCoupon } from '@/services/order.service';
 import { checkDeliveryPincode } from '@/services/product.service';
@@ -18,6 +19,16 @@ export default function CartPage() {
   const removeItem = useCartStore((state) => state.removeItem);
   const clearCart = useCartStore((state) => state.clearCart);
   const getSubtotal = useCartStore((state) => state.getSubtotal);
+  const isAuthenticated = useCustomerStore((state) => state.isAuthenticated);
+
+  const handleProceedToCheckout = () => {
+    if (!isAuthenticated) {
+      toast.info('Please sign in to your account to book your order.');
+      router.push('/auth?redirect=/checkout');
+      return;
+    }
+    router.push('/checkout');
+  };
 
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -69,8 +80,9 @@ export default function CartPage() {
     setIsCheckingPincode(true);
     try {
       const res = await checkDeliveryPincode(pincode);
-      setPincodeStatus(res);
-      if (res.available) {
+      const isOk = Boolean(res.serviceable ?? res.available);
+      setPincodeStatus({ ...res, available: isOk });
+      if (isOk) {
         toast.success(`Deliverable to ${pincode}! ${res.estimatedDays}`);
       } else {
         toast.warning(res.message);
@@ -406,10 +418,10 @@ export default function CartPage() {
 
               {/* Checkout Button */}
               <button
-                onClick={() => router.push('/checkout')}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-burgundy hover:bg-deep-rose text-white text-sm font-semibold transition-all shadow-md hover:shadow-lg"
+                onClick={handleProceedToCheckout}
+                className="atelier-btn w-full py-3.5"
               >
-                Proceed to Checkout
+                <span>Proceed to Checkout</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

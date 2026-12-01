@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { X, ShoppingBag, Tag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCartStore } from '@/store/cartStore';
+import { useCustomerStore } from '@/store/customerStore';
 import { formatINR } from '@/lib/utils';
 import { validateCoupon } from '@/services/order.service';
 import { toast } from 'sonner';
@@ -62,8 +63,15 @@ export default function CartDrawer() {
     toast.info('Coupon removed');
   };
 
+  const isAuthenticated = useCustomerStore((state) => state.isAuthenticated);
+
   const handleCheckoutClick = () => {
     closeCart();
+    if (!isAuthenticated) {
+      toast.info('Please sign in to your account to book your order.');
+      router.push('/auth?redirect=/checkout');
+      return;
+    }
     router.push('/checkout');
   };
 

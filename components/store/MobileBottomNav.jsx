@@ -14,7 +14,7 @@ export default function MobileBottomNav() {
     { label: 'Shop', href: '/new-arrivals', icon: Sparkles },
     { label: 'Collections', href: '/collections', icon: LayoutGrid },
     { label: 'Wishlist', href: '/wishlist', icon: Heart, count: wishlistCount },
-    { label: 'Account', href: '/admin/login', icon: User },
+    { label: 'Account', href: '/account', icon: User },
   ];
 
   return (

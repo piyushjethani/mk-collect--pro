@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Heart,
   Share2,
@@ -22,6 +23,7 @@ import {
 import { formatINR } from '@/lib/utils';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
+import { useCustomerStore } from '@/store/customerStore';
 import { checkDeliveryPincode } from '@/services/product.service';
 import { toast } from 'sonner';
 import SizeGuideModal from './SizeGuideModal';
@@ -47,12 +49,14 @@ export default function ProductDetailView({ product }) {
   const [isVideoActive, setIsVideoActive] = useState(false);
   const [isZoomModalOpen, setIsZoomModalOpen] = useState(false);
 
+  const router = useRouter();
   const productVideo = product.videos?.[0] || null;
 
   const addItemToCart = useCartStore((state) => state.addItem);
   const openCart = useCartStore((state) => state.openCart);
   const toggleWishlist = useWishlistStore((state) => state.toggleWishlist);
   const isInWishlist = useWishlistStore((state) => state.isInWishlist(product.id));
+  const isCustomerAuthenticated = useCustomerStore((state) => state.isAuthenticated);
 
   // Check if a color is completely out of stock across all its sizes
   const isColorOutOfStock = useCallback(
@@ -138,6 +142,22 @@ export default function ProductDetailView({ product }) {
     ? Number(currentVariant.priceOverride)
     : Number(product.basePrice);
 
+  const buildSelectedCartItem = () => ({
+    productId: product.id,
+    variantId: currentVariant.id,
+    name: product.name,
+    title: product.name,
+    slug: product.slug,
+    sku: currentVariant.sku,
+    color: selectedColor.name,
+    colorName: selectedColor.name,
+    size: selectedSize.name,
+    sizeName: selectedSize.name,
+    price: effectivePrice,
+    image: displayImages[0]?.url,
+    quantity,
+  });
+
   // Handle Add to Cart
   const handleAddToCart = () => {
     if (!currentVariant || isOutOfStock) {
@@ -145,23 +165,25 @@ export default function ProductDetailView({ product }) {
       return;
     }
 
-    addItemToCart({
-      productId: product.id,
-      variantId: currentVariant.id,
-      name: product.name,
-      title: product.name,
-      sku: currentVariant.sku,
-      color: selectedColor.name,
-      colorName: selectedColor.name,
-      size: selectedSize.name,
-      sizeName: selectedSize.name,
-      price: effectivePrice,
-      image: displayImages[0]?.url,
-      quantity,
-    });
-
+    addItemToCart(buildSelectedCartItem());
     toast.success(`Added ${product.name} in ${selectedColor.name} (${selectedSize.name}) to bag!`);
     openCart();
+  };
+
+  // Handle Book Order Now (redirects to /auth if not logged in)
+  const handleBookOrderNow = () => {
+    if (!currentVariant || isOutOfStock) {
+      toast.error('Please select an in-stock variant.');
+      return;
+    }
+
+    addItemToCart(buildSelectedCartItem());
+    if (!isCustomerAuthenticated) {
+      toast.info('Please sign in to your account to book your order.');
+      router.push('/auth?redirect=/checkout');
+      return;
+    }
+    router.push('/checkout');
   };
 
   // WhatsApp Enquiry Link
@@ -670,15 +692,25 @@ export default function ProductDetailView({ product }) {
               )}
             </div>
 
-            {/* Action Buttons: Add to Cart & WhatsApp Enquiry */}
+            {/* Action Buttons: Add to Cart, Book Order Now & WhatsApp Enquiry */}
             <div className="space-y-3 pt-2">
-              <button
-                onClick={handleAddToCart}
-                disabled={isOutOfStock}
-                className="atelier-btn w-full disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isOutOfStock ? 'Currently Sold Out' : 'Add to Cart'}
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  onClick={handleAddToCart}
+                  disabled={isOutOfStock}
+                  className="atelier-btn w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isOutOfStock ? 'Currently Sold Out' : 'Add to Cart'}
+                </button>
+
+                <button
+                  onClick={handleBookOrderNow}
+                  disabled={isOutOfStock}
+                  className="w-full py-3.5 px-6 border border-[#1a1816] text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] cap text-[11px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Book Order Now
+                </button>
+              </div>
 
               <button
                 onClick={handleWhatsAppEnquiry}

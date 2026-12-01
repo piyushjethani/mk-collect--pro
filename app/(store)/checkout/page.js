@@ -23,6 +23,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
+import { useCustomerStore } from '@/store/customerStore';
 import { formatINR } from '@/lib/utils';
 import {
   createOrder,
@@ -76,6 +77,11 @@ export default function CheckoutPage() {
   const items = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clearCart);
   const getSubtotal = useCartStore((state) => state.getSubtotal);
+
+  const customer = useCustomerStore((state) => state.customer);
+  const isAuthenticated = useCustomerStore((state) => state.isAuthenticated);
+  const initialized = useCustomerStore((state) => state.initialized);
+  const hydrateSession = useCustomerStore((state) => state.hydrateSession);
 
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponInput, setCouponInput] = useState('');
@@ -194,6 +200,28 @@ export default function CheckoutPage() {
       setDeliveryInfo(null);
     }
   }, [pincodeValue, subtotal, paymentMethod, runPincodeCheck]);
+
+  // Require customer login before booking an order on Checkout
+  useEffect(() => {
+    if (!initialized) {
+      hydrateSession();
+    } else if (!isAuthenticated) {
+      toast.info('Please sign in to your account to book your order.');
+      router.replace('/auth?redirect=/checkout');
+    }
+  }, [initialized, isAuthenticated, hydrateSession, router]);
+
+  // Pre-fill customer profile & saved delivery address when signed in
+  useEffect(() => {
+    if (!customer) return;
+    if (customer.name && !getValues('customerName')) setValue('customerName', customer.name);
+    if (customer.phone && !getValues('customerPhone')) setValue('customerPhone', customer.phone);
+    if (customer.email && !getValues('customerEmail')) setValue('customerEmail', customer.email);
+    if (customer.address && !getValues('shippingAddress')) setValue('shippingAddress', customer.address);
+    if (customer.city && !getValues('city')) setValue('city', customer.city);
+    if (customer.state && INDIAN_STATES.includes(customer.state)) setValue('state', customer.state);
+    if (customer.pincode && !getValues('pincode')) setValue('pincode', customer.pincode);
+  }, [customer, getValues, setValue]);
 
   useEffect(() => {
     if (items.length === 0 && !isSubmitting) {
@@ -378,12 +406,18 @@ export default function CheckoutPage() {
     }
   };
 
-  if (items.length === 0) {
+  if (!initialized || !isAuthenticated || items.length === 0) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center bg-[#fbf9f6] py-12">
         <div className="text-center">
           <Loader2 className="w-7 h-7 text-[#1a1816] animate-spin mx-auto mb-4" />
-          <p className="text-[#6f6a63] text-xs cap">Redirecting to your shopping bag...</p>
+          <p className="text-[#6f6a63] text-xs cap">
+            {!initialized
+              ? 'Verifying account session...'
+              : !isAuthenticated
+              ? 'Redirecting to sign in...'
+              : 'Redirecting to your shopping bag...'}
+          </p>
         </div>
       </div>
     );
