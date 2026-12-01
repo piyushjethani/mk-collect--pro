@@ -2,19 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
 
 export default function SplashScreen() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    // Check if splash has already been shown in this browser session
     const hasSeenSplash = sessionStorage.getItem('muskan_splash_shown');
     if (!hasSeenSplash) {
       setShow(true);
       const timer = setTimeout(() => {
         handleDismiss();
-      }, 2400);
+      }, 2200);
       return () => clearTimeout(timer);
     }
   }, []);
@@ -30,70 +28,48 @@ export default function SplashScreen() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: 'easeInOut' }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-blush px-4"
-          style={{
-            backgroundImage: `radial-gradient(circle at 50% 50%, #FFF5F7 0%, #FCE8EF 100%)`,
-          }}
+          transition={{ duration: 0.65, ease: 'easeInOut' }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#fbf9f6] px-6"
         >
-          {/* Subtle Arch Ornament */}
-          <div className="relative w-full max-w-sm p-8 flex flex-col items-center text-center">
-            {/* Arch Border Card */}
+          <div className="w-full max-w-sm flex flex-col items-center text-center">
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.8, ease: 'easeOut' }}
-              className="w-full py-12 px-6 rounded-t-full border border-champagne/40 bg-white/70 backdrop-blur-md shadow-rose flex flex-col items-center relative overflow-hidden"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
+              className="w-full py-14 px-8 border border-[#ddd5c9] bg-[#f1ece4]/40 flex flex-col items-center relative"
             >
-              {/* Floral top accent */}
-              <div className="absolute top-4 left-1/2 -translate-x-1/2 w-16 h-1 bg-champagne/40 rounded-full" />
+              {/* Hairline Gold Divider */}
+              <div className="w-10 h-[1px] bg-[#b08d4f] mb-8" />
 
-              {/* Monogram Logo */}
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.2, duration: 0.7 }}
-                className="relative w-44 h-24 mb-6"
-              >
-                <Image
-                  src="/logo/logo.png"
-                  alt="Muskan Collection"
-                  fill
-                  className="object-contain"
-                  priority
-                />
-              </motion.div>
+              {/* Editorial Monogram Wordmark */}
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-[0.35em] text-[#1a1816] uppercase leading-none">
+                MUSKAN
+              </h2>
+              <span className="font-sans text-[10px] tracking-[0.42em] text-[#6f6a63] uppercase mt-2">
+                COLLECTION · EST. 2015
+              </span>
 
               {/* Tagline */}
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5, duration: 0.8 }}
-                className="font-serif italic text-deep-rose text-base sm:text-lg tracking-wide mb-8"
-              >
+              <p className="font-serif italic text-[#6f6a63] text-base sm:text-lg mt-8 mb-8">
                 &ldquo;Elegance in Every Thread&rdquo;
-              </motion.p>
+              </p>
 
-              {/* Soft Loading Ring */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.7 }}
-                className="flex flex-col items-center gap-2"
-              >
-                <div className="w-8 h-8 rounded-full border-2 border-rose-gold/30 border-t-burgundy animate-spin" />
-                <span className="text-[11px] uppercase tracking-widest text-deep-rose/80 font-medium">
-                  Loading...
-                </span>
-              </motion.div>
+              {/* Minimal Gold Hairline Progress */}
+              <div className="w-24 h-[1px] bg-[#ddd5c9] overflow-hidden relative">
+                <motion.div
+                  initial={{ x: '-100%' }}
+                  animate={{ x: '100%' }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="w-1/2 h-full bg-[#b08d4f]"
+                />
+              </div>
             </motion.div>
 
-            {/* Skip Button */}
             <button
               onClick={handleDismiss}
-              className="mt-6 text-xs text-deep-rose/60 hover:text-burgundy tracking-wider transition-colors uppercase font-medium py-1 px-4 rounded-full border border-deep-rose/20 hover:border-burgundy"
+              className="mt-6 cap text-[10px] text-[#6f6a63] hover:text-[#1a1816] border-b border-transparent hover:border-[#1a1816] pb-0.5 transition-colors"
             >
-              Skip
+              Enter Atelier
             </button>
           </div>
         </motion.div>

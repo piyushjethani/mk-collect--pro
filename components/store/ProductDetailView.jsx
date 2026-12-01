@@ -675,16 +675,16 @@ export default function ProductDetailView({ product }) {
               <button
                 onClick={handleAddToCart}
                 disabled={isOutOfStock}
-                className="w-full py-3.5 rounded-full bg-burgundy hover:bg-deep-rose text-white text-sm font-semibold tracking-wider transition-all duration-300 shadow-md shadow-burgundy/20 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.01]"
+                className="atelier-btn w-full disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isOutOfStock ? 'Currently Sold Out' : 'Add to Cart'}
               </button>
 
               <button
                 onClick={handleWhatsAppEnquiry}
-                className="w-full py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold tracking-wider transition-all duration-300 shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2 hover:scale-[1.01]"
+                className="w-full py-3.5 bg-[#25a35a] hover:bg-[#1e8a4b] text-white cap text-[11px] transition-colors flex items-center justify-center gap-2"
               >
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4 stroke-[1.6]" />
                 <span>Enquire on WhatsApp</span>
               </button>
 
@@ -876,15 +876,11 @@ export default function ProductDetailView({ product }) {
         {/* RELATED PRODUCTS ("You May Also Adore") */}
         {product.relatedProducts && product.relatedProducts.length > 0 && (
           <div className="mb-14">
-            <div className="flex flex-col items-center justify-center text-center mb-8">
-              <div className="flex items-center gap-4 mb-2">
-                <div className="w-12 sm:w-20 h-[1px] bg-champagne" />
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy">
-                  You May Also Adore
-                </h2>
-                <div className="w-12 sm:w-20 h-[1px] bg-champagne" />
-              </div>
-              <p className="font-serif italic text-xs text-deep-rose">
+            <div className="text-center mb-10">
+              <h2 className="font-serif text-[clamp(26px,3.5vw,38px)] font-normal text-[#1a1816] tracking-[0.02em]">
+                You May Also Adore
+              </h2>
+              <p className="font-serif italic text-xs sm:text-sm text-[#6f6a63] mt-1">
                 Coordinating heirlooms from our atelier
               </p>
             </div>

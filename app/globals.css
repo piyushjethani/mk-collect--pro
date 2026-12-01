@@ -1,61 +1,170 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: 38 33% 97%;
-  --foreground: 0 0% 13%;
+  --bg: #fbf9f6;
+  --bg2: #f1ece4;
+  --ink: #1a1816;
+  --mute: #6f6a63;
+  --line: #ddd5c9;
+  --gold: #b08d4f;
+  --btn: #1a1816;
+  --btnink: #fbf9f6;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Shadcn/Semantic mapped tokens */
+  --background: 36 45% 98%;
+  --foreground: 30 8% 9%;
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 13%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 13%;
-  --primary: 343 56% 39%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 343 56% 92%;
-  --secondary-foreground: 340 36% 38%;
-  --muted: 343 56% 96%;
-  --muted-foreground: 340 25% 45%;
-  --accent: 46 65% 52%;
-  --accent-foreground: 0 0% 13%;
-  --destructive: 0 84.2% 60.2%;
+  --card-foreground: 30 8% 9%;
+  --popover: 36 45% 98%;
+  --popover-foreground: 30 8% 9%;
+  --primary: 30 8% 9%;
+  --primary-foreground: 36 45% 98%;
+  --secondary: 37 33% 92%;
+  --secondary-foreground: 35 6% 41%;
+  --muted: 37 33% 92%;
+  --muted-foreground: 35 6% 41%;
+  --accent: 38 38% 50%;
+  --accent-foreground: 30 8% 9%;
+  --destructive: 0 72% 48%;
   --destructive-foreground: 0 0% 98%;
-  --border: 343 35% 90%;
-  --input: 343 35% 90%;
-  --ring: 343 56% 39%;
-  --radius: 0.5rem;
+  --border: 36 22% 83%;
+  --input: 36 22% 83%;
+  --ring: 38 38% 50%;
+  --radius: 0.25rem;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  color: #222222;
-  background: #FAF8F5;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--sans);
+  font-weight: 300;
   font-feature-settings: 'rlig' 1, 'calt' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom golden scrollbar */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@layer utilities {
+  .cap {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  .atelier-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 14px 30px;
+    background: var(--btn);
+    color: var(--btnink);
+    border: 1px solid var(--btn);
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 400;
+    transition: transform 0.2s ease, background 0.3s ease, color 0.3s ease;
+  }
+
+  .atelier-btn:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .atelier-btn:active {
+    transform: scale(0.97);
+  }
+
+  .atelier-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 14px 30px;
+    background: transparent;
+    color: #fbf9f6;
+    border: 1px solid rgba(251, 249, 246, 0.85);
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 400;
+    transition: transform 0.2s ease, background 0.3s ease, color 0.3s ease;
+  }
+
+  .atelier-btn-ghost:hover {
+    background: #fbf9f6;
+    color: #1a1816;
+  }
+
+  .atelier-link {
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+  }
+}
+
+/* Scroll reveal utility */
+.rv {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.85s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rv {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Custom warm atelier scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #FCE8EF;
+  background: #f1ece4;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #B76E79;
-  border-radius: 4px;
+  background: #c8bfb2;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9B2C4B;
+  background: #b08d4f;
 }
 
 /* Selection highlight */
 ::selection {
-  background-color: #F6DDE5;
-  color: #853E56;
+  background-color: #f1ece4;
+  color: #1a1816;
 }

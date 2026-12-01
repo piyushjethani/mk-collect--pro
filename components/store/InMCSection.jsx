@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const CELEBRITY_LOOKS = [
   {
@@ -23,14 +22,16 @@ export const CELEBRITY_LOOKS = [
     id: 'kiara-advani',
     celebrity: 'KIARA ADVANI',
     caption: 'Ivory & Champagne Zari Embroidered Grand Lehenga',
-    image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&h=1600&q=85',
+    image:
+      'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&h=1600&q=85',
     tag: 'Bridal Atelier',
   },
   {
     id: 'kriti-sanon',
     celebrity: 'KRITI SANON',
     caption: 'Rose Gold Artisan Flare Kurta Ensemble',
-    image: 'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=1200&h=1600&q=85',
+    image:
+      'https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=1200&h=1600&q=85',
     tag: 'Luxury Kurta Set',
   },
   {
@@ -50,12 +51,10 @@ export default function InMCSection({ looks }) {
   const [touchEndX, setTouchEndX] = useState(null);
   const count = items.length;
 
-  // Next Slide (Infinite Loop)
   const handleNext = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % count);
   }, [count]);
 
-  // Previous Slide (Infinite Loop)
   const handlePrev = useCallback(() => {
     setCurrentIndex((prev) => (prev - 1 + count) % count);
   }, [count]);
@@ -71,7 +70,6 @@ export default function InMCSection({ looks }) {
     return () => clearInterval(timer);
   }, [isPaused, handleNext, count]);
 
-  // Mobile Touch Swipe Handlers
   const handleTouchStart = (e) => {
     setTouchStartX(e.targetTouches[0].clientX);
     setTouchEndX(null);
@@ -84,19 +82,15 @@ export default function InMCSection({ looks }) {
   const handleTouchEnd = () => {
     if (!touchStartX || !touchEndX) return;
     const distance = touchStartX - touchEndX;
-    const isLeftSwipe = distance > 45;
-    const isRightSwipe = distance < -45;
-
-    if (isLeftSwipe) {
+    if (distance > 45) {
       handleNext();
-    } else if (isRightSwipe) {
+    } else if (distance < -45) {
       handlePrev();
     }
     setTouchStartX(null);
     setTouchEndX(null);
   };
 
-  // Calculate relative position of each slide to current
   const getDiff = (idx) => {
     let diff = (idx - currentIndex + count) % count;
     if (diff > count / 2) diff -= count;
@@ -105,49 +99,31 @@ export default function InMCSection({ looks }) {
 
   return (
     <section
+      id="house"
       aria-label="In MC - Seen on Icons"
-      className="w-full py-10 sm:py-14 lg:py-16 bg-offwhite/60 relative overflow-hidden select-none border-b border-rose-light/40"
+      className="w-full py-[clamp(56px,8vw,110px)] px-4 sm:px-8 lg:px-14 bg-[#fbf9f6] relative overflow-hidden select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Minimal Luxury Editorial Header (Matches Reference) */}
-        <div className="text-center mb-8 sm:mb-12">
-          <h2 className="font-serif text-[11px] sm:text-xs uppercase tracking-[0.35em] text-deep-rose font-semibold mb-1.5">
-            IN MC
+      <div className="max-w-7xl mx-auto">
+        {/* Aurelia Atelier Centered Serif Heading + Muted Subtitle */}
+        <div className="text-center mb-10 sm:mb-12 rv">
+          <span className="cap text-[#b08d4f] block mb-2">In MC</span>
+          <h2 className="font-serif text-[clamp(28px,4vw,44px)] font-normal tracking-[0.02em] text-[#1a1816]">
+            In the House
           </h2>
-          <p className="font-serif italic text-xs sm:text-sm text-ink/75 font-light tracking-wide">
+          <p className="max-w-[46ch] mx-auto mt-3 text-[#6f6a63] text-sm sm:text-[15px] font-light">
             Where our designs meet iconic moments.
           </p>
         </div>
 
-        {/* Carousel Container */}
+        {/* Cinematic 3-Up / Center-Emphasized Portrait Carousel */}
         <div
-          className="relative w-full h-[460px] sm:h-[540px] md:h-[600px] flex items-center justify-center"
+          className="relative w-full h-[460px] sm:h-[530px] md:h-[590px] flex items-center justify-center"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
-          {/* Navigation Arrows */}
-          <button
-            type="button"
-            onClick={handlePrev}
-            className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-burgundy shadow-md border border-rose-light/70 flex items-center justify-center transition-all hover:scale-105 z-40 backdrop-blur-xs"
-            aria-label="Previous celebrity slide"
-          >
-            <ChevronLeft className="w-5 h-5 text-burgundy stroke-[2]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            className="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-burgundy shadow-md border border-rose-light/70 flex items-center justify-center transition-all hover:scale-105 z-40 backdrop-blur-xs"
-            aria-label="Next celebrity slide"
-          >
-            <ChevronRight className="w-5 h-5 text-burgundy stroke-[2]" />
-          </button>
-
-          {/* Carousel Track */}
           <div className="relative w-full h-full flex items-center justify-center">
             {items.map((item, idx) => {
               const diff = getDiff(idx);
@@ -156,7 +132,6 @@ export default function InMCSection({ looks }) {
 
               if (!isVisible) return null;
 
-              // Compute translate offset based on diff
               let translateXPercent = 0;
               let scale = 1;
               let zIndex = 10;
@@ -168,22 +143,22 @@ export default function InMCSection({ looks }) {
                 zIndex = 30;
                 opacity = 1;
               } else if (diff === 1) {
-                translateXPercent = 105;
+                translateXPercent = 106;
                 scale = 0.88;
                 zIndex = 20;
                 opacity = 0.85;
               } else if (diff === -1) {
-                translateXPercent = -105;
+                translateXPercent = -106;
                 scale = 0.88;
                 zIndex = 20;
                 opacity = 0.85;
               } else if (diff === 2) {
-                translateXPercent = 208;
+                translateXPercent = 210;
                 scale = 0.76;
                 zIndex = 10;
                 opacity = 0.45;
               } else if (diff === -2) {
-                translateXPercent = -208;
+                translateXPercent = -210;
                 scale = 0.76;
                 zIndex = 10;
                 opacity = 0.45;
@@ -193,7 +168,7 @@ export default function InMCSection({ looks }) {
                 <div
                   key={item.id || idx}
                   onClick={() => !isCenter && setCurrentIndex(idx)}
-                  className={`absolute top-0 left-1/2 -translate-x-1/2 transition-all duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] flex flex-col items-center ${
+                  className={`absolute top-0 left-1/2 transition-all duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] flex flex-col items-center ${
                     isCenter ? 'cursor-default' : 'cursor-pointer hover:opacity-100'
                   }`}
                   style={{
@@ -202,34 +177,29 @@ export default function InMCSection({ looks }) {
                     opacity,
                   }}
                 >
-                  {/* Portrait Card */}
+                  {/* 3:4 Portrait Card matching .rail .ph { border-radius: 14px } */}
                   <div
-                    className={`relative w-[240px] sm:w-[300px] md:w-[360px] h-[370px] sm:h-[450px] md:h-[510px] rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-rose-light/60 transition-shadow duration-500 ${
-                      isCenter
-                        ? 'shadow-2xl shadow-burgundy/10 ring-1 ring-burgundy/20'
-                        : 'shadow-md shadow-stone-900/5'
+                    className={`relative w-[240px] sm:w-[290px] md:w-[350px] h-[360px] sm:h-[435px] md:h-[500px] rounded-[14px] overflow-hidden bg-[#f1ece4] border border-[#ddd5c9]/80 transition-shadow duration-500 ${
+                      isCenter ? 'shadow-rose' : ''
                     }`}
                   >
                     <Image
                       src={item.imageUrl || item.image}
                       alt={item.celebrity}
                       fill
-                      sizes="(max-width: 640px) 240px, (max-width: 768px) 300px, 360px"
+                      sizes="(max-width: 640px) 240px, (max-width: 768px) 290px, 350px"
                       priority={isCenter}
                       className="object-cover object-top transition-transform duration-700"
                     />
-
-                    {/* Subtle Gradient Shade at bottom for depth */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
                   </div>
 
-                  {/* Celebrity Name & Caption (Minimal Typography Matching Reference) */}
-                  <div className="w-[240px] sm:w-[300px] md:w-[360px] text-center mt-3 sm:mt-4 transition-opacity duration-500">
-                    <h3 className="font-serif text-[10px] sm:text-[11px] md:text-xs uppercase tracking-[0.25em] text-ink font-semibold truncate px-2">
+                  {/* Minimal Uppercase .cap Celebrity Label */}
+                  <div className="w-[240px] sm:w-[290px] md:w-[350px] text-center pt-3.5">
+                    <h3 className="cap text-[#1a1816] truncate px-2">
                       {item.celebrity}
                     </h3>
                     {item.caption && (
-                      <p className="font-serif italic text-[10px] sm:text-[11px] text-deep-rose/80 font-light mt-0.5 truncate px-2">
+                      <p className="font-serif italic text-xs text-[#6f6a63] font-normal mt-1 truncate px-2">
                         {item.caption}
                       </p>
                     )}
@@ -240,21 +210,41 @@ export default function InMCSection({ looks }) {
           </div>
         </div>
 
-        {/* Minimal Dot Indicators */}
-        <div className="flex items-center justify-center gap-1.5 mt-4 sm:mt-6">
-          {items.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setCurrentIndex(idx)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                currentIndex === idx
-                  ? 'w-6 bg-burgundy'
-                  : 'w-1.5 bg-rose-light hover:bg-rose-gold'
-              }`}
-              aria-label={`Go to slide ${idx + 1}`}
-            />
-          ))}
+        {/* Aurelia Circular Hairline Carousel Controls (.ctl) */}
+        <div className="flex items-center justify-center gap-3 mt-5">
+          <button
+            type="button"
+            onClick={handlePrev}
+            className="w-11 h-11 rounded-full border border-[#ddd5c9] text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] hover:border-[#1a1816] text-xl font-light transition-colors grid place-items-center"
+            aria-label="Previous slide"
+          >
+            ‹
+          </button>
+
+          <div className="flex items-center gap-1.5 px-2">
+            {items.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setCurrentIndex(idx)}
+                className={`h-[2px] transition-all duration-300 ${
+                  currentIndex === idx
+                    ? 'w-6 bg-[#1a1816]'
+                    : 'w-2 bg-[#ddd5c9] hover:bg-[#b08d4f]'
+                }`}
+                aria-label={`Go to slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleNext}
+            className="w-11 h-11 rounded-full border border-[#ddd5c9] text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] hover:border-[#1a1816] text-xl font-light transition-colors grid place-items-center"
+            aria-label="Next slide"
+          >
+            ›
+          </button>
         </div>
       </div>
     </section>

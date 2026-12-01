@@ -22,7 +22,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="font-sans min-h-screen bg-offwhite text-ink antialiased">
+      <body className="font-sans font-light min-h-screen bg-[#fbf9f6] text-[#1a1816] antialiased">
         {children}
         <Toaster position="top-right" richColors />
       </body>

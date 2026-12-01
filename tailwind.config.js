@@ -9,47 +9,54 @@ export default {
   theme: {
     extend: {
       colors: {
-        blush: '#FCE8EF',
-        'rose-light': '#F6DDE5',
-        'rose-gold': '#B76E79',
-        'deep-rose': '#853E56',
-        burgundy: '#9B2C4B',
-        champagne: '#D4AF37',
-        offwhite: '#FAF8F5',
-        ink: '#222222',
+        // Aurelia Atelier Luxury Palette mapped across all semantic tokens
+        blush: '#F1ECE4',      // Warm parchment secondary bg (--bg2)
+        'rose-light': '#DDD5C9', // Hairline warm sand border (--line)
+        'rose-gold': '#B08D4F',  // Antique atelier gold (--gold)
+        'deep-rose': '#6F6A63',  // Muted stone label (--mute)
+        burgundy: '#1A1816',     // Obsidian ink primary action (--ink / --btn)
+        champagne: '#B08D4F',    // Antique atelier gold (--gold)
+        offwhite: '#FBF9F6',     // Warm alabaster ivory (--bg)
+        ink: '#1A1816',          // Obsidian ink (--ink)
+        parchment: '#F1ECE4',
+        stone: {
+          line: '#DDD5C9',
+          mute: '#6F6A63',
+        },
+        gold: '#B08D4F',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#9B2C4B', // burgundy
-          foreground: '#FFFFFF',
-          hover: '#853E56',
+          DEFAULT: '#1A1816',
+          foreground: '#FBF9F6',
+          hover: '#332F2B',
         },
         secondary: {
-          DEFAULT: '#F6DDE5', // rose-light
-          foreground: '#853E56',
+          DEFAULT: '#F1ECE4',
+          foreground: '#1A1816',
         },
         accent: {
-          DEFAULT: '#D4AF37', // champagne
-          foreground: '#222222',
+          DEFAULT: '#B08D4F',
+          foreground: '#1A1816',
         },
         muted: {
-          DEFAULT: '#FCE8EF',
-          foreground: '#853E56',
+          DEFAULT: '#F1ECE4',
+          foreground: '#6F6A63',
         },
       },
       fontFamily: {
-        serif: ['"Playfair Display"', '"Cormorant Garamond"', 'Georgia', 'serif'],
-        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        sans: ['"Jost"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
       borderRadius: {
         arch: '9999px 9999px 0 0',
       },
       boxShadow: {
-        rose: '0 4px 20px -2px rgba(183, 110, 121, 0.15)',
-        gold: '0 4px 20px -2px rgba(212, 175, 55, 0.2)',
+        rose: '0 8px 28px -6px rgba(26, 24, 22, 0.08)',
+        gold: '0 8px 28px -6px rgba(176, 141, 79, 0.16)',
       },
     },
   },

@@ -4,6 +4,7 @@ import Header from '@/components/store/Header';
 import Footer from '@/components/store/Footer';
 import MobileBottomNav from '@/components/store/MobileBottomNav';
 import CartDrawer from '@/components/store/CartDrawer';
+import RevealObserver from '@/components/store/RevealObserver';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,6 +79,9 @@ export default async function StoreLayout({ children }) {
 
       {/* Mobile Sticky Tab Navigation */}
       <MobileBottomNav />
+
+      {/* Scroll reveal animations */}
+      <RevealObserver />
 
       {/* Slide-over Mini Cart */}
       <CartDrawer />

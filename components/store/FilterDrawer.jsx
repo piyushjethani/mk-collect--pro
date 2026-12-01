@@ -1,6 +1,6 @@
 'use client';
 
-import { X, SlidersHorizontal, Check } from 'lucide-react';
+import { X, SlidersHorizontal } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import FilterSidebar from './FilterSidebar';
 
@@ -10,63 +10,54 @@ export default function FilterDrawer({ isOpen, onClose, facets, totalProducts })
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-6 overflow-hidden">
-        {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-ink/60 backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 bg-black/45 transition-opacity"
         />
 
-        {/* Pop-up Modal / Bottom Sheet */}
         <motion.div
-          initial={{ y: 40, opacity: 0, scale: 0.96 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 40, opacity: 0, scale: 0.96 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 280 }}
-          className="relative w-full md:max-w-xl max-h-[90vh] md:max-h-[85vh] bg-white rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col z-10 overflow-hidden border border-rose-light/80"
+          initial={{ y: 36, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 36, opacity: 0 }}
+          transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+          className="relative w-full md:max-w-xl max-h-[90vh] md:max-h-[85vh] bg-[#fbf9f6] border border-[#ddd5c9] shadow-2xl flex flex-col z-10 overflow-hidden"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-rose-light/70 bg-blush/20">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#ddd5c9] bg-[#f1ece4]/50">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-burgundy/10 flex items-center justify-center text-burgundy">
-                <SlidersHorizontal className="w-4 h-4" />
-              </div>
+              <SlidersHorizontal className="w-4 h-4 text-[#1a1816] stroke-[1.4]" />
               <div>
-                <h3 className="font-serif text-xl font-bold text-burgundy tracking-tight">
+                <h3 className="font-serif text-xl font-normal text-[#1a1816]">
                   Filters
                 </h3>
-                <p className="text-[11px] text-deep-rose/80 font-medium">
-                  Select categories, price range & attributes
+                <p className="cap text-[9px] text-[#6f6a63]">
+                  Select categories, price range &amp; attributes
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-full hover:bg-rose-light/80 text-deep-rose transition-colors"
+              className="p-2 text-[#1a1816] hover:text-[#b08d4f] transition-colors"
               aria-label="Close filters"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5 stroke-[1.4]" />
             </button>
           </div>
 
-          {/* Scrollable Filter Body */}
-          <div className="px-6 py-5 overflow-y-auto flex-1 custom-scrollbar">
+          {/* Scrollable Body */}
+          <div className="px-6 py-5 overflow-y-auto flex-1">
             <FilterSidebar facets={facets} />
           </div>
 
-          {/* Sticky Footer Action Bar */}
-          <div className="px-6 py-4 border-t border-rose-light/70 bg-white flex items-center justify-between gap-3 shadow-lg">
-            <button
-              onClick={onClose}
-              className="w-full py-3 px-6 rounded-full bg-burgundy hover:bg-deep-rose text-white text-xs sm:text-sm font-semibold tracking-wider transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
-            >
-              <span>
-                {totalProducts !== undefined
-                  ? `Show ${totalProducts} Products`
-                  : 'Apply Filters'}
-              </span>
+          {/* Footer Action */}
+          <div className="px-6 py-4 border-t border-[#ddd5c9] bg-[#fbf9f6]">
+            <button onClick={onClose} className="atelier-btn w-full">
+              {totalProducts !== undefined
+                ? `Show ${totalProducts} Pieces`
+                : 'Apply Filters'}
             </button>
           </div>
         </motion.div>

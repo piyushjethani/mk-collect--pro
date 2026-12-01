@@ -85,12 +85,12 @@ export default function ProductListingView({
         </nav>
 
         {/* Page Title & Subtitle */}
-        <div className="mb-6 sm:mb-8">
-          <h1 className="font-serif text-2xl sm:text-4xl font-bold text-burgundy tracking-tight">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+          <h1 className="font-serif text-[clamp(28px,4vw,44px)] font-normal text-[#1a1816] tracking-[0.02em]">
             {title}
           </h1>
-          <p className="font-serif italic text-xs sm:text-sm text-deep-rose mt-1">
-            Luxury handwoven ethnic heirlooms & contemporary silhouettes
+          <p className="font-serif italic text-xs sm:text-sm text-[#6f6a63] mt-2">
+            Luxury handwoven ethnic heirlooms &amp; contemporary silhouettes
           </p>
         </div>
 
@@ -200,19 +200,19 @@ export default function ProductListingView({
             </div>
           ) : (
             /* Empty State */
-            <div className="py-20 text-center bg-white rounded-3xl border border-rose-light p-8 shadow-xs">
-              <Frown className="w-12 h-12 text-rose-gold mx-auto mb-3" />
-              <h3 className="font-serif text-xl font-bold text-burgundy mb-2">
+            <div className="py-20 text-center bg-[#f1ece4]/40 border border-[#ddd5c9] p-8">
+              <Frown className="w-10 h-10 text-[#b08d4f] stroke-[1.3] mx-auto mb-3" />
+              <h3 className="font-serif text-2xl font-normal text-[#1a1816] mb-2">
                 No matching designs found
               </h3>
-              <p className="text-xs sm:text-sm text-ink/70 max-w-md mx-auto mb-6 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#6f6a63] max-w-md mx-auto mb-6 leading-relaxed font-light">
                 We could not find any products matching your selected filter criteria. Try
                 clearing filters or searching for another keyword.
               </p>
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="px-6 py-2.5 rounded-full bg-burgundy hover:bg-deep-rose text-white text-xs font-semibold tracking-wider transition-colors shadow-sm"
+                className="atelier-btn"
               >
                 Clear All Filters
               </button>

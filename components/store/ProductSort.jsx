@@ -24,50 +24,42 @@ export default function ProductSort({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-b border-rose-light/70 mb-6">
-      {/* Filter Button & Product Count */}
-      <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-4 py-3.5 border-y border-[#ddd5c9] mb-8">
+      {/* Filter Trigger & Count */}
+      <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={onOpenMobileFilter}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-semibold shadow-xs transition-all duration-200 cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-5 py-2 border cap text-[10px] transition-colors cursor-pointer ${
             activeFilterCount > 0
-              ? 'bg-burgundy text-white border-burgundy hover:bg-deep-rose'
-              : 'border-burgundy/80 bg-white text-burgundy hover:bg-blush/60'
+              ? 'bg-[#1a1816] text-[#fbf9f6] border-[#1a1816]'
+              : 'border-[#1a1816] bg-transparent text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6]'
           }`}
           aria-label="Open filter pop-up"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.4]" />
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span
-              className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                activeFilterCount > 0
-                  ? 'bg-white text-burgundy'
-                  : 'bg-burgundy text-white'
-              }`}
-            >
-              {activeFilterCount}
-            </span>
+            <span className="ml-0.5 text-[#b08d4f]">({activeFilterCount})</span>
           )}
         </button>
 
-        <span className="text-xs sm:text-sm text-ink/70 font-medium">
-          Showing <span className="font-bold text-ink">{totalProducts}</span> Products
+        <span className="text-xs text-[#6f6a63] font-light">
+          Showing <span className="text-[#1a1816] font-normal">{totalProducts}</span> Pieces
         </span>
       </div>
 
-      {/* Right: Sort Dropdown & Grid/List View Toggle */}
+      {/* Right: Sort & View Mode */}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2 text-xs">
-          <label htmlFor="sort-select" className="text-ink/60 font-medium hidden sm:inline">
+          <label htmlFor="sort-select" className="cap text-[10px] text-[#6f6a63] hidden sm:inline">
             Sort by:
           </label>
           <select
             id="sort-select"
             value={currentSort}
             onChange={handleSortChange}
-            className="py-1.5 px-3 rounded-lg border border-rose-light bg-white text-xs font-medium text-ink focus:border-burgundy focus:outline-none cursor-pointer"
+            className="py-2 px-3 border border-[#ddd5c9] bg-[#fbf9f6] text-xs font-light text-[#1a1816] focus:border-[#1a1816] focus:outline-none cursor-pointer"
           >
             <option value="newest">Newest First</option>
             <option value="popular">Most Popular</option>
@@ -77,25 +69,24 @@ export default function ProductSort({
           </select>
         </div>
 
-        {/* Grid/List View Toggle Buttons */}
-        <div className="hidden sm:flex items-center border border-rose-light rounded-lg overflow-hidden bg-white">
+        <div className="hidden sm:flex items-center border border-[#ddd5c9] bg-[#fbf9f6]">
           <button
             onClick={() => onToggleViewMode && onToggleViewMode('grid')}
-            className={`p-1.5 transition-colors ${
-              viewMode === 'grid' ? 'bg-blush text-burgundy' : 'text-ink/50 hover:text-ink'
+            className={`p-2 transition-colors ${
+              viewMode === 'grid' ? 'bg-[#f1ece4] text-[#1a1816]' : 'text-[#6f6a63] hover:text-[#1a1816]'
             }`}
             aria-label="Grid view"
           >
-            <LayoutGrid className="w-4 h-4" />
+            <LayoutGrid className="w-4 h-4 stroke-[1.4]" />
           </button>
           <button
             onClick={() => onToggleViewMode && onToggleViewMode('list')}
-            className={`p-1.5 transition-colors ${
-              viewMode === 'list' ? 'bg-blush text-burgundy' : 'text-ink/50 hover:text-ink'
+            className={`p-2 transition-colors ${
+              viewMode === 'list' ? 'bg-[#f1ece4] text-[#1a1816]' : 'text-[#6f6a63] hover:text-[#1a1816]'
             }`}
             aria-label="List view"
           >
-            <List className="w-4 h-4" />
+            <List className="w-4 h-4 stroke-[1.4]" />
           </button>
         </div>
       </div>

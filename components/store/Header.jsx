@@ -1,278 +1,419 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { Search, Heart, ShoppingBag, User, Menu, ChevronDown, X } from 'lucide-react';
+import { useRouter, usePathname } from 'next/navigation';
+import { Search, Heart, ShoppingBag, User, Menu, X } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import MobileDrawer from './MobileDrawer';
 
 export default function Header({ categories = [], festivals = [], occasions = [] }) {
   const router = useRouter();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const pathname = usePathname();
+  const [compact, setCompact] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [hoveredTile, setHoveredTile] = useState(null);
+  const searchInputRef = useRef(null);
 
   const cartItemsCount = useCartStore((state) => state.getTotalItems());
   const openCart = useCartStore((state) => state.openCart);
   const wishlistItemsCount = useWishlistStore((state) => state.getTotalItems());
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          setCompact(window.scrollY > 80);
+          ticking = false;
+        });
+      }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (searchOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [searchOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMegaOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Close mega menu on navigation
+  useEffect(() => {
+    setMegaOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchOpen(false);
     }
   };
+
+  // Curated portrait preview tiles for Mega Menu
+  const megaTiles = [
+    {
+      label: categories[0]?.name || 'Lehengas',
+      href: `/category/${categories[0]?.slug || 'lehengas'}`,
+      image: categories[0]?.image || '/images/in-mc/ananya-navya.jpg',
+    },
+    {
+      label: categories[1]?.name || 'Sarees',
+      href: `/category/${categories[1]?.slug || 'sarees'}`,
+      image: categories[1]?.image || '/images/in-mc/sharvari-wagh.jpg',
+    },
+    {
+      label: categories[2]?.name || 'Couture',
+      href: `/category/${categories[2]?.slug || 'bridal'}`,
+      image: categories[2]?.image || '/images/in-mc/vaani-kapoor.jpg',
+    },
+  ];
 
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-rose-light/60 transition-shadow duration-300 ${
-          isScrolled ? 'shadow-md shadow-rose-gold/10' : ''
-        }`}
+        onMouseLeave={() => {
+          setMegaOpen(false);
+          setHoveredTile(null);
+        }}
+        className="sticky top-0 z-40 w-full bg-[#fbf9f6]/95 backdrop-blur-md border-b border-[#ddd5c9] transition-all duration-300"
       >
-        {/* Main Header Bar */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20 gap-4">
-            {/* Left: Mobile Menu Trigger */}
-            <div className="flex items-center lg:hidden">
-              <button
-                onClick={() => setMobileDrawerOpen(true)}
-                className="p-2 -ml-2 text-deep-rose hover:text-burgundy focus:outline-none"
-                aria-label="Open navigation menu"
-              >
-                <Menu className="w-6 h-6" />
-              </button>
-            </div>
+        {/* Top Header Grid: Left Tabs / Center Wordmark / Right Minimal Icons */}
+        <div
+          className={`grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-14 transition-all duration-300 ${
+            compact ? 'py-1.5' : 'py-3.5'
+          }`}
+        >
+          {/* Left: Mobile Burger OR Desktop Couture/Bridal Quick Tabs */}
+          <div className="flex items-center">
+            <button
+              onClick={() => setMobileDrawerOpen(true)}
+              className="lg:hidden w-10 h-10 grid place-items-center -ml-2 text-[#1a1816] hover:text-[#b08d4f] transition-colors"
+              aria-label="Open menu"
+            >
+              <Menu className="w-5 h-5 stroke-[1.4]" />
+            </button>
 
-            {/* Logo */}
-            <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="flex items-center gap-2 group">
-                <div className="relative w-12 h-12 sm:w-14 sm:h-14">
-                  <Image
-                    src="/logo/logo.png"
-                    alt="Muskan Collection"
-                    fill
-                    className="object-contain"
-                    priority
-                  />
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="font-serif text-lg sm:text-2xl font-bold tracking-wider text-burgundy group-hover:text-deep-rose transition-colors leading-none">
-                    MUSKAN
-                  </span>
-                  <span className="text-[10px] sm:text-xs tracking-[0.25em] text-deep-rose/80 font-medium">
-                    COLLECTION
-                  </span>
-                </div>
-              </Link>
-            </div>
-
-            {/* Center: Search Bar (Desktop & Tablet) */}
-            <div className="hidden md:flex flex-1 max-w-lg mx-6">
-              <form onSubmit={handleSearchSubmit} className="relative w-full">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setSearchFocused(true)}
-                  onBlur={() => setSearchFocused(false)}
-                  placeholder="Search for lehenga, saree, kurtis..."
-                  className="w-full pl-11 pr-10 py-2.5 rounded-full text-xs sm:text-sm bg-blush/40 border border-rose-light focus:border-burgundy focus:bg-white focus:outline-none text-ink placeholder:text-deep-rose/50 transition-all duration-200"
-                />
-                <Search className="w-4 h-4 text-deep-rose/70 absolute left-4 top-1/2 -translate-y-1/2" />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-deep-rose/50 hover:text-burgundy"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </form>
-            </div>
-
-            {/* Right: Actions */}
-            <div className="flex items-center gap-3 sm:gap-5">
-              {/* Wishlist Link */}
+            <div className="hidden lg:flex items-center gap-4 cap">
               <Link
-                href="/wishlist"
-                className="relative p-2 text-deep-rose hover:text-burgundy transition-colors"
-                aria-label="Wishlist"
+                href="/collections"
+                className={`pb-0.5 transition-colors ${
+                  pathname !== '/category/bridal'
+                    ? 'border-b border-[#b08d4f] text-[#1a1816]'
+                    : 'text-[#6f6a63] hover:text-[#1a1816]'
+                }`}
               >
-                <Heart className="w-5 h-5 sm:w-6 sm:h-6" />
-                {wishlistItemsCount > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-burgundy text-white text-[10px] font-bold flex items-center justify-center">
-                    {wishlistItemsCount}
-                  </span>
-                )}
+                Couture
               </Link>
-
-              {/* Cart Drawer Trigger */}
-              <button
-                onClick={openCart}
-                className="relative p-2 text-deep-rose hover:text-burgundy transition-colors"
-                aria-label="Shopping Cart"
-              >
-                <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
-                {cartItemsCount > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-champagne text-ink text-[10px] font-bold flex items-center justify-center">
-                    {cartItemsCount}
-                  </span>
-                )}
-              </button>
-
-              {/* Admin Login Link */}
               <Link
-                href="/admin/login"
-                className="p-2 text-deep-rose hover:text-burgundy transition-colors"
-                title="Admin Portal"
-                aria-label="Admin Portal"
+                href="/category/bridal"
+                className={`pb-0.5 transition-colors ${
+                  pathname === '/category/bridal'
+                    ? 'border-b border-[#b08d4f] text-[#1a1816]'
+                    : 'text-[#6f6a63] hover:text-[#1a1816]'
+                }`}
               >
-                <User className="w-5 h-5 sm:w-6 sm:h-6" />
+                Bridal
               </Link>
             </div>
           </div>
 
-          {/* Mobile Search Row (Mobile View Only) */}
-          <div className="pb-3 md:hidden">
-            <form onSubmit={handleSearchSubmit} className="relative w-full">
+          {/* Center: Editorial Wordmark */}
+          <Link href="/" className="text-center flex flex-col items-center group">
+            <span className="font-serif text-[20px] sm:text-[26px] font-normal tracking-[0.22em] sm:tracking-[0.3em] text-[#1a1816] leading-none uppercase transition-colors group-hover:text-[#6f6a63]">
+              MUSKAN
+            </span>
+            {!compact && (
+              <small className="block font-sans font-normal text-[9px] tracking-[0.4em] text-[#6f6a63] uppercase mt-1 leading-none">
+                COLLECTION · EST. 2015
+              </small>
+            )}
+          </Link>
+
+          {/* Right: Search, Wishlist, Cart, Account Icon Buttons */}
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((prev) => !prev)}
+              className="w-10 h-10 grid place-items-center text-[#1a1816] hover:text-[#b08d4f] transition-colors"
+              aria-label="Search"
+              aria-expanded={searchOpen}
+            >
+              {searchOpen ? (
+                <X className="w-5 h-5 stroke-[1.4]" />
+              ) : (
+                <Search className="w-5 h-5 stroke-[1.4]" />
+              )}
+            </button>
+
+            <Link
+              href="/wishlist"
+              className="relative w-10 h-10 grid place-items-center text-[#1a1816] hover:text-[#b08d4f] transition-colors"
+              aria-label="Wishlist"
+            >
+              <Heart className="w-5 h-5 stroke-[1.4]" />
+              {wishlistItemsCount > 0 && (
+                <span className="absolute top-1 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#b08d4f] text-white text-[10px] font-normal grid place-items-center leading-none">
+                  {wishlistItemsCount}
+                </span>
+              )}
+            </Link>
+
+            <button
+              type="button"
+              onClick={openCart}
+              className="relative w-10 h-10 grid place-items-center text-[#1a1816] hover:text-[#b08d4f] transition-colors"
+              aria-label="Open cart"
+            >
+              <ShoppingBag className="w-5 h-5 stroke-[1.4]" />
+              {cartItemsCount > 0 && (
+                <span className="absolute top-1 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#b08d4f] text-white text-[10px] font-normal grid place-items-center leading-none">
+                  {cartItemsCount}
+                </span>
+              )}
+            </button>
+
+            <Link
+              href="/admin/login"
+              className="hidden sm:grid w-10 h-10 place-items-center text-[#1a1816] hover:text-[#b08d4f] transition-colors"
+              title="Admin Portal"
+              aria-label="Admin Portal"
+            >
+              <User className="w-5 h-5 stroke-[1.4]" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Expandable Minimalist Search Bar */}
+        {searchOpen && (
+          <div className="border-t border-[#ddd5c9] bg-[#fbf9f6] px-4 sm:px-8 lg:px-14 py-3 animate-in fade-in slide-in-from-top-1 duration-200">
+            <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto flex items-center gap-3 border-b border-[#1a1816] pb-1.5">
+              <Search className="w-4 h-4 text-[#6f6a63] stroke-[1.4] shrink-0" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search for lehenga, saree, kurtis..."
-                className="w-full pl-10 pr-9 py-2 rounded-full text-xs bg-blush/40 border border-rose-light focus:border-burgundy focus:bg-white focus:outline-none text-ink placeholder:text-deep-rose/50"
+                placeholder="Search lehengas, sarees, kurtis, bridal edits..."
+                className="flex-1 bg-transparent border-0 text-sm text-[#1a1816] placeholder:text-[#6f6a63] focus:outline-none font-light"
               />
-              <Search className="w-3.5 h-3.5 text-deep-rose/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-deep-rose/50"
+                  className="text-xs text-[#6f6a63] hover:text-[#1a1816] cap"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  Clear
                 </button>
               )}
+              <button type="submit" className="cap text-[#1a1816] hover:text-[#b08d4f] pl-2">
+                Search
+              </button>
             </form>
           </div>
-        </div>
+        )}
 
-        {/* Second Row: Desktop Navigation Menu */}
-        <nav className="hidden lg:block border-t border-rose-light/50 bg-white">
-          <div className="max-w-7xl mx-auto px-8">
-            <ul className="flex items-center justify-center gap-7 h-11 text-xs tracking-wider uppercase font-medium text-ink">
-              <li>
-                <Link href="/" className="hover:text-burgundy transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/new-arrivals" className="hover:text-burgundy transition-colors">
-                  New Arrivals
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/lehengas" className="hover:text-burgundy transition-colors">
-                  Ethnic Wear
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/western-wear" className="hover:text-burgundy transition-colors">
-                  Western Wear
-                </Link>
-              </li>
+        {/* Second Row: Desktop Centered Navigation */}
+        <nav
+          aria-label="Primary"
+          className={`hidden lg:flex justify-center items-center gap-[clamp(14px,2.4vw,34px)] px-4 transition-all duration-300 cap ${
+            compact ? 'pb-2' : 'pb-3.5'
+          }`}
+        >
+          <Link
+            href="/"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+          >
+            Home
+          </Link>
+          <Link
+            href="/new-arrivals"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+          >
+            New Arrivals
+          </Link>
+          <Link
+            href="/category/lehengas"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+          >
+            Ethnic Wear
+          </Link>
+          <Link
+            href="/category/western-wear"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+          >
+            Western Wear
+          </Link>
 
-              {/* Collections Dropdown */}
-              <li className="relative group">
-                <button className="flex items-center gap-1 hover:text-burgundy transition-colors py-2 focus:outline-none">
-                  <span>Collections</span>
-                  <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" />
-                </button>
-                <div className="absolute left-0 top-full hidden group-hover:block w-56 p-2 bg-white rounded-lg shadow-xl border border-rose-light z-50">
-                  {categories.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      href={`/category/${cat.slug}`}
-                      className="block px-3 py-2 text-xs normal-case font-normal text-ink/80 hover:bg-blush hover:text-burgundy rounded transition-colors"
-                    >
-                      {cat.name}
-                    </Link>
-                  ))}
-                </div>
-              </li>
+          {/* Collections Mega Menu Trigger */}
+          <button
+            type="button"
+            onClick={() => setMegaOpen((prev) => !prev)}
+            onMouseEnter={() => setMegaOpen(true)}
+            aria-haspopup="true"
+            aria-expanded={megaOpen}
+            className={`py-1.5 border-b transition-colors ${
+              megaOpen ? 'border-[#1a1816]' : 'border-transparent hover:border-[#1a1816]'
+            }`}
+          >
+            Collections
+          </button>
 
-              {/* Festival Special Dropdown (Dynamic from DB) */}
-              <li className="relative group">
-                <button className="flex items-center gap-1 text-burgundy hover:text-deep-rose transition-colors py-2 focus:outline-none font-semibold">
-                  <span>Festival Special</span>
-                  <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" />
-                </button>
-                <div className="absolute left-0 top-full hidden group-hover:block w-56 p-2 bg-white rounded-lg shadow-xl border border-rose-light z-50">
-                  {festivals.map((fest) => (
-                    <Link
-                      key={fest.id}
-                      href={`/festival/${fest.slug}`}
-                      className="block px-3 py-2 text-xs normal-case font-normal text-ink/80 hover:bg-blush hover:text-burgundy rounded transition-colors"
-                    >
-                      {fest.name}
-                    </Link>
-                  ))}
-                </div>
-              </li>
-
-              {/* Occasion Wear Dropdown (Dynamic from DB) */}
-              <li className="relative group">
-                <button className="flex items-center gap-1 hover:text-burgundy transition-colors py-2 focus:outline-none">
-                  <span>Occasion Wear</span>
-                  <ChevronDown className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" />
-                </button>
-                <div className="absolute left-0 top-full hidden group-hover:block w-56 p-2 bg-white rounded-lg shadow-xl border border-rose-light z-50">
-                  {occasions.map((occ) => (
-                    <Link
-                      key={occ.id}
-                      href={`/occasion/${occ.slug}`}
-                      className="block px-3 py-2 text-xs normal-case font-normal text-ink/80 hover:bg-blush hover:text-burgundy rounded transition-colors"
-                    >
-                      {occ.name}
-                    </Link>
-                  ))}
-                </div>
-              </li>
-
-              <li>
-                <Link href="/sale" className="text-burgundy font-bold hover:text-deep-rose transition-colors">
-                  Sale
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-burgundy transition-colors">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-burgundy transition-colors">
-                  Contact Us
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <Link
+            href="/festival"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+          >
+            Festival Special
+          </Link>
+          <Link
+            href="/collections"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+          >
+            Occasions
+          </Link>
+          <Link
+            href="/sale"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] text-[#b08d4f] transition-colors"
+          >
+            Sale
+          </Link>
+          <Link
+            href="/about"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+          >
+            About Us
+          </Link>
+          <Link
+            href="/contact"
+            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+          >
+            Contact
+          </Link>
         </nav>
+
+        {/* Aurelia-Style Mega Menu Panel */}
+        <div
+          role="region"
+          aria-label="Collections Mega Menu"
+          onMouseLeave={() => setHoveredTile(null)}
+          className={`hidden lg:grid absolute left-0 right-0 top-full bg-[#fbf9f6] border-b border-[#ddd5c9] grid-cols-[auto_auto_auto_1fr] gap-12 px-14 py-8 transition-all duration-300 ${
+            megaOpen
+              ? 'opacity-100 visible translate-y-0 shadow-rose'
+              : 'opacity-0 invisible -translate-y-1.5 pointer-events-none'
+          }`}
+        >
+          {/* Column 1: Categories */}
+          <div className="min-w-[140px]">
+            <h4 className="cap font-medium text-[#1a1816] mb-3">Categories</h4>
+            <div className="space-y-1 text-sm">
+              {categories.slice(0, 6).map((cat, idx) => (
+                <Link
+                  key={cat.id}
+                  href={`/category/${cat.slug}`}
+                  onMouseEnter={() => setHoveredTile(idx % 3)}
+                  className="block py-1 text-[#6f6a63] hover:text-[#1a1816] transition-colors"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+              <Link
+                href="/collections"
+                onMouseEnter={() => setHoveredTile(0)}
+                className="block py-1 text-[#1a1816] font-normal underline underline-offset-4 mt-1"
+              >
+                View All
+              </Link>
+            </div>
+          </div>
+
+          {/* Column 2: Festival Special */}
+          <div className="min-w-[140px]">
+            <h4 className="cap font-medium text-[#1a1816] mb-3">Festivals</h4>
+            <div className="space-y-1 text-sm">
+              {festivals.slice(0, 6).map((fest, idx) => (
+                <Link
+                  key={fest.id}
+                  href={`/festival/${fest.slug}`}
+                  onMouseEnter={() => setHoveredTile((idx + 1) % 3)}
+                  className="block py-1 text-[#6f6a63] hover:text-[#1a1816] transition-colors"
+                >
+                  {fest.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Column 3: Occasions */}
+          <div className="min-w-[140px]">
+            <h4 className="cap font-medium text-[#1a1816] mb-3">Occasions</h4>
+            <div className="space-y-1 text-sm">
+              {occasions.slice(0, 6).map((occ, idx) => (
+                <Link
+                  key={occ.id}
+                  href={`/occasion/${occ.slug}`}
+                  onMouseEnter={() => setHoveredTile((idx + 2) % 3)}
+                  className="block py-1 text-[#6f6a63] hover:text-[#1a1816] transition-colors"
+                >
+                  {occ.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Column 4: 3 Editorial Portrait Tiles (dim others & lift active) */}
+          <div className="grid grid-cols-3 gap-3 max-w-[540px] justify-self-end w-full">
+            {megaTiles.map((tile, idx) => {
+              const isAnyHovered = hoveredTile !== null;
+              const isActive = hoveredTile === idx;
+              return (
+                <Link
+                  key={idx}
+                  href={tile.href}
+                  onMouseEnter={() => setHoveredTile(idx)}
+                  className={`relative aspect-[3/4] overflow-hidden bg-[#f1ece4] transition-all duration-400 block group ${
+                    isAnyHovered && !isActive ? 'saturate-[0.55] brightness-90' : ''
+                  } ${isActive ? '-translate-y-1' : ''}`}
+                >
+                  <Image
+                    src={tile.image}
+                    alt={tile.label}
+                    fill
+                    className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                    sizes="180px"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 right-3 text-center text-[#fbf9f6] cap text-[10px]">
+                    {tile.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
       </header>
 
-      {/* Mobile Side Drawer */}
+      {/* Mobile Navigation Drawer */}
       <MobileDrawer
         isOpen={mobileDrawerOpen}
         onClose={() => setMobileDrawerOpen(false)}
