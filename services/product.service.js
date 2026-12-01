@@ -27,8 +27,21 @@ export const getSearchSuggestions = async (q) => {
   return res.data;
 };
 
-export const checkDeliveryPincode = async (pincode) => {
-  const res = await api.get(`/delivery/check?pincode=${pincode}`);
+export const checkDeliveryPincode = async (pincode, { subtotal = 0, paymentMethod = 'ONLINE' } = {}) => {
+  const query = new URLSearchParams({ pincode });
+  if (subtotal) query.append('subtotal', String(subtotal));
+  if (paymentMethod) query.append('paymentMethod', paymentMethod);
+  const res = await api.get(`/delivery/check?${query.toString()}`);
+  return res.data;
+};
+
+export const calculateShippingRate = async ({ pincode, subtotal = 0, paymentMethod = 'ONLINE', weightKg = 1.2 }) => {
+  const res = await api.post('/delivery/calculate-rate', {
+    pincode,
+    subtotal: Number(subtotal),
+    paymentMethod,
+    weightKg,
+  });
   return res.data;
 };
 

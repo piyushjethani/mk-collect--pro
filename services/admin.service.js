@@ -273,6 +273,16 @@ export const updateOrderNotes = async (id, internalNotes) => {
   return res.data;
 };
 
+export const createAdminOrderShipment = async (id, force = false) => {
+  const res = await api.post(`/admin/orders/${id}/shipment`, { force });
+  return res.data;
+};
+
+export const simulateAdminCourierWebhook = async (id, payload) => {
+  const res = await api.post(`/admin/orders/${id}/simulate-webhook`, payload);
+  return res.data;
+};
+
 // Customers
 export const getAdminCustomers = async (params = {}) => {
   const query = new URLSearchParams();

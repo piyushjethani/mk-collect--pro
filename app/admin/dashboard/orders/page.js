@@ -28,6 +28,8 @@ import {
   updateOrderStatus,
   updateOrderTracking,
   updateOrderNotes,
+  createAdminOrderShipment,
+  simulateAdminCourierWebhook,
 } from '@/services/admin.service';
 import { formatINR } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -136,6 +138,36 @@ export default function AdminOrdersPage() {
       loadOrders();
     } catch (err) {
       toast.error(err.message || 'Failed to update tracking');
+    } finally {
+      setIsUpdatingTracking(false);
+    }
+  };
+
+  const handleAutoBookShipment = async () => {
+    if (!selectedOrderId) return;
+    setIsUpdatingTracking(true);
+    try {
+      const res = await createAdminOrderShipment(selectedOrderId, false);
+      toast.success(`Shipment booked via ${res.courier} (AWB: ${res.awbCode})`);
+      openOrderDetail(selectedOrderId);
+      loadOrders();
+    } catch (err) {
+      toast.error(err.message || 'Could not auto-book courier shipment');
+    } finally {
+      setIsUpdatingTracking(false);
+    }
+  };
+
+  const handleSimulateWebhook = async (scanStatus) => {
+    if (!selectedOrderId) return;
+    setIsUpdatingTracking(true);
+    try {
+      await simulateAdminCourierWebhook(selectedOrderId, { status: scanStatus });
+      toast.success(`Webhook scan "${scanStatus.replace(/_/g, ' ')}" applied`);
+      openOrderDetail(selectedOrderId);
+      loadOrders();
+    } catch (err) {
+      toast.error(err.message || 'Failed to apply courier scan event');
     } finally {
       setIsUpdatingTracking(false);
     }
@@ -485,9 +517,34 @@ export default function AdminOrdersPage() {
 
                 {/* Courier Tracking Dispatch Form */}
                 <div className="p-4 rounded-xl border border-rose-light bg-white space-y-3">
-                  <h4 className="font-serif text-sm font-bold text-burgundy flex items-center gap-1.5">
-                    <Truck className="w-4 h-4 text-burgundy" /> Courier Dispatch Information
-                  </h4>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 className="font-serif text-sm font-bold text-burgundy flex items-center gap-1.5">
+                      <Truck className="w-4 h-4 text-burgundy" /> Courier Dispatch Information
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={handleAutoBookShipment}
+                      disabled={isUpdatingTracking}
+                      className="px-3 py-1 rounded-lg bg-blush hover:bg-rose-light text-burgundy text-[11px] font-semibold transition-colors"
+                    >
+                      {orderDetail.awbCode ? 'Re-Sync Shipment' : 'Auto-Book Shipment'}
+                    </button>
+                  </div>
+
+                  {orderDetail.awbCode && (
+                    <div className="p-2.5 rounded-lg bg-blush/30 border border-rose-light text-[11px] flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        AWB: <strong className="font-mono text-ink">{orderDetail.awbCode}</strong> · Status:{' '}
+                        <strong>{orderDetail.shipmentStatus || 'PICKUP_SCHEDULED'}</strong>
+                      </span>
+                      {orderDetail.estimatedDelivery && (
+                        <span className="text-deep-rose">
+                          ETA: {new Date(orderDetail.estimatedDelivery).toLocaleDateString('en-IN')}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="text"
@@ -519,6 +576,26 @@ export default function AdminOrdersPage() {
                     {isUpdatingTracking ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                     <span>Save Tracking Details</span>
                   </button>
+
+                  {/* Courier Webhook Scan Actions */}
+                  <div className="pt-2 border-t border-rose-light/50">
+                    <p className="text-[10px] uppercase tracking-wider text-deep-rose font-semibold mb-1.5">
+                      Courier Webhook Scan Events
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {['PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED'].map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          disabled={isUpdatingTracking}
+                          onClick={() => handleSimulateWebhook(st)}
+                          className="px-2.5 py-1 rounded border border-rose-light bg-offwhite hover:bg-burgundy hover:text-white text-[10px] font-medium transition-colors"
+                        >
+                          {st.replace(/_/g, ' ')}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Internal Boutique Staff Notes */}

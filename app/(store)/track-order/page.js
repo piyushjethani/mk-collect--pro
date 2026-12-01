@@ -1,36 +1,34 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useState, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import {
   Package,
   Search,
   CheckCircle2,
-  Clock,
   Truck,
   MapPin,
-  PhoneCall,
   ExternalLink,
   AlertCircle,
   Loader2,
   Calendar,
   MessageCircle,
+  Clock,
 } from 'lucide-react';
 import { trackOrder } from '@/services/order.service';
 import { formatINR } from '@/lib/utils';
 import { toast } from 'sonner';
 
 const STATUS_STEPS = [
-  { key: 'PENDING', label: 'Order Placed', desc: 'Awaiting boutique review' },
-  { key: 'CONFIRMED', label: 'Order Confirmed', desc: 'Verified by boutique team' },
-  { key: 'PROCESSING', label: 'Tailoring & Packing', desc: 'Crafting & inspection' },
-  { key: 'SHIPPED', label: 'Dispatched', desc: 'Handed over to courier' },
+  { key: 'NEW', label: 'Order Placed', desc: 'Awaiting confirmation' },
+  { key: 'CONFIRMED', label: 'Confirmed', desc: 'Shipment booked' },
+  { key: 'PROCESSING', label: 'Packing', desc: 'Quality check & packed' },
+  { key: 'DISPATCHED', label: 'In Transit', desc: 'With courier partner' },
   { key: 'DELIVERED', label: 'Delivered', desc: 'Received by customer' },
 ];
 
-export default function TrackOrderPage() {
+function TrackOrderContent() {
   const searchParams = useSearchParams();
   const initialOrderNumber = searchParams.get('orderNumber') || '';
   const initialPhone = searchParams.get('phone') || '';
@@ -43,7 +41,7 @@ export default function TrackOrderPage() {
 
   const fetchTracking = async (num, ph) => {
     if (!num.trim() || !ph.trim()) {
-      toast.error('Please enter both Order Number and Mobile Number');
+      toast.error('Please enter both Order Number / AWB and Mobile Number');
       return;
     }
 
@@ -57,7 +55,8 @@ export default function TrackOrderPage() {
     } catch (err) {
       console.error('[Track Order Error]', err);
       setErrorMessage(
-        err.message || 'No order found matching this order number and mobile number. Please check the details.'
+        err.message ||
+          'No order found matching this reference and mobile number. Please check your details.'
       );
       toast.error('Order not found with provided credentials');
     } finally {
@@ -76,33 +75,30 @@ export default function TrackOrderPage() {
     fetchTracking(orderNumber, phone);
   };
 
-  // Determine current step index in pipeline
   const currentStepIndex = orderData
     ? STATUS_STEPS.findIndex((s) => s.key === orderData.status)
     : -1;
 
   return (
-    <div className="bg-offwhite min-h-screen py-10 sm:py-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Page Title */}
+    <div className="bg-[#fbf9f6] min-h-screen py-10 sm:py-16">
+      <div className="max-w-4xl mx-auto px-4 sm:px-8">
+        {/* Heading */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blush text-burgundy text-xs font-semibold uppercase tracking-wider mb-2">
-            <Package className="w-3.5 h-3.5 text-champagne" /> Live Shipment Tracking
-          </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-burgundy">
+          <span className="cap text-[#b08d4f] block mb-2">Live Shipment Tracking</span>
+          <h1 className="font-serif text-[clamp(28px,4vw,42px)] font-normal text-[#1a1816]">
             Track Your Boutique Order
           </h1>
-          <p className="text-sm text-ink/70 mt-1 max-w-md mx-auto">
-            Enter your order reference number and the mobile number used during checkout.
+          <p className="text-sm text-[#6f6a63] font-light mt-2 max-w-md mx-auto">
+            Enter your Order Number (e.g. MC-2026-000001) or AWB number alongside the mobile number used at checkout.
           </p>
         </div>
 
-        {/* Tracking Form Card */}
-        <div className="bg-white rounded-2xl border border-rose-light shadow-sm p-6 sm:p-8 mb-10">
+        {/* Tracking Search Box */}
+        <div className="bg-white border border-[#ddd5c9] p-6 sm:p-8 mb-10">
           <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
             <div className="sm:col-span-5">
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
-                Order Number
+              <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
+                Order Number or AWB
               </label>
               <input
                 type="text"
@@ -110,12 +106,12 @@ export default function TrackOrderPage() {
                 onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
                 placeholder="e.g. MC-2026-000001"
                 required
-                className="w-full px-4 py-2.5 text-sm uppercase tracking-wider rounded-lg border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
+                className="w-full px-4 py-2.5 text-sm uppercase tracking-wider border border-[#ddd5c9] bg-[#fbf9f6] focus:bg-white focus:border-[#1a1816] focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-5">
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
                 Mobile Number
               </label>
               <input
@@ -125,7 +121,7 @@ export default function TrackOrderPage() {
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                 placeholder="e.g. 9890146340"
                 required
-                className="w-full px-4 py-2.5 text-sm rounded-lg border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
+                className="w-full px-4 py-2.5 text-sm border border-[#ddd5c9] bg-[#fbf9f6] focus:bg-white focus:border-[#1a1816] focus:outline-none"
               />
             </div>
 
@@ -133,14 +129,14 @@ export default function TrackOrderPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 px-4 rounded-lg bg-burgundy hover:bg-deep-rose disabled:bg-burgundy/50 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="atelier-btn w-full py-2.5 px-4"
               >
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <Search className="w-4 h-4" />
-                    Track
+                    <Search className="w-3.5 h-3.5" />
+                    <span>Track</span>
                   </>
                 )}
               </button>
@@ -148,29 +144,28 @@ export default function TrackOrderPage() {
           </form>
 
           {errorMessage && (
-            <div className="mt-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-3">
+            <div className="mt-4 p-4 bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
         </div>
 
-        {/* Order Details View */}
+        {/* Order Tracking Details */}
         {orderData && (
-          <div className="space-y-8 animate-fadeIn">
-            {/* Status Summary Banner */}
-            <div className="bg-white rounded-2xl border border-rose-light shadow-sm p-6 sm:p-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-rose-light/50">
+          <div className="space-y-8">
+            {/* Pipeline Card */}
+            <div className="bg-white border border-[#ddd5c9] p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#ddd5c9]">
                 <div>
-                  <div className="text-xs uppercase tracking-widest text-deep-rose/70 font-semibold">
-                    Order Details
-                  </div>
-                  <h2 className="font-serif text-2xl font-bold text-burgundy mt-0.5">
+                  <span className="cap text-[10px] text-[#6f6a63]">Order Reference</span>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1a1816] mt-0.5">
                     #{orderData.orderNumber}
                   </h2>
-                  <p className="text-xs text-ink/70 mt-1 flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-deep-rose" />
-                    Placed on {new Date(orderData.createdAt).toLocaleDateString('en-IN', {
+                  <p className="text-xs text-[#6f6a63] font-light mt-1 flex items-center gap-2">
+                    <Calendar className="w-3.5 h-3.5" />
+                    Placed on{' '}
+                    {new Date(orderData.createdAt).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric',
@@ -178,69 +173,70 @@ export default function TrackOrderPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {orderData.shipmentStatus && (
+                    <span className="px-3 py-1.5 border border-[#b08d4f] text-[#1a1816] cap text-[10px]">
+                      {orderData.shipmentStatus.replace(/_/g, ' ')}
+                    </span>
+                  )}
                   <span
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase ${
+                    className={`px-3.5 py-1.5 cap text-[10px] ${
                       orderData.status === 'DELIVERED'
-                        ? 'bg-green-100 text-green-800'
+                        ? 'bg-[#25a35a] text-white'
                         : orderData.status === 'CANCELLED'
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-blush text-burgundy border border-rose-gold/40'
+                        ? 'bg-red-700 text-white'
+                        : 'bg-[#1a1816] text-[#fbf9f6]'
                     }`}
                   >
-                    Status: {orderData.status}
+                    {orderData.status}
                   </span>
                 </div>
               </div>
 
-              {/* Visual Pipeline (If not cancelled) */}
+              {/* 5-Stage Progress Bar */}
               {orderData.status !== 'CANCELLED' ? (
                 <div className="py-8">
                   <div className="relative">
-                    {/* Connecting Line */}
-                    <div className="hidden sm:block absolute top-5 left-8 right-8 h-1 bg-rose-light -z-0">
+                    <div className="hidden sm:block absolute top-5 left-8 right-8 h-[2px] bg-[#ddd5c9] z-0">
                       <div
-                        className="h-full bg-burgundy transition-all duration-700"
+                        className="h-full bg-[#1a1816] transition-all duration-700"
                         style={{
-                          width: `${Math.max(0, (currentStepIndex / (STATUS_STEPS.length - 1)) * 100)}%`,
+                          width: `${Math.max(
+                            0,
+                            (Math.max(0, currentStepIndex) / (STATUS_STEPS.length - 1)) * 100
+                          )}%`,
                         }}
                       />
                     </div>
 
-                    {/* Step Nodes */}
                     <div className="grid grid-cols-1 sm:grid-cols-5 gap-6 sm:gap-2 relative z-10">
                       {STATUS_STEPS.map((step, idx) => {
                         const isDone = currentStepIndex >= idx;
                         const isCurrent = currentStepIndex === idx;
 
                         return (
-                          <div key={step.key} className="flex sm:flex-col items-center gap-3 sm:gap-2 text-left sm:text-center">
+                          <div
+                            key={step.key}
+                            className="flex sm:flex-col items-center gap-3 sm:gap-2 text-left sm:text-center"
+                          >
                             <div
-                              className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs transition-colors flex-shrink-0 ${
+                              className={`w-10 h-10 rounded-full flex items-center justify-center text-xs transition-colors flex-shrink-0 ${
                                 isDone
-                                  ? 'bg-burgundy text-white shadow-md'
-                                  : 'bg-white border-2 border-rose-light text-deep-rose/50'
+                                  ? 'bg-[#1a1816] text-[#fbf9f6]'
+                                  : 'bg-[#fbf9f6] border border-[#ddd5c9] text-[#6f6a63]'
                               }`}
                             >
-                              {isDone ? (
-                                <CheckCircle2 className="w-5 h-5 text-white" />
-                              ) : (
-                                idx + 1
-                              )}
+                              {isDone ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
                             </div>
                             <div>
                               <div
-                                className={`text-xs font-bold ${
-                                  isCurrent
-                                    ? 'text-burgundy'
-                                    : isDone
-                                    ? 'text-ink'
-                                    : 'text-ink/40'
+                                className={`cap text-[10px] ${
+                                  isCurrent || isDone ? 'text-[#1a1816]' : 'text-[#6f6a63]/60'
                                 }`}
                               >
                                 {step.label}
                               </div>
-                              <div className="text-[10px] text-deep-rose/60 hidden sm:block">
+                              <div className="text-[11px] text-[#6f6a63] font-light hidden sm:block mt-0.5">
                                 {step.desc}
                               </div>
                             </div>
@@ -251,26 +247,39 @@ export default function TrackOrderPage() {
                   </div>
                 </div>
               ) : (
-                <div className="py-6 text-center text-red-700 bg-red-50 rounded-xl my-4">
-                  <p className="text-sm font-semibold">This order has been cancelled.</p>
-                  <p className="text-xs text-red-600 mt-1">
+                <div className="py-6 text-center text-red-700 bg-red-50 my-4 border border-red-200">
+                  <p className="text-sm font-normal">This order has been cancelled.</p>
+                  <p className="text-xs text-red-600 mt-1 font-light">
                     Please contact boutique concierge for assistance.
                   </p>
                 </div>
               )}
 
-              {/* Courier Tracking Dispatch Card (If Shipped) */}
-              {orderData.trackingNumber && (
-                <div className="mt-6 p-4 rounded-xl bg-blush/30 border border-rose-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <Truck className="w-6 h-6 text-burgundy flex-shrink-0" />
-                    <div>
-                      <h4 className="text-xs font-bold text-burgundy">
-                        Dispatched via {orderData.courierName || 'Express Boutique Logistics'}
+              {/* Courier Partner & AWB Card */}
+              {(orderData.trackingNumber || orderData.awbCode || orderData.courier) && (
+                <div className="mt-4 p-4 bg-[#f1ece4]/60 border border-[#ddd5c9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <Truck className="w-6 h-6 text-[#1a1816] stroke-[1.4] flex-shrink-0" />
+                    <div className="space-y-0.5">
+                      <h4 className="font-serif text-base text-[#1a1816]">
+                        Courier Partner: {orderData.courier || orderData.courierName || 'Express Logistics'}
                       </h4>
-                      <p className="text-xs text-ink/70">
-                        AWB / Tracking Number: <strong className="font-mono text-ink">{orderData.trackingNumber}</strong>
+                      <p className="text-xs text-[#6f6a63] font-light">
+                        AWB / Tracking No:{' '}
+                        <strong className="font-mono font-normal text-[#1a1816]">
+                          {orderData.awbCode || orderData.trackingNumber}
+                        </strong>
                       </p>
+                      {orderData.estimatedDelivery && orderData.status !== 'DELIVERED' && (
+                        <p className="text-[11px] text-[#b08d4f]">
+                          Estimated Delivery:{' '}
+                          {new Date(orderData.estimatedDelivery).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </p>
+                      )}
                     </div>
                   </div>
                   {orderData.trackingUrl && (
@@ -278,48 +287,87 @@ export default function TrackOrderPage() {
                       href={orderData.trackingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-burgundy hover:bg-deep-rose text-white text-xs font-semibold transition-colors"
+                      className="atelier-btn py-2.5 px-5 shrink-0"
                     >
-                      Courier Portal <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Courier Portal</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
+                </div>
+              )}
+
+              {/* Live Courier Scan & Webhook Activity Log */}
+              {Array.isArray(orderData.statusHistory) && orderData.statusHistory.length > 0 && (
+                <div className="mt-8 pt-6 border-t border-[#ddd5c9]">
+                  <h3 className="cap text-[11px] text-[#1a1816] mb-4 flex items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 text-[#b08d4f]" />
+                    <span>Shipment Activity &amp; Courier Scans</span>
+                  </h3>
+                  <div className="space-y-3 border-l border-[#ddd5c9] ml-2 pl-5">
+                    {[...orderData.statusHistory].reverse().map((entry, idx) => (
+                      <div key={entry.id || idx} className="relative">
+                        <span
+                          className={`absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full ${
+                            idx === 0 ? 'bg-[#b08d4f]' : 'bg-[#ddd5c9]'
+                          }`}
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="cap text-[10px] text-[#1a1816]">
+                            {(entry.eventCode || entry.status).replace(/_/g, ' ')}
+                            {entry.location ? ` · ${entry.location}` : ''}
+                          </span>
+                          <span className="text-[11px] text-[#6f6a63] font-light">
+                            {new Date(entry.createdAt).toLocaleString('en-IN', {
+                              day: 'numeric',
+                              month: 'short',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </span>
+                        </div>
+                        {entry.notes && (
+                          <p className="text-xs text-[#6f6a63] font-light mt-0.5">{entry.notes}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Items & Shipping Breakdown */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-              {/* Ordered Items List (7 cols) */}
-              <div className="md:col-span-7 bg-white rounded-2xl border border-rose-light shadow-sm p-6 space-y-4">
-                <h3 className="font-serif text-base font-bold text-burgundy border-b border-rose-light/50 pb-3">
+              {/* Items (7 cols) */}
+              <div className="md:col-span-7 bg-white border border-[#ddd5c9] p-6 space-y-4">
+                <h3 className="font-serif text-xl font-normal text-[#1a1816] border-b border-[#ddd5c9] pb-3">
                   Ensemble Items ({orderData.items?.length || 0})
                 </h3>
-                <div className="divide-y divide-rose-light/40 space-y-3">
+                <div className="divide-y divide-[#ddd5c9]/60 space-y-3">
                   {orderData.items?.map((item) => (
                     <div key={item.id} className="pt-3 first:pt-0 flex gap-4 items-center">
-                      <div className="relative w-16 h-20 rounded-lg overflow-hidden bg-blush/30 flex-shrink-0 border border-rose-light">
+                      <div className="relative w-16 aspect-[3/4] rounded-[6px] overflow-hidden bg-[#f1ece4] flex-shrink-0">
                         <Image
                           src={item.productImage || '/logo/logo.png'}
-                          alt={item.productTitle}
+                          alt={item.productTitle || item.productName}
                           fill
-                          className="object-cover"
+                          className="object-cover object-top"
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-xs sm:text-sm font-bold text-burgundy line-clamp-1">
-                          {item.productTitle}
+                        <h4 className="font-serif text-base font-normal text-[#1a1816] line-clamp-1">
+                          {item.productTitle || item.productName}
                         </h4>
-                        <div className="flex items-center gap-2 text-xs text-deep-rose/80 mt-0.5">
-                          <span>Size: <strong>{item.sizeName}</strong></span>
-                          {item.colorName && <span>· Color: <strong>{item.colorName}</strong></span>}
+                        <div className="text-xs text-[#6f6a63] font-light mt-0.5">
+                          Size: {item.sizeName}
+                          {item.colorName ? ` · Color: ${item.colorName}` : ''}
                         </div>
-                        <div className="text-xs text-ink/70 mt-1">
+                        <div className="text-xs text-[#6f6a63] font-light mt-0.5">
                           Qty: {item.quantity} × {formatINR(item.unitPrice)}
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="text-xs sm:text-sm font-bold text-burgundy">
-                          {formatINR(item.totalPrice)}
+                        <span className="text-sm text-[#1a1816]">
+                          {formatINR(item.totalPrice || item.subtotal)}
                         </span>
                       </div>
                     </div>
@@ -327,60 +375,65 @@ export default function TrackOrderPage() {
                 </div>
               </div>
 
-              {/* Delivery Address & Totals (5 cols) */}
+              {/* Destination & Totals (5 cols) */}
               <div className="md:col-span-5 space-y-6">
-                <div className="bg-white rounded-2xl border border-rose-light shadow-sm p-6 space-y-3">
-                  <h3 className="font-serif text-base font-bold text-burgundy border-b border-rose-light/50 pb-2 flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-burgundy" /> Delivery Destination
+                <div className="bg-white border border-[#ddd5c9] p-6 space-y-3">
+                  <h3 className="font-serif text-lg font-normal text-[#1a1816] border-b border-[#ddd5c9] pb-2 flex items-center gap-2">
+                    <MapPin className="w-4 h-4 stroke-[1.4]" /> Delivery Destination
                   </h3>
-                  <div className="text-xs text-ink/80 space-y-1">
-                    <p className="font-bold text-burgundy">{orderData.customerName}</p>
+                  <div className="text-xs text-[#6f6a63] font-light space-y-1">
+                    <p className="font-normal text-[#1a1816]">{orderData.customerName}</p>
                     <p>{orderData.shippingAddress}</p>
-                    <p>{orderData.city}, {orderData.state} - {orderData.pincode}</p>
-                    <p className="text-deep-rose font-medium mt-1">Phone: +91 {orderData.customerPhone}</p>
+                    <p>
+                      {orderData.city}, {orderData.state} - {orderData.pincode}
+                    </p>
+                    <p className="text-[#1a1816] pt-1">Phone: +91 {orderData.customerPhone}</p>
                   </div>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-rose-light shadow-sm p-6 space-y-2.5 text-xs">
-                  <h3 className="font-serif text-base font-bold text-burgundy border-b border-rose-light/50 pb-2">
-                    Payment & Totals
+                <div className="bg-white border border-[#ddd5c9] p-6 space-y-2.5 text-xs">
+                  <h3 className="font-serif text-lg font-normal text-[#1a1816] border-b border-[#ddd5c9] pb-2">
+                    Payment &amp; Totals
                   </h3>
-                  <div className="flex justify-between text-ink/80">
+                  <div className="flex justify-between text-[#6f6a63]">
                     <span>Subtotal</span>
-                    <span className="font-semibold">{formatINR(orderData.subtotal)}</span>
+                    <span className="text-[#1a1816]">{formatINR(orderData.subtotal)}</span>
                   </div>
-                  {orderData.discount > 0 && (
-                    <div className="flex justify-between text-green-700 font-semibold">
+                  {(orderData.discountAmount || orderData.discount) > 0 && (
+                    <div className="flex justify-between text-[#25a35a]">
                       <span>Discount</span>
-                      <span>- {formatINR(orderData.discount)}</span>
+                      <span>- {formatINR(orderData.discountAmount ?? orderData.discount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-ink/80">
+                  <div className="flex justify-between text-[#6f6a63]">
                     <span>Delivery Charge</span>
-                    <span className="font-semibold">
+                    <span className="text-[#1a1816]">
                       {orderData.deliveryCharge === 0 ? 'FREE' : formatINR(orderData.deliveryCharge)}
                     </span>
                   </div>
-                  <div className="flex justify-between items-baseline pt-2 border-t border-rose-light text-burgundy">
-                    <span className="font-serif font-bold text-sm">Total Amount</span>
-                    <span className="font-serif font-bold text-lg">{formatINR(orderData.totalAmount)}</span>
+                  <div className="flex justify-between items-baseline pt-2 border-t border-[#ddd5c9] text-[#1a1816]">
+                    <span className="cap text-[10px]">Total Amount</span>
+                    <span className="font-serif text-xl">
+                      {formatINR(orderData.total ?? orderData.totalAmount)}
+                    </span>
                   </div>
-                  <div className="text-[11px] text-deep-rose/70 pt-1">
-                    Mode: Cash on Delivery / Post-Confirmation
+                  <div className="text-[11px] text-[#6f6a63] font-light pt-1">
+                    Payment: {orderData.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online Payment'} (
+                    {orderData.paymentStatus || 'PENDING'})
                   </div>
                 </div>
 
-                {/* WhatsApp Concierge Help Button */}
+                {/* WhatsApp Help */}
                 <a
                   href={`https://wa.me/919829356967?text=${encodeURIComponent(
                     `Hello Muskan Collection, I have a question regarding my order #${orderData.orderNumber}.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors shadow-sm"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#25a35a] hover:bg-[#1e8a4b] text-white cap text-[10px] transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4 fill-white" />
-                  Ask Concierge on WhatsApp
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Ask Concierge on WhatsApp</span>
                 </a>
               </div>
             </div>
@@ -388,5 +441,19 @@ export default function TrackOrderPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function TrackOrderPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#fbf9f6] flex items-center justify-center">
+          <Loader2 className="w-6 h-6 animate-spin text-[#1a1816]" />
+        </div>
+      }
+    >
+      <TrackOrderContent />
+    </Suspense>
   );
 }
