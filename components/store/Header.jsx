@@ -4,10 +4,11 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
-import { Search, Heart, ShoppingBag, User, Menu, X } from 'lucide-react';
+import { Search, Heart, ShoppingBag, User, Menu, X, Moon, Sun } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { useCustomerStore } from '@/store/customerStore';
+import { useThemeStore } from '@/store/themeStore';
 import MobileDrawer from './MobileDrawer';
 
 export default function Header({ categories = [], festivals = [], occasions = [] }) {
@@ -25,6 +26,14 @@ export default function Header({ categories = [], festivals = [], occasions = []
   const openCart = useCartStore((state) => state.openCart);
   const wishlistItemsCount = useWishlistStore((state) => state.getTotalItems());
   const isCustomerAuthenticated = useCustomerStore((state) => state.isAuthenticated);
+  const theme = useThemeStore((state) => state.theme);
+  const mountedTheme = useThemeStore((state) => state.mounted);
+  const initTheme = useThemeStore((state) => state.initTheme);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
+
+  useEffect(() => {
+    initTheme();
+  }, [initTheme]);
 
   useEffect(() => {
     let ticking = false;
@@ -99,7 +108,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
           setMegaOpen(false);
           setHoveredTile(null);
         }}
-        className="sticky top-0 z-40 w-full bg-[#fbf9f6]/95 backdrop-blur-md border-b border-[#ddd5c9] transition-all duration-300"
+        className="sticky top-0 z-40 w-full bg-[var(--bg)]/95 backdrop-blur-md border-b border-[var(--line)] transition-all duration-300"
       >
         {/* Top Header Grid: Left Tabs / Center Wordmark / Right Minimal Icons */}
         <div
@@ -158,7 +167,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
             <button
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
-              className="w-10 h-10 grid place-items-center text-[#1a1816] hover:text-[#b08d4f] transition-colors"
+              className="w-10 h-10 grid place-items-center text-[var(--ink)] hover:text-[#b08d4f] transition-colors"
               aria-label="Search"
               aria-expanded={searchOpen}
             >
@@ -169,9 +178,23 @@ export default function Header({ categories = [], festivals = [], occasions = []
               )}
             </button>
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-10 h-10 grid place-items-center text-[var(--ink)] hover:text-[#b08d4f] transition-colors"
+              aria-label={mountedTheme && theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={mountedTheme && theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            >
+              {mountedTheme && theme === 'dark' ? (
+                <Sun className="w-5 h-5 stroke-[1.4]" />
+              ) : (
+                <Moon className="w-5 h-5 stroke-[1.4]" />
+              )}
+            </button>
+
             <Link
               href="/wishlist"
-              className="relative w-10 h-10 grid place-items-center text-[#1a1816] hover:text-[#b08d4f] transition-colors"
+              className="relative w-10 h-10 grid place-items-center text-[var(--ink)] hover:text-[#b08d4f] transition-colors"
               aria-label="Wishlist"
             >
               <Heart className="w-5 h-5 stroke-[1.4]" />
@@ -248,25 +271,25 @@ export default function Header({ categories = [], festivals = [], occasions = []
         >
           <Link
             href="/"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] transition-colors"
           >
             Home
           </Link>
           <Link
             href="/new-arrivals"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] transition-colors"
           >
             New Arrivals
           </Link>
           <Link
             href="/category/lehengas"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] transition-colors"
           >
             Ethnic Wear
           </Link>
           <Link
             href="/category/western-wear"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] transition-colors"
           >
             Western Wear
           </Link>
@@ -279,7 +302,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
             aria-haspopup="true"
             aria-expanded={megaOpen}
             className={`py-1.5 border-b transition-colors ${
-              megaOpen ? 'border-[#1a1816]' : 'border-transparent hover:border-[#1a1816]'
+              megaOpen ? 'border-[var(--ink)]' : 'border-transparent hover:border-[var(--ink)]'
             }`}
           >
             Collections
@@ -287,31 +310,31 @@ export default function Header({ categories = [], festivals = [], occasions = []
 
           <Link
             href="/festival"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] transition-colors"
           >
             Festival Special
           </Link>
           <Link
             href="/collections"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] transition-colors"
           >
             Occasions
           </Link>
           <Link
             href="/sale"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] text-[#b08d4f] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] text-[#b08d4f] transition-colors"
           >
             Sale
           </Link>
           <Link
             href="/about"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] transition-colors"
           >
             About Us
           </Link>
           <Link
             href="/contact"
-            className="py-1.5 border-b border-transparent hover:border-[#1a1816] transition-colors"
+            className="py-1.5 border-b border-transparent hover:border-[var(--ink)] transition-colors"
           >
             Contact
           </Link>

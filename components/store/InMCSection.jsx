@@ -215,7 +215,7 @@ export default function InMCSection({ looks }) {
           <button
             type="button"
             onClick={handlePrev}
-            className="w-11 h-11 rounded-full border border-[#ddd5c9] text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] hover:border-[#1a1816] text-xl font-light transition-colors grid place-items-center"
+            className="w-11 h-11 rounded-full border border-[var(--line)] text-[var(--ink)] hover:bg-[var(--btn)] hover:text-[var(--btnink)] hover:border-[var(--btn)] text-xl font-light transition-colors grid place-items-center"
             aria-label="Previous slide"
           >
             ‹
@@ -229,8 +229,8 @@ export default function InMCSection({ looks }) {
                 onClick={() => setCurrentIndex(idx)}
                 className={`h-[2px] transition-all duration-300 ${
                   currentIndex === idx
-                    ? 'w-6 bg-[#1a1816]'
-                    : 'w-2 bg-[#ddd5c9] hover:bg-[#b08d4f]'
+                    ? 'w-6 bg-[var(--ink)]'
+                    : 'w-2 bg-[var(--line)] hover:bg-[#b08d4f]'
                 }`}
                 aria-label={`Go to slide ${idx + 1}`}
               />
@@ -240,7 +240,7 @@ export default function InMCSection({ looks }) {
           <button
             type="button"
             onClick={handleNext}
-            className="w-11 h-11 rounded-full border border-[#ddd5c9] text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] hover:border-[#1a1816] text-xl font-light transition-colors grid place-items-center"
+            className="w-11 h-11 rounded-full border border-[var(--line)] text-[var(--ink)] hover:bg-[var(--btn)] hover:text-[var(--btnink)] hover:border-[var(--btn)] text-xl font-light transition-colors grid place-items-center"
             aria-label="Next slide"
           >
             ›

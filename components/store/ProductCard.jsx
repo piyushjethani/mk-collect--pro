@@ -142,7 +142,7 @@ export default function ProductCard({ product }) {
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="hidden md:block absolute left-2.5 right-2.5 bottom-2.5 z-10 bg-[#1a1816] hover:bg-[#332f2b] text-[#fbf9f6] py-2.5 text-center cap text-[10px] translate-y-[135%] group-hover:translate-y-0 focus-visible:translate-y-0 transition-transform duration-300"
+          className="hidden md:block absolute left-2.5 right-2.5 bottom-2.5 z-10 bg-[var(--btn)] hover:opacity-90 text-[var(--btnink)] py-2.5 text-center cap text-[10px] translate-y-[135%] group-hover:translate-y-0 focus-visible:translate-y-0 transition-transform duration-300"
         >
           Add to Bag
         </button>
@@ -152,7 +152,7 @@ export default function ProductCard({ product }) {
       <button
         type="button"
         onClick={handleQuickAdd}
-        className="md:hidden mt-2.5 w-full bg-[#1a1816] text-[#fbf9f6] py-2.5 text-center cap text-[10px]"
+        className="md:hidden mt-2.5 w-full bg-[var(--btn)] text-[var(--btnink)] py-2.5 text-center cap text-[10px]"
       >
         Add to Bag
       </button>

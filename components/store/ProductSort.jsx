@@ -32,8 +32,8 @@ export default function ProductSort({
           onClick={onOpenMobileFilter}
           className={`inline-flex items-center gap-2 px-5 py-2 border cap text-[10px] transition-colors cursor-pointer ${
             activeFilterCount > 0
-              ? 'bg-[#1a1816] text-[#fbf9f6] border-[#1a1816]'
-              : 'border-[#1a1816] bg-transparent text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6]'
+              ? 'bg-[var(--btn)] text-[var(--btnink)] border-[var(--btn)]'
+              : 'border-[var(--btn)] bg-transparent text-[var(--ink)] hover:bg-[var(--btn)] hover:text-[var(--btnink)]'
           }`}
           aria-label="Open filter pop-up"
         >

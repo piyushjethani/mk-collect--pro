@@ -2,11 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { X, ChevronRight, Phone, MessageCircle } from 'lucide-react';
+import { X, ChevronRight, Phone, MessageCircle, Moon, Sun } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useThemeStore } from '@/store/themeStore';
 
 export default function MobileDrawer({ isOpen, onClose, categories = [], festivals = [], occasions = [] }) {
   const [activeTab, setActiveTab] = useState('menu');
+  const theme = useThemeStore((state) => state.theme);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
 
   if (!isOpen) return null;
 
@@ -169,7 +172,24 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
           </div>
 
           {/* Contact Strip */}
-          <div className="p-5 border-t border-[#ddd5c9] bg-[#f1ece4] space-y-2.5">
+          <div className="p-5 border-t border-[var(--line)] bg-[var(--bg2)] space-y-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-full flex items-center justify-center gap-2 py-2.5 border border-[var(--line)] text-[var(--ink)] hover:border-[var(--ink)] cap text-[10px] transition-colors"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-3.5 h-3.5" />
+                  <span>Light Mode</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5" />
+                  <span>Dark Mode</span>
+                </>
+              )}
+            </button>
             <a
               href="https://wa.me/919829356967?text=Hello%20Muskan%20Collection,%20I%20have%20an%20enquiry"
               target="_blank"
@@ -181,7 +201,7 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
             </a>
             <a
               href="tel:+919829356967"
-              className="w-full flex items-center justify-center gap-2 py-2.5 border border-[#1a1816] text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] cap text-[10px] transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2.5 border border-[var(--btn)] text-[var(--ink)] hover:bg-[var(--btn)] hover:text-[var(--btnink)] cap text-[10px] transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Call Boutique</span>

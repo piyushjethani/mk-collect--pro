@@ -706,7 +706,7 @@ export default function ProductDetailView({ product }) {
                 <button
                   onClick={handleBookOrderNow}
                   disabled={isOutOfStock}
-                  className="w-full py-3.5 px-6 border border-[#1a1816] text-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] cap text-[11px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3.5 px-6 border border-[var(--btn)] text-[var(--ink)] hover:bg-[var(--btn)] hover:text-[var(--btnink)] cap text-[11px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Book Order Now
                 </button>
