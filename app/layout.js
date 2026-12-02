@@ -23,12 +23,10 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('mc_theme');
-    var theme = (saved === 'dark' || saved === 'light')
-      ? saved
-      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var theme = saved === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
     if (theme === 'dark') document.documentElement.classList.add('dark');
-    document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
   } catch (e) {}
 })();
 `;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Volume2, VolumeX, Play, Pause } from 'lucide-react';
 
@@ -20,199 +20,266 @@ const DEFAULT_UPCOMING = [
 export default function UpcomingVideoSection({ videos = [] }) {
   const items = videos && videos.length > 0 ? videos : DEFAULT_UPCOMING;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [expandProgress, setExpandProgress] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [canHover, setCanHover] = useState(false);
 
   const videoRef = useRef(null);
-  const containerRef = useRef(null);
+  const sectionRef = useRef(null);
+  const startedByHoverRef = useRef(false);
 
   const current = items[activeIndex] || items[0];
 
-  // Sync mobile width baseline
   useEffect(() => {
-    const checkWidth = () => setIsMobile(window.innerWidth <= 900);
-    checkWidth();
-    window.addEventListener('resize', checkWidth);
-    return () => window.removeEventListener('resize', checkWidth);
-  }, []);
-
-  // Scroll-expanding .film effect from Aurelia reference
-  useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(() => {
-          if (containerRef.current) {
-            const rect = containerRef.current.getBoundingClientRect();
-            const scrollable = rect.height - window.innerHeight;
-            if (scrollable > 0) {
-              const p = Math.min(1, Math.max(0, -rect.top / scrollable));
-              // Ease-in-out quad from Aurelia script
-              const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-              setExpandProgress(eased);
-            }
-          }
-          ticking = false;
-        });
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Keep playback synced when active video changes
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = isMuted;
-      videoRef.current.play().catch(() => {
-        setIsPlaying(false);
-      });
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const syncHover = () => setCanHover(mq.matches);
+    syncHover();
+    if (mq.addEventListener) {
+      mq.addEventListener('change', syncHover);
+      return () => mq.removeEventListener('change', syncHover);
     }
-  }, [activeIndex, isMuted]);
+    mq.addListener(syncHover);
+    return () => mq.removeListener(syncHover);
+  }, []);
 
-  const toggleSound = (e) => {
-    e.stopPropagation();
-    if (!videoRef.current) return;
-    const nextMuted = !isMuted;
-    videoRef.current.muted = nextMuted;
-    setIsMuted(nextMuted);
+  const safePlay = useCallback((forceMute = false) => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (forceMute) {
+      video.muted = true;
+      setIsMuted(true);
+    }
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          setIsPlaying(true);
+        })
+        .catch(() => {
+          if (!video.muted) {
+            video.muted = true;
+            setIsMuted(true);
+            video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+          } else {
+            setIsPlaying(false);
+          }
+        });
+    }
+  }, []);
+
+  const safePause = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.pause();
+    setIsPlaying(false);
+  }, []);
+
+  // Pause automatically when scrolled outside viewport so only visible video plays
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting && videoRef.current && !videoRef.current.paused) {
+            startedByHoverRef.current = false;
+            safePause();
+          }
+        });
+      },
+      { threshold: 0.05 }
+    );
+
+    io.observe(node);
+    return () => io.disconnect();
+  }, [safePause]);
+
+  // Reset playback state when switching teasers
+  useEffect(() => {
+    startedByHoverRef.current = false;
+    setIsPlaying(false);
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+  }, [activeIndex, current?.videoUrl]);
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    if (!canHover) return;
+    if (videoRef.current && videoRef.current.paused) {
+      startedByHoverRef.current = true;
+      safePlay(true);
+    }
   };
 
-  const togglePlay = (e) => {
-    e.stopPropagation();
-    if (!videoRef.current) return;
-    if (isPlaying) {
-      videoRef.current.pause();
-      setIsPlaying(false);
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    if (!canHover) return;
+    if (startedByHoverRef.current) {
+      startedByHoverRef.current = false;
+      safePause();
+    }
+  };
+
+  const handleManualTogglePlay = (e) => {
+    if (e) e.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+    startedByHoverRef.current = false;
+
+    if (video.paused) {
+      safePlay(false);
     } else {
-      videoRef.current.play();
-      setIsPlaying(true);
+      safePause();
+    }
+  };
+
+  const handleToggleSound = (e) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+    const nextMuted = !isMuted;
+    video.muted = nextMuted;
+    setIsMuted(nextMuted);
+    if (!nextMuted && video.paused) {
+      startedByHoverRef.current = false;
+      safePlay(false);
     }
   };
 
   if (!current) return null;
 
-  const w0 = isMobile ? 88 : 66;
-  const h0 = 72;
-  const cardWidth = `${w0 + (100 - w0) * expandProgress}%`;
-  const cardHeight = `${h0 + (100 - h0) * expandProgress}%`;
-  const cardRadius = `${28 * (1 - expandProgress)}px`;
+  const showCenterControl = !isPlaying || isHovered;
 
   return (
     <section
       id="film"
-      ref={containerRef}
-      aria-label="Upcoming Collection Film"
-      className="relative w-full h-[185vh] bg-[#fbf9f6] p-0"
+      ref={sectionRef}
+      aria-label="Becoming Luxury Campaign Film"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onClick={handleManualTogglePlay}
+      className="group relative w-full h-[64vh] sm:h-[74vh] lg:h-[85vh] min-h-[440px] max-h-[820px] bg-[#111111] overflow-hidden cursor-pointer select-none"
     >
-      <div className="sticky top-0 h-screen grid place-items-center overflow-hidden">
+      {/* Full-Width Responsive Cover Video */}
+      <video
+        ref={videoRef}
+        key={current.videoUrl}
+        src={current.videoUrl}
+        poster={current.thumbnailUrl || undefined}
+        preload="metadata"
+        muted={isMuted}
+        loop
+        playsInline
+        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.015] motion-reduce:transform-none"
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+      />
+
+      {/* Cinematic Dark, Warm Brown & Champagne Gold Overlay */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-[#111111]/85 via-[#241b13]/40 to-[#111111]/55 pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(184,155,101,0.16)_0%,rgba(17,17,17,0.48)_78%)] pointer-events-none"
+      />
+
+      {/* Centered Editorial Heading, Interactive Play/Pause Trigger & CTA */}
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6">
+        {current.badge && (
+          <span className="cap text-[10px] sm:text-[11px] tracking-[0.28em] text-[#B89B65] mb-3 transition-opacity duration-500">
+            {current.badge}
+          </span>
+        )}
+
+        <h2 className="font-serif text-[clamp(36px,6.5vw,76px)] font-normal tracking-[0.26em] text-[#FFFFFF] uppercase leading-none drop-shadow-sm">
+          {current.title || 'BECOMING'}
+        </h2>
+
+        {/* Centered Play / Pause Medallion with Smooth Fade Transition */}
         <div
-          className="relative overflow-hidden text-[#fbf9f6] bg-[#1a1816] will-change-[width,height]"
-          style={{
-            width: cardWidth,
-            height: cardHeight,
-            borderRadius: cardRadius,
-          }}
+          className={`my-6 sm:my-7 transition-all duration-300 ease-out motion-reduce:transition-none ${
+            showCenterControl
+              ? 'opacity-100 scale-100'
+              : 'opacity-0 scale-95 pointer-events-none'
+          }`}
         >
-          {/* Background Video */}
-          <video
-            ref={videoRef}
-            key={current.videoUrl}
-            src={current.videoUrl}
-            poster={current.thumbnailUrl || undefined}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none brightness-[0.82]"
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
-          />
-
-          {/* Cinematic Vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/45 pointer-events-none" />
-
-          {/* Centered Eyebrow & Title matching .cap-line */}
-          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center z-20 px-6 pointer-events-none">
-            {current.badge && (
-              <span className="cap text-[#fbf9f6]/90 block mb-2.5">
-                {current.badge}
-              </span>
+          <button
+            type="button"
+            onClick={handleManualTogglePlay}
+            className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full border border-[#FFFFFF]/70 bg-[#111111]/40 backdrop-blur-md text-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#111111] hover:border-[#FFFFFF] flex items-center justify-center transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
+            aria-label={isPlaying ? 'Pause campaign film' : 'Play campaign film'}
+          >
+            {isPlaying ? (
+              <Pause className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.5]" />
+            ) : (
+              <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5" />
             )}
-            <h2 className="font-serif text-4xl sm:text-6xl md:text-7xl font-normal tracking-[0.22em] text-[#fbf9f6] uppercase drop-shadow-sm">
-              {current.title}
-            </h2>
-          </div>
-
-          {/* Bottom Editorial Bar matching .film .cc */}
-          <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 md:p-12 z-20 flex flex-wrap justify-between items-end gap-5">
-            <div className="max-w-[38ch]">
-              {current.subtitle && (
-                <p className="font-serif italic text-lg sm:text-2xl md:text-3xl font-normal leading-[1.2] text-[#fbf9f6]">
-                  &ldquo;{current.subtitle}&rdquo;
-                </p>
-              )}
-
-              {/* Minimal Play / Sound Controls inline */}
-              <div className="flex items-center gap-2.5 mt-4">
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  className="w-8 h-8 rounded-full border border-[#fbf9f6]/40 hover:border-[#fbf9f6] text-[#fbf9f6] flex items-center justify-center transition-colors backdrop-blur-xs"
-                  aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                >
-                  {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleSound}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#fbf9f6]/40 hover:border-[#fbf9f6] text-[#fbf9f6] cap text-[9px] transition-colors backdrop-blur-xs"
-                  aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
-                >
-                  {isMuted ? (
-                    <>
-                      <VolumeX className="w-3 h-3" />
-                      <span>Sound Off</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="w-3 h-3 text-[#b08d4f]" />
-                      <span>Sound On</span>
-                    </>
-                  )}
-                </button>
-
-                {items.length > 1 && (
-                  <div className="flex items-center gap-1.5 ml-2">
-                    {items.map((v, i) => (
-                      <button
-                        key={v.id || i}
-                        type="button"
-                        onClick={() => setActiveIndex(i)}
-                        className={`h-[2px] transition-all duration-300 ${
-                          activeIndex === i ? 'w-6 bg-[#fbf9f6]' : 'w-2 bg-[#fbf9f6]/40'
-                        }`}
-                        aria-label={`Switch teaser ${i + 1}`}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {current.ctaText && (
-              <Link href={current.ctaUrl || '/collections'} className="atelier-btn-ghost">
-                {current.ctaText}
-              </Link>
-            )}
-          </div>
+          </button>
         </div>
+
+        <Link
+          href={current.ctaUrl || '/collections'}
+          onClick={(e) => e.stopPropagation()}
+          className="atelier-btn-ghost"
+        >
+          {current.ctaText || 'VIEW THE COLLECTION'}
+        </Link>
       </div>
+
+      {/* Bottom Campaign Note & Teaser Switchers */}
+      <div className="absolute bottom-5 left-5 sm:bottom-8 sm:left-10 z-20 max-w-[36ch] hidden sm:block pointer-events-none">
+        {current.subtitle && (
+          <p className="font-serif italic text-base md:text-lg text-[#FFFFFF]/85 font-light leading-snug drop-shadow-sm">
+            &ldquo;{current.subtitle}&rdquo;
+          </p>
+        )}
+      </div>
+
+      {items.length > 1 && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2"
+        >
+          {items.map((v, idx) => (
+            <button
+              key={v.id || idx}
+              type="button"
+              onClick={() => setActiveIndex(idx)}
+              className={`h-[2.5px] rounded-full transition-all duration-300 ${
+                activeIndex === idx ? 'w-8 bg-[#FFFFFF]' : 'w-3 bg-[#FFFFFF]/40 hover:bg-[#B89B65]'
+              }`}
+              aria-label={`Play upcoming teaser ${idx + 1}`}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Bottom-Right Mute / Unmute Control */}
+      <button
+        type="button"
+        onClick={handleToggleSound}
+        className="absolute bottom-5 right-5 sm:bottom-8 sm:right-10 z-30 inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#FFFFFF]/45 bg-[#111111]/50 backdrop-blur-md text-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#111111] cap text-[9.5px] tracking-[0.2em] transition-all duration-300"
+        aria-label={isMuted ? 'Unmute video audio' : 'Mute video audio'}
+      >
+        {isMuted ? (
+          <>
+            <VolumeX className="w-3.5 h-3.5 stroke-[1.6]" />
+            <span className="hidden sm:inline">Muted</span>
+          </>
+        ) : (
+          <>
+            <Volume2 className="w-3.5 h-3.5 text-[#B89B65] stroke-[1.6]" />
+            <span className="hidden sm:inline">Sound On</span>
+          </>
+        )}
+      </button>
     </section>
   );
 }

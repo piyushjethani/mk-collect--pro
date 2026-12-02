@@ -41,20 +41,20 @@ export default function Footer({ settings }) {
 
   return (
     <>
-      <footer className="bg-[#f1ece4] text-[#1a1816] pt-16 pb-24 lg:pb-10 px-4 sm:px-8 lg:px-14 border-t border-[#ddd5c9]">
+      <footer className="bg-[#111111] text-[#F8F7F5] pt-16 pb-24 lg:pb-10 px-4 sm:px-8 lg:px-14 border-t border-[#26231F]">
         <div className="max-w-7xl mx-auto">
-          {/* Aurelia 4-Column Grid: 2fr 1fr 1fr 1fr */}
+          {/* Editorial 4-Column Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1fr_1.2fr] gap-10 lg:gap-8">
             {/* Column 1: Join the List + Brand Note */}
             <div className="space-y-4">
               <div>
-                <h4 className="cap font-medium text-[#1a1816] mb-3">Join the list</h4>
-                <p className="text-sm text-[#6f6a63] font-light max-w-[36ch]">
+                <h4 className="cap font-medium text-[#B89B65] mb-3">Join the list</h4>
+                <p className="text-sm text-[#B4AEA6] font-light max-w-[36ch]">
                   Exclusive updates, seasonal couture previews, and early access to bridal trunk shows.
                 </p>
                 <form
                   onSubmit={handleNewsletterSubmit}
-                  className="flex border-b border-[#1a1816] mt-4 max-w-[340px]"
+                  className="flex border-b border-[#FFFFFF]/35 focus-within:border-[#B89B65] mt-4 max-w-[340px] transition-colors"
                 >
                   <input
                     type="email"
@@ -63,11 +63,11 @@ export default function Footer({ settings }) {
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="Your email"
                     aria-label="Email address"
-                    className="flex-1 bg-transparent border-0 py-2.5 text-sm text-[#1a1816] placeholder:text-[#6f6a63] focus:outline-none"
+                    className="flex-1 bg-transparent border-0 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#8E877E] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="cap text-[#1a1816] hover:text-[#b08d4f] pl-3 transition-colors"
+                    className="cap text-[#FFFFFF] hover:text-[#B89B65] pl-3 transition-colors"
                   >
                     Sign up
                   </button>
@@ -75,12 +75,12 @@ export default function Footer({ settings }) {
               </div>
 
               <div className="pt-4 space-y-1.5">
-                <p className="font-serif italic text-base text-[#1a1816]">
+                <p className="font-serif italic text-base text-[#FFFFFF]">
                   &ldquo;{tagline}&rdquo;
                 </p>
-                <p className="text-xs text-[#6f6a63] font-light">
+                <p className="text-xs text-[#A39D94] font-light">
                   {shopName} · Handcrafted Indian Ethnic &amp; Bridal Couture Since 2015 · Founder:{' '}
-                  <span className="text-[#1a1816] font-normal">{founderName}</span>
+                  <span className="text-[#F8F7F5] font-normal">{founderName}</span>
                 </p>
               </div>
 
@@ -90,7 +90,7 @@ export default function Footer({ settings }) {
                   href={settings?.instagramUrl || 'https://instagram.com'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-full border border-[#ddd5c9] hover:border-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] flex items-center justify-center text-[#1a1816] transition-colors"
+                  className="w-8 h-8 rounded-full border border-[#2F2B26] hover:border-[#B89B65] hover:bg-[#B89B65] hover:text-[#111111] flex items-center justify-center text-[#F8F7F5] transition-colors"
                   aria-label="Instagram"
                 >
                   <Instagram className="w-3.5 h-3.5 stroke-[1.5]" />
@@ -99,7 +99,7 @@ export default function Footer({ settings }) {
                   href={settings?.facebookUrl || 'https://facebook.com'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-full border border-[#ddd5c9] hover:border-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] flex items-center justify-center text-[#1a1816] transition-colors"
+                  className="w-8 h-8 rounded-full border border-[#2F2B26] hover:border-[#B89B65] hover:bg-[#B89B65] hover:text-[#111111] flex items-center justify-center text-[#F8F7F5] transition-colors"
                   aria-label="Facebook"
                 >
                   <Facebook className="w-3.5 h-3.5 stroke-[1.5]" />
@@ -108,7 +108,7 @@ export default function Footer({ settings }) {
                   href={settings?.youtubeUrl || 'https://youtube.com'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-full border border-[#ddd5c9] hover:border-[#1a1816] hover:bg-[#1a1816] hover:text-[#fbf9f6] flex items-center justify-center text-[#1a1816] transition-colors"
+                  className="w-8 h-8 rounded-full border border-[#2F2B26] hover:border-[#B89B65] hover:bg-[#B89B65] hover:text-[#111111] flex items-center justify-center text-[#F8F7F5] transition-colors"
                   aria-label="YouTube"
                 >
                   <Youtube className="w-3.5 h-3.5 stroke-[1.5]" />
@@ -118,40 +118,40 @@ export default function Footer({ settings }) {
 
             {/* Column 2: The House (Quick Links) */}
             <div>
-              <h4 className="cap font-medium text-[#1a1816] mb-3">The house</h4>
-              <ul className="space-y-1 text-sm text-[#6f6a63]">
+              <h4 className="cap font-medium text-[#B89B65] mb-3">The house</h4>
+              <ul className="space-y-1 text-sm text-[#A39D94]">
                 <li>
-                  <Link href="/" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Home
                   </Link>
                 </li>
                 <li>
-                  <Link href="/new-arrivals" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/new-arrivals" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     New Arrivals
                   </Link>
                 </li>
                 <li>
-                  <Link href="/collections" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/collections" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     All Collections
                   </Link>
                 </li>
                 <li>
-                  <Link href="/category/bridal" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/category/bridal" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Bridal Heritage
                   </Link>
                 </li>
                 <li>
-                  <Link href="/sale" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/sale" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Festive Sale
                   </Link>
                 </li>
                 <li>
-                  <Link href="/about" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/about" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     About Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/contact" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Contact Us
                   </Link>
                 </li>
@@ -160,35 +160,35 @@ export default function Footer({ settings }) {
 
             {/* Column 3: Need Help */}
             <div>
-              <h4 className="cap font-medium text-[#1a1816] mb-3">Need help</h4>
-              <ul className="space-y-1 text-sm text-[#6f6a63]">
+              <h4 className="cap font-medium text-[#B89B65] mb-3">Need help</h4>
+              <ul className="space-y-1 text-sm text-[#A39D94]">
                 <li>
-                  <Link href="/track-order" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/track-order" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Track Order
                   </Link>
                 </li>
                 <li>
-                  <Link href="/admin/login" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/admin/login" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Admin Portal
                   </Link>
                 </li>
                 <li>
-                  <Link href="/shipping-policy" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/shipping-policy" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Shipping Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/return-policy" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/return-policy" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Returns &amp; Exchange
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/terms" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Terms
                   </Link>
                 </li>
                 <li>
-                  <Link href="/privacy-policy" className="block py-1 hover:text-[#1a1816] transition-colors">
+                  <Link href="/privacy-policy" className="block py-1 hover:text-[#FFFFFF] transition-colors">
                     Privacy
                   </Link>
                 </li>
@@ -197,27 +197,27 @@ export default function Footer({ settings }) {
 
             {/* Column 4: Visit Our Boutique */}
             <div>
-              <h4 className="cap font-medium text-[#1a1816] mb-3">Visit a store</h4>
-              <div className="space-y-2.5 text-xs text-[#6f6a63]">
+              <h4 className="cap font-medium text-[#B89B65] mb-3">Visit a store</h4>
+              <div className="space-y-2.5 text-xs text-[#A39D94]">
                 <div className="flex items-start gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-[#b08d4f] shrink-0 mt-0.5 stroke-[1.5]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#B89B65] shrink-0 mt-0.5 stroke-[1.5]" />
                   <span>{address}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-[#b08d4f] shrink-0 stroke-[1.5]" />
-                  <a href={`tel:${phone.replace(/\s+/g, '')}`} className="hover:text-[#1a1816] transition-colors">
+                  <Phone className="w-3.5 h-3.5 text-[#B89B65] shrink-0 stroke-[1.5]" />
+                  <a href={`tel:${phone.replace(/\s+/g, '')}`} className="hover:text-[#FFFFFF] transition-colors">
                     {phone}
                   </a>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-[#b08d4f] shrink-0 stroke-[1.5]" />
-                  <a href={`mailto:${email}`} className="hover:text-[#1a1816] transition-colors">
+                  <Mail className="w-3.5 h-3.5 text-[#B89B65] shrink-0 stroke-[1.5]" />
+                  <a href={`mailto:${email}`} className="hover:text-[#FFFFFF] transition-colors">
                     {email}
                   </a>
                 </div>
 
                 {/* Google Map Thumbnail */}
-                <div className="relative mt-2 rounded-[8px] overflow-hidden border border-[#ddd5c9] h-24 bg-[#fbf9f6]">
+                <div className="relative mt-2 rounded-[8px] overflow-hidden border border-[#2F2B26] h-24 bg-[#191816]">
                   {mapsEmbed ? (
                     <iframe
                       src={mapsEmbed}
@@ -229,9 +229,9 @@ export default function Footer({ settings }) {
                       title="Boutique Location"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-[#fbf9f6] text-center p-2">
-                      <MapPin className="w-5 h-5 text-[#b08d4f] mb-1 stroke-[1.5]" />
-                      <span className="cap text-[9px] text-[#1a1816]">Fort, Mumbai</span>
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-[#191816] text-center p-2">
+                      <MapPin className="w-5 h-5 text-[#B89B65] mb-1 stroke-[1.5]" />
+                      <span className="cap text-[9px] text-[#F8F7F5]">Fort, Mumbai</span>
                     </div>
                   )}
                 </div>
@@ -240,7 +240,7 @@ export default function Footer({ settings }) {
                   href={mapsDirections}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-[#1a1816] hover:text-[#b08d4f] atelier-link pt-1 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#F8F7F5] hover:text-[#B89B65] atelier-link pt-1 transition-colors"
                 >
                   <Navigation className="w-3 h-3" />
                   <span>Get Directions</span>
@@ -249,15 +249,15 @@ export default function Footer({ settings }) {
             </div>
           </div>
 
-          {/* Copyright Row matching .copy */}
-          <div className="mt-12 pt-6 border-t border-[#ddd5c9] flex flex-col sm:flex-row items-center justify-between text-xs text-[#6f6a63] gap-3">
+          {/* Copyright Row */}
+          <div className="mt-12 pt-6 border-t border-[#26231F] flex flex-col sm:flex-row items-center justify-between text-xs text-[#8E877E] gap-3">
             <p>© {currentYear} {shopName}. All rights reserved.</p>
             <p>Handcrafted with devotion for authentic Indian heritage.</p>
           </div>
         </div>
       </footer>
 
-      {/* Aurelia Floating WhatsApp Concierge Button (.wa) */}
+      {/* Floating WhatsApp Concierge Button */}
       <a
         href={`https://wa.me/${whatsappHref}?text=Hello%20Muskan%20Collection,%20I%20would%20like%20assistance%20with%20an%20outfit.`}
         target="_blank"

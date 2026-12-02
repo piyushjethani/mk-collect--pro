@@ -21,7 +21,7 @@ export default function TrustStrip({ items = [] }) {
         ];
 
   return (
-    <section className="bg-[#f1ece4] border-y border-[#ddd5c9] py-6 sm:py-7 px-4 sm:px-8 lg:px-14">
+    <section className="bg-[var(--bg2)] border-y border-[var(--line)] py-6 sm:py-7 px-4 sm:px-8 lg:px-14 transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           {trustPoints.map((item, index) => {
@@ -29,14 +29,14 @@ export default function TrustStrip({ items = [] }) {
 
             return (
               <div key={index} className="flex items-center gap-3.5 group">
-                <div className="w-10 h-10 rounded-full border border-[#ddd5c9] bg-[#fbf9f6] flex items-center justify-center shrink-0 text-[#1a1816] group-hover:border-[#b08d4f] group-hover:text-[#b08d4f] transition-colors duration-300">
+                <div className="w-10 h-10 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center shrink-0 text-[var(--ink)] group-hover:border-[var(--gold)] group-hover:text-[var(--gold)] transition-colors duration-300">
                   <Icon className="w-4 h-4 stroke-[1.35px]" />
                 </div>
                 <div className="flex flex-col">
-                  <h4 className="font-serif text-sm sm:text-base font-normal text-[#1a1816] tracking-wide leading-tight">
+                  <h4 className="font-serif text-sm sm:text-base font-normal text-[var(--ink)] tracking-wide leading-tight">
                     {item.title}
                   </h4>
-                  <p className="cap text-[9px] sm:text-[10px] text-[#6f6a63] mt-0.5">
+                  <p className="cap text-[9px] sm:text-[10px] text-[var(--mute)] mt-0.5">
                     {item.subtitle}
                   </p>
                 </div>

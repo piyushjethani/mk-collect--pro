@@ -3,18 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  Lock,
-  Phone,
-  Mail,
-  User,
-  Eye,
-  EyeOff,
-  Loader2,
-  ArrowRight,
-  ShieldCheck,
-  ShoppingBag,
-} from 'lucide-react';
+import { Eye, EyeOff, Loader2, ShoppingBag } from 'lucide-react';
 import { loginCustomer, registerCustomer } from '@/services/customer-auth.service';
 import { useCustomerStore } from '@/store/customerStore';
 import { toast } from 'sonner';
@@ -104,7 +93,7 @@ function AuthContent() {
       });
       setCustomerSession(res.customer);
       hydrateSession();
-      toast.success('Account created! Continuing to checkout...');
+      toast.success('Account created! Continuing...');
       router.push(safeRedirect);
     } catch (err) {
       const msg = err.message || 'Could not create account. Please try again.';
@@ -116,51 +105,48 @@ function AuthContent() {
   };
 
   return (
-    <div className="bg-[#fbf9f6] min-h-[82vh] py-12 sm:py-16 px-4 sm:px-8 flex items-center justify-center">
+    <div className="bg-[var(--bg2)] min-h-[82vh] py-12 sm:py-16 px-4 sm:px-8 flex items-center justify-center transition-colors duration-300">
       <div className="max-w-md w-full">
-        {/* Notice Banner when redirected from Cart / Checkout */}
         {safeRedirect === '/checkout' && (
-          <div className="mb-6 p-4 bg-[#f1ece4] border-l-2 border-[#b08d4f] flex items-start gap-3">
-            <ShoppingBag className="w-4 h-4 text-[#1a1816] shrink-0 mt-0.5 stroke-[1.4]" />
-            <div className="text-xs text-[#1a1816]">
+          <div className="mb-5 p-4 border border-[var(--ink)]/45 bg-[var(--surface)] flex items-start gap-3">
+            <ShoppingBag className="w-4 h-4 text-[var(--ink)] shrink-0 mt-0.5 stroke-[1.4]" />
+            <div className="text-xs text-[var(--ink)]">
               <p className="font-normal">Sign in required to book your order</p>
-              <p className="text-[#6f6a63] font-light mt-0.5">
-                Please sign in or create an account to confirm delivery &amp; track your order. Your shopping bag stays saved.
+              <p className="text-[var(--mute)] font-light mt-0.5">
+                Sign in or create an account to confirm delivery. Your shopping bag remains saved.
               </p>
             </div>
           </div>
         )}
 
-        {/* Auth Card */}
-        <div className="bg-white border border-[#ddd5c9] p-7 sm:p-10">
-          {/* Header */}
-          <div className="text-center mb-7">
-            <span className="cap text-[#b08d4f] block mb-2">Muskan Collection Atelier</span>
-            <h1 className="font-serif text-3xl font-normal text-[#1a1816]">
-              {mode === 'login' ? 'Sign In to Account' : 'Create Your Account'}
+        {/* Crisp Bordered Auth Box Matching Reference */}
+        <div className="bg-[var(--surface)] border border-[var(--ink)]/70 p-7 sm:p-9">
+          <div className="mb-6">
+            <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--ink)] leading-tight">
+              {mode === 'login' ? 'Log in' : 'Create account'}
             </h1>
-            <p className="text-xs text-[#6f6a63] font-light mt-1.5">
+            <p className="text-xs text-[var(--mute)] font-light mt-1.5">
               {mode === 'login'
-                ? 'Access your saved delivery address, bookings, and live shipment tracking.'
-                : 'Register with your Indian mobile number for instant bookings and tracking.'}
+                ? 'Use your registered mobile number or email.'
+                : 'Register with your Indian mobile number to book and track orders.'}
             </p>
           </div>
 
-          {/* Mode Tabs */}
-          <div className="grid grid-cols-2 border-b border-[#ddd5c9] mb-6 cap">
+          {/* Sharp Tab Switch */}
+          <div className="flex gap-2 mb-6">
             <button
               type="button"
               onClick={() => {
                 setMode('login');
                 setErrorMsg('');
               }}
-              className={`py-3 text-center border-b transition-colors ${
+              className={`px-4 py-2 border text-xs transition-colors ${
                 mode === 'login'
-                  ? 'border-[#1a1816] text-[#1a1816]'
-                  : 'border-transparent text-[#6f6a63] hover:text-[#1a1816]'
+                  ? 'bg-[var(--btn)] text-[var(--btnink)] border-[var(--btn)]'
+                  : 'bg-transparent text-[var(--mute)] border-[var(--ink)]/55 hover:text-[var(--ink)]'
               }`}
             >
-              Sign In
+              Log in
             </button>
             <button
               type="button"
@@ -168,18 +154,18 @@ function AuthContent() {
                 setMode('register');
                 setErrorMsg('');
               }}
-              className={`py-3 text-center border-b transition-colors ${
+              className={`px-4 py-2 border text-xs transition-colors ${
                 mode === 'register'
-                  ? 'border-[#1a1816] text-[#1a1816]'
-                  : 'border-transparent text-[#6f6a63] hover:text-[#1a1816]'
+                  ? 'bg-[var(--btn)] text-[var(--btnink)] border-[var(--btn)]'
+                  : 'bg-transparent text-[var(--mute)] border-[var(--ink)]/55 hover:text-[var(--ink)]'
               }`}
             >
-              Create Account
+              Create account
             </button>
           </div>
 
           {errorMsg && (
-            <div className="mb-5 p-3 bg-red-50 border border-red-200 text-red-800 text-xs text-center">
+            <div className="mb-5 p-3 border border-red-400 bg-red-50 text-red-800 text-xs">
               {errorMsg}
             </div>
           )}
@@ -187,134 +173,106 @@ function AuthContent() {
           {mode === 'login' ? (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
-                  Mobile Number or Email
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-[#6f6a63] absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.4]" />
-                  <input
-                    type="text"
-                    required
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="e.g. 9890146340 or email"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm border border-[#ddd5c9] bg-[#fbf9f6] focus:bg-white focus:border-[#1a1816] focus:outline-none"
-                  />
-                </div>
+                <input
+                  type="text"
+                  required
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="+91 Mobile number or email"
+                  aria-label="Mobile number or email"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[var(--ink)]/55 bg-transparent text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--ink)] focus:outline-none"
+                />
               </div>
 
-              <div>
-                <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-[#6f6a63] absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.4]" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full pl-10 pr-10 py-2.5 text-sm border border-[#ddd5c9] bg-[#fbf9f6] focus:bg-white focus:border-[#1a1816] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((p) => !p)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6f6a63] hover:text-[#1a1816]"
-                    aria-label="Toggle password visibility"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Password"
+                  aria-label="Password"
+                  className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-[var(--ink)]/55 bg-transparent text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--ink)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((p) => !p)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--mute)] hover:text-[var(--ink)]"
+                  aria-label="Toggle password visibility"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="atelier-btn w-full py-3.5 mt-2 disabled:opacity-50"
+                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] disabled:opacity-45 cap text-[11px] tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
               >
-                {isSubmitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <>
-                    <span>Sign In &amp; Continue</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
+                {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Log in</span>
               </button>
             </form>
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-4">
               <div>
-                <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
-                  Full Name <span className="text-[#b08d4f]">*</span>
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-[#6f6a63] absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.4]" />
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Ananya Sharma"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm border border-[#ddd5c9] bg-[#fbf9f6] focus:bg-white focus:border-[#1a1816] focus:outline-none"
-                  />
-                </div>
+                <label className="block text-xs text-[var(--mute)] mb-1.5">Full name</label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ananya Sharma"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[var(--ink)]/55 bg-transparent text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--ink)] focus:outline-none"
+                />
               </div>
 
               <div>
-                <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
-                  10-Digit Mobile Number <span className="text-[#b08d4f]">*</span>
+                <label className="block text-xs text-[var(--mute)] mb-1.5">
+                  10-digit mobile number
                 </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-[#6f6a63] absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.4]" />
-                  <input
-                    type="tel"
-                    maxLength={10}
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    placeholder="e.g. 9890146340"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm border border-[#ddd5c9] bg-[#fbf9f6] focus:bg-white focus:border-[#1a1816] focus:outline-none"
-                  />
-                </div>
+                <input
+                  type="tel"
+                  maxLength={10}
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                  placeholder="+91 9890146340"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[var(--ink)]/55 bg-transparent text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--ink)] focus:outline-none"
+                />
               </div>
 
               <div>
-                <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
-                  Email Address <span className="font-light normal-case tracking-normal">(Optional)</span>
+                <label className="block text-xs text-[var(--mute)] mb-1.5">
+                  Email (optional)
                 </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-[#6f6a63] absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.4]" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="ananya@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 text-sm border border-[#ddd5c9] bg-[#fbf9f6] focus:bg-white focus:border-[#1a1816] focus:outline-none"
-                  />
-                </div>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="ananya@example.com"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[var(--ink)]/55 bg-transparent text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--ink)] focus:outline-none"
+                />
               </div>
 
               <div>
-                <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
-                  Create Password <span className="text-[#b08d4f]">*</span>
+                <label className="block text-xs text-[var(--mute)] mb-1.5">
+                  Password (min 6 characters)
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#6f6a63] absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[1.4]" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
                     minLength={6}
                     value={registerPassword}
                     onChange={(e) => setRegisterPassword(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    className="w-full pl-10 pr-10 py-2.5 text-sm border border-[#ddd5c9] bg-[#fbf9f6] focus:bg-white focus:border-[#1a1816] focus:outline-none"
+                    placeholder="Create password"
+                    className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-[var(--ink)]/55 bg-transparent text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--ink)] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((p) => !p)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6f6a63] hover:text-[#1a1816]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--mute)] hover:text-[var(--ink)]"
                     aria-label="Toggle password visibility"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -325,29 +283,20 @@ function AuthContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="atelier-btn w-full py-3.5 mt-2 disabled:opacity-50"
+                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] disabled:opacity-45 cap text-[11px] tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
               >
-                {isSubmitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <>
-                    <span>Create Account &amp; Continue</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
+                {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Create account</span>
               </button>
             </form>
           )}
-
-          {/* Security Footnote */}
-          <div className="mt-6 pt-5 border-t border-[#ddd5c9] flex items-center justify-center gap-2 text-xs text-[#6f6a63] font-light">
-            <ShieldCheck className="w-4 h-4 text-[#b08d4f] stroke-[1.4]" />
-            <span>Encrypted authentication · Muskan Collection</span>
-          </div>
         </div>
 
         <div className="mt-6 text-center">
-          <Link href="/collections" className="cap text-[10px] text-[#6f6a63] hover:text-[#1a1816] atelier-link">
+          <Link
+            href="/collections"
+            className="cap text-[10px] text-[var(--mute)] hover:text-[var(--ink)] underline underline-offset-4"
+          >
             Return to Collections
           </Link>
         </div>
@@ -360,8 +309,8 @@ export default function CustomerAuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[70vh] bg-[#fbf9f6] flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#1a1816]" />
+        <div className="min-h-[70vh] bg-[var(--bg2)] flex items-center justify-center">
+          <Loader2 className="w-6 h-6 animate-spin text-[var(--ink)]" />
         </div>
       }
     >

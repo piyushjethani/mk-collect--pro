@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ShoppingBag, ArrowRight, Trash2, Tag, CheckCircle2, Truck, ShieldCheck, Sparkles, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useCustomerStore } from '@/store/customerStore';
 import { formatINR } from '@/lib/utils';
@@ -21,20 +21,10 @@ export default function CartPage() {
   const getSubtotal = useCartStore((state) => state.getSubtotal);
   const isAuthenticated = useCustomerStore((state) => state.isAuthenticated);
 
-  const handleProceedToCheckout = () => {
-    if (!isAuthenticated) {
-      toast.info('Please sign in to your account to book your order.');
-      router.push('/auth?redirect=/checkout');
-      return;
-    }
-    router.push('/checkout');
-  };
-
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
 
-  // Delivery estimation
   const [pincode, setPincode] = useState('');
   const [pincodeStatus, setPincodeStatus] = useState(null);
   const [isCheckingPincode, setIsCheckingPincode] = useState(false);
@@ -46,7 +36,15 @@ export default function CartPage() {
   const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0;
   const grandTotal = Math.max(0, subtotal - discountAmount + shippingCharge);
   const neededForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
-  const freeShippingProgress = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
+
+  const handleProceedToCheckout = () => {
+    if (!isAuthenticated) {
+      toast.info('Please sign in to your account to book your order.');
+      router.push('/auth?redirect=/checkout');
+      return;
+    }
+    router.push('/checkout');
+  };
 
   const handleApplyCoupon = async (e) => {
     e.preventDefault();
@@ -87,7 +85,7 @@ export default function CartPage() {
       } else {
         toast.warning(res.message);
       }
-    } catch (err) {
+    } catch {
       toast.error('Could not verify PIN code. Please try again.');
     } finally {
       setIsCheckingPincode(false);
@@ -96,30 +94,24 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center py-16 px-4 bg-offwhite">
-        <div className="max-w-md w-full text-center bg-white p-8 sm:p-12 rounded-2xl border border-rose-light shadow-sm">
-          <div className="w-20 h-20 rounded-full bg-blush/60 flex items-center justify-center mx-auto mb-6 text-burgundy">
-            <ShoppingBag className="w-10 h-10 stroke-[1.5]" />
-          </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy mb-2">
-            Your Shopping Bag is Empty
+      <div className="min-h-[72vh] flex items-center justify-center py-16 px-4 sm:px-8 bg-[var(--bg2)] transition-colors duration-300">
+        <div className="max-w-md w-full text-center bg-[var(--surface)] border border-[var(--ink)]/70 p-8 sm:p-12">
+          <span className="cap text-[10px] text-[var(--gold)] block mb-3">Muskan Collection</span>
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--ink)] mb-3">
+            Shopping bag
           </h1>
-          <p className="text-ink/70 text-sm mb-8 leading-relaxed">
-            Discover our exquisite edit of hand-embroidered lehengas, pure silk sarees, and designer festive couture.
+          <p className="text-[var(--mute)] text-sm font-light mb-8 leading-relaxed">
+            Your shopping bag is currently empty. Discover hand-embroidered lehengas, pure silk sarees, and bridal couture.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/new-arrivals"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-burgundy hover:bg-deep-rose text-white text-sm font-semibold transition-colors shadow-sm"
-            >
-              <Sparkles className="w-4 h-4 text-champagne" />
+            <Link href="/new-arrivals" className="atelier-btn">
               Explore New Arrivals
             </Link>
             <Link
               href="/collections"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-rose-light/50 hover:bg-rose-light text-burgundy text-sm font-semibold transition-colors"
+              className="px-6 py-3.5 border border-[var(--ink)]/70 text-[var(--ink)] hover:bg-[var(--btn)] hover:text-[var(--btnink)] cap text-[11px] transition-colors"
             >
-              Browse Categories
+              Browse Collections
             </Link>
           </div>
         </div>
@@ -128,327 +120,276 @@ export default function CartPage() {
   }
 
   return (
-    <div className="bg-offwhite min-h-screen py-8 sm:py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb / Title */}
-        <div className="mb-8">
-          <div className="flex items-center gap-2 text-xs text-deep-rose/70 uppercase tracking-widest mb-2 font-medium">
-            <Link href="/" className="hover:text-burgundy">Home</Link>
-            <span>/</span>
-            <span className="text-burgundy font-semibold">Shopping Bag</span>
-          </div>
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-burgundy">
-              Your Shopping Bag
-            </h1>
-            <span className="text-sm text-deep-rose/80">
-              {items.length} {items.length === 1 ? 'item' : 'items'} selected for reservation
+    <div className="bg-[var(--bg2)] min-h-screen py-10 sm:py-14 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
+          <h1 className="font-serif text-[clamp(32px,4vw,44px)] font-normal text-[var(--ink)] leading-none">
+            Shopping bag
+          </h1>
+          <div className="flex items-center gap-4 text-xs text-[var(--mute)]">
+            <span>
+              {items.length} {items.length === 1 ? 'item' : 'items'}
+            </span>
+            <span>·</span>
+            <span>
+              {isFreeShipping
+                ? 'Complimentary Pan-India Delivery unlocked'
+                : `Add ${formatINR(neededForFreeShipping)} more for free shipping`}
             </span>
           </div>
         </div>
 
-        {/* Free Shipping Notification Strip */}
-        <div className="mb-8 p-4 rounded-xl bg-white border border-rose-light shadow-sm">
-          <div className="flex items-center justify-between text-xs sm:text-sm font-medium mb-2">
-            <span className="flex items-center gap-2 text-deep-rose">
-              <Truck className="w-4 h-4 text-burgundy" />
-              {isFreeShipping ? (
-                <span className="text-burgundy font-semibold">
-                  You have qualified for <strong className="text-burgundy">Free Pan-India Delivery!</strong>
-                </span>
-              ) : (
-                <span>
-                  Add <strong className="text-burgundy">{formatINR(neededForFreeShipping)}</strong> more to unlock Free Express Delivery
-                </span>
-              )}
-            </span>
-            <span className="text-xs text-deep-rose/70 font-semibold">{freeShippingProgress}%</span>
-          </div>
-          <div className="w-full bg-rose-light/50 h-2 rounded-full overflow-hidden">
-            <div
-              className="bg-burgundy h-full rounded-full transition-all duration-500"
-              style={{ width: `${freeShippingProgress}%` }}
-            />
-          </div>
-        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Line Items */}
+          <div className="lg:col-span-8">
+            <div className="border-t border-[var(--ink)]/75 divide-y divide-[var(--ink)]/25">
+              {items.map((item) => {
+                const variantLabel = [
+                  item.sizeName || item.size ? `Size ${item.sizeName || item.size}` : null,
+                  item.colorName || item.color || null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Items Column (8 cols) */}
-          <div className="lg:col-span-8 space-y-4">
-            <div className="bg-white rounded-2xl border border-rose-light shadow-sm divide-y divide-rose-light/50 overflow-hidden">
-              {items.map((item) => (
-                <div key={item.variantId} className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
-                  {/* Thumbnail */}
-                  <Link
-                    href={`/product/${item.slug}`}
-                    className="relative w-24 h-32 sm:w-28 sm:h-36 rounded-lg overflow-hidden bg-blush/30 flex-shrink-0 border border-rose-light/70 group"
+                return (
+                  <div
+                    key={item.variantId}
+                    className="py-6 grid grid-cols-[96px_1fr] sm:grid-cols-[116px_1fr_auto] gap-4 sm:gap-6 items-start"
                   >
-                    <Image
-                      src={item.image || '/logo/logo.png'}
-                      alt={item.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </Link>
+                    {/* Sharp Rectangular Thumbnail */}
+                    <Link
+                      href={`/product/${item.slug}`}
+                      className="relative w-24 h-28 sm:w-[116px] sm:h-[136px] bg-[var(--line)] overflow-hidden shrink-0 block group"
+                    >
+                      <Image
+                        src={item.image || '/logo/logo.png'}
+                        alt={item.title || item.name}
+                        fill
+                        unoptimized={(item.image || '').startsWith('/uploads')}
+                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        sizes="120px"
+                      />
+                    </Link>
 
-                  {/* Details */}
-                  <div className="flex-1 min-w-0 flex flex-col justify-between h-full">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <Link
-                          href={`/product/${item.slug}`}
-                          className="font-serif text-lg font-bold text-burgundy hover:text-deep-rose transition-colors line-clamp-2"
-                        >
-                          {item.title}
-                        </Link>
-                        <button
-                          onClick={() => removeItem(item.variantId)}
-                          className="text-deep-rose/60 hover:text-burgundy p-1 transition-colors"
-                          title="Remove item"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                    {/* Title, Variant Specs & Qty Controls */}
+                    <div className="flex flex-col justify-between min-h-[112px] sm:min-h-[136px]">
+                      <div>
+                        <div className="flex items-start justify-between gap-4">
+                          <Link
+                            href={`/product/${item.slug}`}
+                            className="text-sm sm:text-base font-normal text-[var(--ink)] hover:text-[var(--gold)] transition-colors line-clamp-2"
+                          >
+                            {item.title || item.name}
+                          </Link>
+                          <span className="sm:hidden text-sm font-normal text-[var(--ink)] whitespace-nowrap">
+                            {formatINR(item.price * item.quantity)}
+                          </span>
+                        </div>
+                        {variantLabel && (
+                          <p className="text-xs text-[var(--mute)] font-light mt-1">
+                            {variantLabel}
+                          </p>
+                        )}
                       </div>
 
-                      {/* Variant Specs */}
-                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-deep-rose/80">
-                        {item.colorName && (
-                          <span className="flex items-center gap-1.5 bg-blush/40 px-2.5 py-1 rounded-md border border-rose-light/60">
-                            Color: <strong className="text-burgundy font-semibold">{item.colorName}</strong>
+                      <div className="flex items-center gap-4 mt-4">
+                        <div className="inline-flex items-center border border-[var(--ink)]/60 bg-[var(--surface)] h-9">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
+                            className="w-8 h-full flex items-center justify-center text-sm text-[var(--ink)] hover:bg-[var(--bg2)] transition-colors"
+                            aria-label="Decrease quantity"
+                          >
+                            −
+                          </button>
+                          <span className="w-8 text-center text-xs text-[var(--ink)] select-none">
+                            {item.quantity}
                           </span>
-                        )}
-                        {item.sizeName && (
-                          <span className="bg-blush/40 px-2.5 py-1 rounded-md border border-rose-light/60">
-                            Size: <strong className="text-burgundy font-semibold">{item.sizeName}</strong>
-                          </span>
-                        )}
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
+                            className="w-8 h-full flex items-center justify-center text-sm text-[var(--ink)] hover:bg-[var(--bg2)] transition-colors"
+                            aria-label="Increase quantity"
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.variantId)}
+                          className="text-xs text-[var(--mute)] hover:text-[var(--ink)] underline underline-offset-4 transition-colors"
+                        >
+                          Remove
+                        </button>
                       </div>
                     </div>
 
-                    {/* Price & Quantity Stepper */}
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-rose-light/40">
-                      <div className="flex items-center border border-rose-light rounded-lg overflow-hidden bg-blush/20">
-                        <button
-                          onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
-                          className="w-8 h-8 flex items-center justify-center text-deep-rose hover:bg-rose-light/60 transition-colors font-bold text-sm"
-                          aria-label="Decrease quantity"
-                        >
-                          -
-                        </button>
-                        <span className="w-10 text-center font-semibold text-xs text-burgundy">
-                          {item.quantity}
-                        </span>
-                        <button
-                          onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
-                          className="w-8 h-8 flex items-center justify-center text-deep-rose hover:bg-rose-light/60 transition-colors font-bold text-sm"
-                          aria-label="Increase quantity"
-                        >
-                          +
-                        </button>
-                      </div>
-
-                      <div className="text-right">
-                        <div className="text-sm font-bold text-burgundy">
-                          {formatINR(item.price * item.quantity)}
-                        </div>
-                        {item.quantity > 1 && (
-                          <div className="text-[11px] text-deep-rose/60">
-                            {formatINR(item.price)} each
-                          </div>
-                        )}
-                      </div>
+                    {/* Desktop Right Price */}
+                    <div className="hidden sm:block text-right pt-0.5">
+                      <span className="text-sm sm:text-base font-normal text-[var(--ink)] whitespace-nowrap">
+                        {formatINR(item.price * item.quantity)}
+                      </span>
+                      {item.quantity > 1 && (
+                        <p className="text-[11px] text-[var(--mute)] mt-1 font-light">
+                          {formatINR(item.price)} each
+                        </p>
+                      )}
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            {/* Bottom Actions & Pincode checker */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-rose-light shadow-sm">
-              <Link
-                href="/collections"
-                className="text-xs sm:text-sm font-semibold text-deep-rose hover:text-burgundy flex items-center gap-1 transition-colors"
-              >
-                ← Continue Shopping
-              </Link>
-              <button
-                onClick={clearCart}
-                className="text-xs text-deep-rose/70 hover:text-burgundy transition-colors underline"
-              >
-                Clear Shopping Bag
-              </button>
-            </div>
-
-            {/* Delivery Pincode Checker */}
-            <div className="p-6 rounded-2xl bg-white border border-rose-light shadow-sm">
-              <h3 className="font-serif text-base font-bold text-burgundy mb-2 flex items-center gap-2">
-                <Truck className="w-4 h-4 text-burgundy" />
-                Check Delivery Serviceability
-              </h3>
-              <p className="text-xs text-ink/70 mb-4">
-                Enter your 6-digit Indian PIN code to view delivery timeline and free shipping eligibility.
-              </p>
-              <form onSubmit={handleCheckPincode} className="flex gap-2 max-w-sm">
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="e.g. 400001"
-                  className="flex-1 px-4 py-2 text-xs sm:text-sm border border-rose-light rounded-lg bg-blush/20 focus:bg-white focus:border-burgundy focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={isCheckingPincode || pincode.length !== 6}
-                  className="px-4 py-2 bg-burgundy hover:bg-deep-rose disabled:bg-burgundy/40 text-white text-xs font-semibold rounded-lg transition-colors"
+            {/* Bottom Utility Row & PIN Serviceability Checker */}
+            <div className="pt-6 border-t border-[var(--ink)]/25 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <Link
+                  href="/collections"
+                  className="text-xs text-[var(--ink)] hover:text-[var(--gold)] underline underline-offset-4 transition-colors"
                 >
-                  {isCheckingPincode ? 'Checking...' : 'Check'}
+                  ← Continue shopping
+                </Link>
+                <button
+                  type="button"
+                  onClick={clearCart}
+                  className="text-xs text-[var(--mute)] hover:text-[var(--ink)] underline underline-offset-4 transition-colors"
+                >
+                  Clear shopping bag
                 </button>
-              </form>
-              {pincodeStatus && (
-                <div className={`mt-3 p-3 rounded-lg text-xs flex items-center gap-2 ${
-                  pincodeStatus.available ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-rose-50 text-rose-800 border border-rose-200'
-                }`}>
-                  {pincodeStatus.available ? (
-                    <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
-                  )}
-                  <span>
-                    <strong>PIN {pincodeStatus.pincode}:</strong> {pincodeStatus.message || pincodeStatus.estimatedDays}
-                  </span>
-                </div>
-              )}
+              </div>
+
+              <div className="border border-[var(--ink)]/35 bg-[var(--surface)] p-5">
+                <p className="text-xs text-[var(--ink)] font-normal mb-2">
+                  Check Pan-India delivery by PIN code
+                </p>
+                <form onSubmit={handleCheckPincode} className="flex gap-2.5 max-w-sm">
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Enter 6-digit PIN (e.g. 400001)"
+                    className="flex-1 px-3.5 py-2.5 text-xs border border-[var(--ink)]/55 bg-transparent text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--ink)] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isCheckingPincode || pincode.length !== 6}
+                    className="px-5 py-2.5 border border-[var(--ink)]/70 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-[10px] text-[var(--ink)] transition-colors"
+                  >
+                    {isCheckingPincode ? 'Checking' : 'Check'}
+                  </button>
+                </form>
+
+                {pincodeStatus && (
+                  <div
+                    className={`mt-3 text-xs flex items-center gap-2 ${
+                      pincodeStatus.available ? 'text-[var(--ink)]' : 'text-red-700'
+                    }`}
+                  >
+                    {pincodeStatus.available ? (
+                      <CheckCircle2 className="w-4 h-4 text-[#25a35a] shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                    )}
+                    <span>
+                      PIN {pincodeStatus.pincode}: {pincodeStatus.message || pincodeStatus.estimatedDays}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Summary Column (4 cols) */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white rounded-2xl border border-rose-light shadow-sm p-6">
-              <h2 className="font-serif text-xl font-bold text-burgundy pb-4 border-b border-rose-light">
-                Order Summary
-              </h2>
-
-              {/* Coupon Form */}
-              <div className="py-4 border-b border-rose-light">
-                <label className="block text-xs font-semibold text-deep-rose mb-2 flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-burgundy" /> Have a Boutique Coupon?
+          {/* Right Column: Sharp Bordered Order Summary Card */}
+          <div className="lg:col-span-4">
+            <div className="border border-[var(--ink)]/70 bg-[var(--surface)] p-6 sm:p-7 sticky top-24">
+              {/* Coupon Code Row */}
+              <div className="mb-5">
+                <label className="block text-xs text-[var(--ink)] mb-2 font-normal">
+                  Coupon code
                 </label>
+
                 {appliedCoupon ? (
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-blush/40 border border-rose-gold/40">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-burgundy" />
-                      <div>
-                        <span className="text-xs font-bold text-burgundy tracking-wider uppercase">
-                          {appliedCoupon.code}
-                        </span>
-                        <p className="text-[11px] text-green-700 font-medium">
-                          Saved {formatINR(appliedCoupon.discountAmount)}
-                        </p>
-                      </div>
-                    </div>
+                  <div className="flex items-center justify-between px-3.5 py-2.5 border border-[var(--ink)]/55 bg-[var(--bg2)] text-xs">
+                    <span className="uppercase tracking-wider text-[var(--ink)]">
+                      {appliedCoupon.code} (−{formatINR(appliedCoupon.discountAmount)})
+                    </span>
                     <button
+                      type="button"
                       onClick={handleRemoveCoupon}
-                      className="text-xs font-semibold text-burgundy hover:underline"
+                      className="text-xs text-[var(--mute)] hover:text-[var(--ink)] underline underline-offset-4"
                     >
                       Remove
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                  <form onSubmit={handleApplyCoupon} className="grid grid-cols-[1fr_auto] gap-2.5">
                     <input
                       type="text"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                      placeholder="e.g. WELCOME10"
-                      className="flex-1 px-3 py-2 text-xs uppercase tracking-wider border border-rose-light rounded-lg bg-blush/20 focus:bg-white focus:border-burgundy focus:outline-none"
+                      placeholder="FIRST10"
+                      className="w-full px-3.5 py-2.5 text-xs uppercase tracking-wider border border-[var(--ink)]/55 bg-transparent text-[var(--ink)] placeholder:text-[var(--mute)] focus:border-[var(--ink)] focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={isValidatingCoupon || !couponCode.trim()}
-                      className="px-4 py-2 bg-burgundy hover:bg-deep-rose disabled:bg-burgundy/40 text-white text-xs font-semibold rounded-lg transition-colors"
+                      className="px-5 py-2.5 border border-[var(--ink)]/70 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-[10.5px] text-[var(--ink)] transition-colors"
                     >
-                      {isValidatingCoupon ? 'Applying...' : 'Apply'}
+                      {isValidatingCoupon ? '...' : 'Apply'}
                     </button>
                   </form>
                 )}
               </div>
 
-              {/* Cost Calculations */}
-              <div className="py-4 space-y-3 text-xs sm:text-sm border-b border-rose-light">
-                <div className="flex justify-between text-ink/80">
-                  <span>Bag Subtotal</span>
-                  <span className="font-semibold text-ink">{formatINR(subtotal)}</span>
+              {/* Breakdown Rows */}
+              <div className="space-y-3 text-xs sm:text-sm pb-4 border-b border-[var(--ink)]/55">
+                <div className="flex justify-between text-[var(--mute)]">
+                  <span>Subtotal</span>
+                  <span className="text-[var(--ink)]">{formatINR(subtotal)}</span>
                 </div>
 
-                {discountAmount > 0 && (
-                  <div className="flex justify-between text-green-700 font-medium">
-                    <span>Coupon Discount</span>
-                    <span>- {formatINR(discountAmount)}</span>
-                  </div>
-                )}
-
-                <div className="flex justify-between text-ink/80">
-                  <span className="flex items-center gap-1">
-                    Delivery Charges
-                    {isFreeShipping && (
-                      <span className="text-[10px] bg-green-100 text-green-800 px-1.5 py-0.5 rounded font-bold">
-                        FREE
-                      </span>
-                    )}
+                <div className="flex justify-between text-[var(--mute)]">
+                  <span>Coupon discount</span>
+                  <span className="text-[var(--ink)]">
+                    {discountAmount > 0 ? `−${formatINR(discountAmount)}` : '₹0'}
                   </span>
-                  <span className="font-semibold text-ink">
-                    {isFreeShipping ? '₹0' : formatINR(shippingCharge)}
+                </div>
+
+                <div className="flex justify-between text-[var(--mute)]">
+                  <span>Shipping</span>
+                  <span className="text-[var(--ink)]">
+                    {isFreeShipping ? 'Free' : formatINR(shippingCharge)}
                   </span>
                 </div>
               </div>
 
               {/* Total */}
-              <div className="pt-4 pb-6">
-                <div className="flex justify-between items-baseline mb-1">
-                  <span className="font-serif text-lg font-bold text-burgundy">Total Payable</span>
-                  <span className="font-serif text-2xl font-bold text-burgundy">
+              <div className="pt-4 pb-5">
+                <div className="flex justify-between items-baseline">
+                  <span className="text-sm font-medium text-[var(--ink)]">Total</span>
+                  <span className="text-base sm:text-lg font-medium text-[var(--ink)]">
                     {formatINR(grandTotal)}
                   </span>
                 </div>
-                <p className="text-[11px] text-deep-rose/70">
-                  Inclusive of all taxes · Cash on Delivery & Boutique Confirmation
+
+                <p className="text-[11px] text-[var(--mute)] font-light mt-2.5">
+                  {pincodeStatus?.available
+                    ? `Delivery ${pincodeStatus.estimatedDays} to pincode ${pincodeStatus.pincode}`
+                    : `Delivery in 3–5 business days across India`}
                 </p>
               </div>
 
-              {/* Checkout Button */}
+              {/* Sharp Dark Checkout Button */}
               <button
+                type="button"
                 onClick={handleProceedToCheckout}
-                className="atelier-btn w-full py-3.5"
+                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] cap text-[11px] tracking-[0.22em] transition-colors text-center"
               >
-                <span>Proceed to Checkout</span>
-                <ArrowRight className="w-4 h-4" />
+                Proceed to checkout
               </button>
-            </div>
-
-            {/* Boutique Assurances */}
-            <div className="bg-blush/30 rounded-2xl border border-rose-light p-5 space-y-3">
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 text-burgundy flex-shrink-0" />
-                <div>
-                  <h4 className="text-xs font-bold text-burgundy">100% Handcrafted Authenticity</h4>
-                  <p className="text-[11px] text-ink/70">Inspected by boutique artisans before dispatch.</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Truck className="w-5 h-5 text-burgundy flex-shrink-0" />
-                <div>
-                  <h4 className="text-xs font-bold text-burgundy">No Online Payment Needed</h4>
-                  <p className="text-[11px] text-ink/70">Pay upon delivery or bank transfer after phone confirmation.</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-burgundy flex-shrink-0" />
-                <div>
-                  <h4 className="text-xs font-bold text-burgundy">Custom Tailoring Consultation</h4>
-                  <p className="text-[11px] text-ink/70">Our master tailor calls to confirm your measurements.</p>
-                </div>
-              </div>
             </div>
           </div>
         </div>

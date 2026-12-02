@@ -5,101 +5,70 @@
 @tailwind utilities;
 
 :root {
-  --bg: #fbf9f6;
-  --bg2: #f1ece4;
+  --bg: #ffffff;
+  --bg2: #f8f7f5;
   --surface: #ffffff;
-  --ink: #1a1816;
-  --mute: #6f6a63;
-  --line: #ddd5c9;
-  --gold: #b08d4f;
-  --btn: #1a1816;
-  --btnink: #fbf9f6;
-  --ann-bg: #1a1816;
-  --ann-ink: #fbf9f6;
+  --ink: #222222;
+  --mute: #6b665f;
+  --line: #e8e5df;
+  --gold: #b89b65;
+  --btn: #111111;
+  --btnink: #ffffff;
+  --ann-bg: #111111;
+  --ann-ink: #ffffff;
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
 
   /* Shadcn/Semantic mapped tokens */
-  --background: 36 45% 98%;
-  --foreground: 30 8% 9%;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 13%;
   --card: 0 0% 100%;
-  --card-foreground: 30 8% 9%;
-  --popover: 36 45% 98%;
-  --popover-foreground: 30 8% 9%;
-  --primary: 30 8% 9%;
-  --primary-foreground: 36 45% 98%;
-  --secondary: 37 33% 92%;
-  --secondary-foreground: 35 6% 41%;
-  --muted: 37 33% 92%;
-  --muted-foreground: 35 6% 41%;
-  --accent: 38 38% 50%;
-  --accent-foreground: 30 8% 9%;
+  --card-foreground: 0 0% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 13%;
+  --primary: 0 0% 7%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 14% 97%;
+  --secondary-foreground: 35 6% 40%;
+  --muted: 40 14% 97%;
+  --muted-foreground: 35 6% 40%;
+  --accent: 39 36% 56%;
+  --accent-foreground: 0 0% 13%;
   --destructive: 0 72% 48%;
   --destructive-foreground: 0 0% 98%;
-  --border: 36 22% 83%;
-  --input: 36 22% 83%;
-  --ring: 38 38% 50%;
+  --border: 40 16% 89%;
+  --input: 40 16% 89%;
+  --ring: 39 36% 56%;
   --radius: 0.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #141210;
-    --bg2: #1d1a17;
-    --surface: #1b1815;
-    --ink: #f1ece4;
-    --mute: #a39c92;
-    --line: #35302a;
-    --gold: #b08d4f;
-    --btn: #f1ece4;
-    --btnink: #141210;
-    --ann-bg: #1d1a17;
-    --ann-ink: #f1ece4;
-
-    --background: 30 11% 7%;
-    --foreground: 37 33% 92%;
-    --card: 30 11% 10%;
-    --card-foreground: 37 33% 92%;
-    --popover: 30 11% 10%;
-    --popover-foreground: 37 33% 92%;
-    --primary: 37 33% 92%;
-    --primary-foreground: 30 11% 7%;
-    --secondary: 30 11% 12%;
-    --secondary-foreground: 35 8% 60%;
-    --muted: 30 11% 12%;
-    --muted-foreground: 35 8% 60%;
-    --border: 30 12% 19%;
-    --input: 30 12% 19%;
-  }
-}
-
 :root[data-theme='dark'] {
-  --bg: #141210;
-  --bg2: #1d1a17;
-  --surface: #1b1815;
-  --ink: #f1ece4;
-  --mute: #a39c92;
-  --line: #35302a;
-  --gold: #b08d4f;
-  --btn: #f1ece4;
-  --btnink: #141210;
-  --ann-bg: #1d1a17;
-  --ann-ink: #f1ece4;
+  --bg: #111111;
+  --bg2: #191816;
+  --surface: #161513;
+  --ink: #f8f7f5;
+  --mute: #a39d94;
+  --line: #2c2925;
+  --gold: #b89b65;
+  --btn: #ffffff;
+  --btnink: #111111;
+  --ann-bg: #0a0a0a;
+  --ann-ink: #f8f7f5;
 
-  --background: 30 11% 7%;
-  --foreground: 37 33% 92%;
-  --card: 30 11% 10%;
-  --card-foreground: 37 33% 92%;
-  --popover: 30 11% 10%;
-  --popover-foreground: 37 33% 92%;
-  --primary: 37 33% 92%;
-  --primary-foreground: 30 11% 7%;
-  --secondary: 30 11% 12%;
-  --secondary-foreground: 35 8% 60%;
-  --muted: 30 11% 12%;
-  --muted-foreground: 35 8% 60%;
-  --border: 30 12% 19%;
-  --input: 30 12% 19%;
+  --background: 0 0% 7%;
+  --foreground: 40 14% 97%;
+  --card: 30 9% 9%;
+  --card-foreground: 40 14% 97%;
+  --popover: 30 9% 9%;
+  --popover-foreground: 40 14% 97%;
+  --primary: 40 14% 97%;
+  --primary-foreground: 0 0% 7%;
+  --secondary: 30 9% 12%;
+  --secondary-foreground: 35 8% 62%;
+  --muted: 30 9% 12%;
+  --muted-foreground: 35 8% 62%;
+  --border: 30 10% 18%;
+  --input: 30 10% 18%;
 }
 
 html {
@@ -117,8 +86,8 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
+  outline: 1.5px solid var(--gold);
+  outline-offset: 2px;
 }
 
 @layer utilities {
@@ -144,7 +113,7 @@ body {
     letter-spacing: 0.22em;
     text-transform: uppercase;
     font-weight: 400;
-    transition: transform 0.2s ease, background 0.3s ease, color 0.3s ease;
+    transition: transform 0.2s ease, background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
 
   .atelier-btn:hover {
@@ -161,21 +130,23 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 14px 30px;
-    background: transparent;
-    color: #fbf9f6;
-    border: 1px solid rgba(251, 249, 246, 0.85);
+    padding: 14px 32px;
+    background: rgba(17, 17, 17, 0.22);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(4px);
     font-family: var(--sans);
     font-size: 11px;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     font-weight: 400;
-    transition: transform 0.2s ease, background 0.3s ease, color 0.3s ease;
+    transition: transform 0.2s ease, background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
 
   .atelier-btn-ghost:hover {
-    background: #fbf9f6;
-    color: #1a1816;
+    background: #ffffff;
+    color: #111111;
+    border-color: #ffffff;
   }
 
   .atelier-link {
@@ -186,15 +157,19 @@ body {
 
 /* Dark mode semantic adapters across inner pages & cards */
 :root[data-theme='dark'] .bg-white,
+:root[data-theme='dark'] .bg-\[\#ffffff\],
 :root[data-theme='dark'] .bg-\[\#fbf9f6\],
 :root[data-theme='dark'] .bg-offwhite {
   background-color: var(--surface) !important;
 }
 
+:root[data-theme='dark'] .bg-white\/95,
+:root[data-theme='dark'] .bg-\[\#ffffff\]\/95,
 :root[data-theme='dark'] .bg-\[\#fbf9f6\]\/95 {
-  background-color: rgba(20, 18, 16, 0.94) !important;
+  background-color: rgba(17, 17, 17, 0.94) !important;
 }
 
+:root[data-theme='dark'] .bg-\[\#f8f7f5\],
 :root[data-theme='dark'] .bg-\[\#f1ece4\],
 :root[data-theme='dark'] .bg-blush,
 :root[data-theme='dark'] .bg-blush\/10,
@@ -212,12 +187,15 @@ body {
   background-color: var(--bg2) !important;
 }
 
+:root[data-theme='dark'] .text-\[\#222222\],
+:root[data-theme='dark'] .text-\[\#111111\],
 :root[data-theme='dark'] .text-\[\#1a1816\],
 :root[data-theme='dark'] .text-ink,
 :root[data-theme='dark'] .text-burgundy {
   color: var(--ink) !important;
 }
 
+:root[data-theme='dark'] .text-\[\#6b665f\],
 :root[data-theme='dark'] .text-\[\#6f6a63\],
 :root[data-theme='dark'] .text-deep-rose,
 :root[data-theme='dark'] .text-stone-500,
@@ -229,6 +207,7 @@ body {
   color: var(--mute) !important;
 }
 
+:root[data-theme='dark'] .border-\[\#e8e5df\],
 :root[data-theme='dark'] .border-\[\#ddd5c9\],
 :root[data-theme='dark'] .border-rose-light,
 :root[data-theme='dark'] .border-rose-light\/50,
@@ -238,15 +217,20 @@ body {
   border-color: var(--line) !important;
 }
 
+:root[data-theme='dark'] .border-\[\#222222\],
+:root[data-theme='dark'] .border-\[\#111111\],
 :root[data-theme='dark'] .border-\[\#1a1816\] {
   border-color: var(--ink) !important;
 }
 
+:root[data-theme='dark'] .hover\:text-\[\#222222\]:hover,
+:root[data-theme='dark'] .hover\:text-\[\#111111\]:hover,
 :root[data-theme='dark'] .hover\:text-\[\#1a1816\]:hover,
 :root[data-theme='dark'] .hover\:text-burgundy:hover {
   color: var(--ink) !important;
 }
 
+:root[data-theme='dark'] .divide-\[\#e8e5df\] > :not([hidden]) ~ :not([hidden]),
 :root[data-theme='dark'] .divide-\[\#ddd5c9\] > :not([hidden]) ~ :not([hidden]),
 :root[data-theme='dark'] .divide-rose-light\/50 > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--line) !important;
@@ -265,16 +249,16 @@ body {
 }
 
 :root[data-theme='dark'] select option {
-  background-color: #1d1a17;
-  color: #f1ece4;
+  background-color: #191816;
+  color: #f8f7f5;
 }
 
 /* Scroll reveal utility */
 .rv {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.85s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: translateY(20px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .rv.in {
@@ -289,10 +273,14 @@ body {
   .rv {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+  .mc-timer-bar {
+    animation: none !important;
   }
 }
 
-/* Custom warm atelier scrollbar */
+/* Custom luxury scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -315,4 +303,14 @@ body {
 ::selection {
   background-color: var(--bg2);
   color: var(--ink);
+}
+
+/* Carousel slide timer progress fill */
+@keyframes mc-timer-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }

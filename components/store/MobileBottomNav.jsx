@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Sparkles, LayoutGrid, Heart, User } from 'lucide-react';
@@ -8,6 +9,11 @@ import { useWishlistStore } from '@/store/wishlistStore';
 export default function MobileBottomNav() {
   const pathname = usePathname();
   const wishlistCount = useWishlistStore((state) => state.getTotalItems());
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   const navItems = [
     { label: 'Home', href: '/', icon: Home },
@@ -34,7 +40,7 @@ export default function MobileBottomNav() {
             >
               <div className="relative">
                 <Icon className={`w-5 h-5 ${isActive ? 'stroke-[1.9px]' : 'stroke-[1.35px]'}`} />
-                {item.count > 0 && (
+                {hydrated && item.count > 0 && (
                   <span className="absolute -top-1.5 -right-2 bg-[#b08d4f] text-white text-[9px] font-normal w-4 h-4 rounded-full flex items-center justify-center">
                     {item.count}
                   </span>

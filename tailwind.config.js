@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     './pages/**/*.{js,jsx}',
     './components/**/*.{js,jsx}',
@@ -9,42 +10,42 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Aurelia Atelier Luxury Palette mapped across all semantic tokens
-        blush: '#F1ECE4',      // Warm parchment secondary bg (--bg2)
-        'rose-light': '#DDD5C9', // Hairline warm sand border (--line)
-        'rose-gold': '#B08D4F',  // Antique atelier gold (--gold)
-        'deep-rose': '#6F6A63',  // Muted stone label (--mute)
-        burgundy: '#1A1816',     // Obsidian ink primary action (--ink / --btn)
-        champagne: '#B08D4F',    // Antique atelier gold (--gold)
-        offwhite: '#FBF9F6',     // Warm alabaster ivory (--bg)
-        ink: '#1A1816',          // Obsidian ink (--ink)
-        parchment: '#F1ECE4',
+        // Muskan Collection Luxury Palette mapped across semantic tokens
+        blush: '#F8F7F5',         // Soft off-white (--bg2)
+        'rose-light': '#E8E5DF',  // Subtle neutral hairline (--line)
+        'rose-gold': '#B89B65',   // Muted champagne gold (--gold)
+        'deep-rose': '#6B665F',   // Muted charcoal label (--mute)
+        burgundy: '#111111',      // Deep black primary action (--btn)
+        champagne: '#B89B65',     // Muted champagne gold (--gold)
+        offwhite: '#FFFFFF',      // Pure white (--bg)
+        ink: '#222222',           // Elegant charcoal (--ink)
+        parchment: '#F8F7F5',
         stone: {
-          line: '#DDD5C9',
-          mute: '#6F6A63',
+          line: '#E8E5DF',
+          mute: '#6B665F',
         },
-        gold: '#B08D4F',
+        gold: '#B89B65',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#1A1816',
-          foreground: '#FBF9F6',
-          hover: '#332F2B',
+          DEFAULT: '#111111',
+          foreground: '#FFFFFF',
+          hover: '#222222',
         },
         secondary: {
-          DEFAULT: '#F1ECE4',
-          foreground: '#1A1816',
+          DEFAULT: '#F8F7F5',
+          foreground: '#222222',
         },
         accent: {
-          DEFAULT: '#B08D4F',
-          foreground: '#1A1816',
+          DEFAULT: '#B89B65',
+          foreground: '#111111',
         },
         muted: {
-          DEFAULT: '#F1ECE4',
-          foreground: '#6F6A63',
+          DEFAULT: '#F8F7F5',
+          foreground: '#6B665F',
         },
       },
       fontFamily: {
@@ -55,8 +56,8 @@ export default {
         arch: '9999px 9999px 0 0',
       },
       boxShadow: {
-        rose: '0 8px 28px -6px rgba(26, 24, 22, 0.08)',
-        gold: '0 8px 28px -6px rgba(176, 141, 79, 0.16)',
+        rose: '0 8px 28px -8px rgba(17, 17, 17, 0.08)',
+        gold: '0 8px 28px -8px rgba(184, 155, 101, 0.18)',
       },
     },
   },

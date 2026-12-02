@@ -9,15 +9,15 @@ export default function NewArrivals({ products = [] }) {
   return (
     <section
       id="new"
-      className="py-[clamp(56px,9vw,120px)] px-4 sm:px-8 lg:px-14 bg-[#fbf9f6] border-t border-[#ddd5c9]"
+      className="py-[clamp(56px,9vw,112px)] px-4 sm:px-8 lg:px-14 bg-[var(--bg)] border-t border-[var(--line)] transition-colors duration-300"
     >
       <div className="max-w-7xl mx-auto">
-        {/* Aurelia Centered Serif Heading */}
+        {/* Centered Serif Heading */}
         <div className="text-center rv">
-          <h2 className="font-serif text-[clamp(28px,4vw,44px)] font-normal tracking-[0.02em] text-[#1a1816]">
+          <h2 className="font-serif text-[clamp(28px,4vw,44px)] font-normal tracking-[0.02em] text-[var(--ink)]">
             New Arrivals
           </h2>
-          <p className="max-w-[46ch] mx-auto mt-3 text-[#6f6a63] text-sm sm:text-[15px] font-light">
+          <p className="max-w-[46ch] mx-auto mt-3 text-[var(--mute)] text-sm sm:text-[15px] font-light">
             The latest couture drops curated for the modern Indian woman.
           </p>
         </div>

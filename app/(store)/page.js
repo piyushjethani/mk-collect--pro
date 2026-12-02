@@ -86,7 +86,7 @@ export default async function HomePage() {
   const { banners, celebrityLooks, settings, categories, festivals, newArrivals, upcomingVideos, videos } = await getHomeData();
 
   return (
-    <div className="flex flex-col w-full overflow-x-hidden">
+    <div className="flex flex-col w-full overflow-x-clip">
       {/* 1. Hero Banner Slider */}
       <HeroSlider banners={banners} />
 
