@@ -111,7 +111,7 @@ export default function AdminProductsPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy">
             Product Catalog ({meta.total})
           </h1>
-          <p className="text-xs sm:text-sm text-ink/70 mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
             Manage handwoven heirlooms, inventory stock, variants, and bridal collections.
           </p>
         </div>
@@ -137,7 +137,7 @@ export default function AdminProductsPage() {
               placeholder="Search by name or SKU..."
               className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
             />
-            <Search className="w-4 h-4 text-deep-rose/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           </div>
 
           {/* Category Dropdown */}
@@ -200,13 +200,13 @@ export default function AdminProductsPage() {
         {loading ? (
           <div className="py-20 text-center">
             <Loader2 className="w-8 h-8 text-burgundy animate-spin mx-auto mb-3" />
-            <p className="text-xs text-deep-rose font-medium">Fetching catalog items...</p>
+            <p className="text-xs text-[var(--text-secondary)] font-medium">Fetching catalog items...</p>
           </div>
         ) : products.length === 0 ? (
           <div className="py-16 text-center">
-            <Package className="w-12 h-12 text-deep-rose/40 mx-auto mb-3" />
+            <Package className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-3" />
             <h3 className="font-serif text-base font-bold text-burgundy mb-1">No products found</h3>
-            <p className="text-xs text-ink/70 max-w-sm mx-auto mb-4">
+            <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto mb-4">
               Try adjusting your search criteria or add a new luxury outfit to the catalog.
             </p>
             <Link
@@ -219,7 +219,7 @@ export default function AdminProductsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-blush/30 border-b border-rose-light text-deep-rose/80 uppercase font-semibold tracking-wider">
+              <thead className="bg-blush/30 border-b border-rose-light text-[var(--text-secondary)] uppercase font-semibold tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Ensemble</th>
                   <th className="py-3 px-4">SKU</th>
@@ -251,22 +251,22 @@ export default function AdminProductsPage() {
                           <div>
                             <Link
                               href={`/admin/dashboard/products/${product.id}/edit`}
-                              className="font-serif font-bold text-burgundy hover:text-deep-rose text-sm line-clamp-1"
+                              className="font-serif font-bold text-burgundy hover:text-[var(--text-primary)] text-sm line-clamp-1"
                             >
                               {product.name}
                             </Link>
                             <div className="flex items-center gap-1.5 mt-0.5">
                               {product.isNew && (
-                                <span className="text-[9px] bg-burgundy text-white px-1.5 py-0.2 rounded font-bold uppercase">
+                                <span className="text-xs bg-burgundy text-white px-1.5 py-0.2 rounded font-bold uppercase">
                                   New
                                 </span>
                               )}
                               {product.isTrending && (
-                                <span className="text-[9px] bg-champagne text-ink px-1.5 py-0.2 rounded font-bold uppercase">
+                                <span className="text-xs bg-champagne text-ink px-1.5 py-0.2 rounded font-bold uppercase">
                                   Trending
                                 </span>
                               )}
-                              <span className="text-[10px] text-deep-rose/60 font-medium">
+                              <span className="text-xs text-[var(--text-muted)] font-medium">
                                 {product.variantsCount} {product.variantsCount === 1 ? 'variant' : 'variants'}
                               </span>
                             </div>
@@ -275,7 +275,7 @@ export default function AdminProductsPage() {
                       </td>
 
                       {/* SKU */}
-                      <td className="py-3 px-4 font-mono text-ink/80 font-medium">
+                      <td className="py-3 px-4 font-mono text-[var(--text-secondary)] font-medium">
                         {product.sku}
                       </td>
 
@@ -292,7 +292,7 @@ export default function AdminProductsPage() {
                       {/* Stock */}
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
                             isOutOfStock
                               ? 'bg-red-100 text-red-800'
                               : isLowStock
@@ -307,7 +307,7 @@ export default function AdminProductsPage() {
                       {/* Status */}
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                          className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                             product.status === 'PUBLISHED'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -324,7 +324,7 @@ export default function AdminProductsPage() {
                           <Link
                             href={`/product/${product.slug}`}
                             target="_blank"
-                            className="p-1.5 rounded-lg text-deep-rose hover:text-burgundy hover:bg-blush/60 transition-colors"
+                            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-blush/60 transition-colors"
                             title="Preview on live store"
                           >
                             <ExternalLink className="w-4 h-4" />
@@ -333,7 +333,7 @@ export default function AdminProductsPage() {
                           {/* Edit */}
                           <Link
                             href={`/admin/dashboard/products/${product.id}/edit`}
-                            className="p-1.5 rounded-lg text-deep-rose hover:text-burgundy hover:bg-blush/60 transition-colors"
+                            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-blush/60 transition-colors"
                             title="Edit Product"
                           >
                             <Edit className="w-4 h-4" />
@@ -360,7 +360,7 @@ export default function AdminProductsPage() {
         {/* Pagination Bar */}
         {meta.totalPages > 1 && (
           <div className="flex items-center justify-between p-4 border-t border-rose-light bg-blush/10 text-xs">
-            <span className="text-deep-rose/80">
+            <span className="text-[var(--text-secondary)]">
               Showing page <strong>{meta.page}</strong> of <strong>{meta.totalPages}</strong> ({meta.total} products)
             </span>
 
@@ -368,14 +368,14 @@ export default function AdminProductsPage() {
               <button
                 onClick={() => setPage(Math.max(1, page - 1))}
                 disabled={page === 1}
-                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-deep-rose hover:bg-rose-light"
+                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-[var(--text-secondary)] hover:bg-rose-light"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setPage(Math.min(meta.totalPages, page + 1))}
                 disabled={page === meta.totalPages}
-                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-deep-rose hover:bg-rose-light"
+                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-[var(--text-secondary)] hover:bg-rose-light"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -394,13 +394,13 @@ export default function AdminProductsPage() {
             <h3 className="font-serif text-lg font-bold text-burgundy mb-2">
               Archive Product?
             </h3>
-            <p className="text-xs text-ink/70 mb-6">
+            <p className="text-xs text-[var(--text-secondary)] mb-6">
               Are you sure you want to archive &ldquo;{deletingProduct.name}&rdquo;? It will be safely removed from the storefront and marked as archived.
             </p>
             <div className="flex gap-3 justify-center">
               <button
                 onClick={() => setDeletingProduct(null)}
-                className="px-5 py-2.5 rounded-full border border-rose-light text-deep-rose hover:bg-rose-light text-xs font-semibold transition-colors"
+                className="px-5 py-2.5 rounded-full border border-rose-light text-[var(--text-secondary)] hover:bg-rose-light text-xs font-semibold transition-colors"
               >
                 Cancel
               </button>

@@ -29,7 +29,7 @@ import { toast } from 'sonner';
 const STATUS_BADGES = {
   PENDING: { label: 'Pending', bg: 'bg-amber-100 text-amber-800 border-amber-300', icon: Clock },
   RESPONDED: { label: 'Responded', bg: 'bg-blue-100 text-blue-800 border-blue-300', icon: CheckCircle },
-  CLOSED: { label: 'Closed', bg: 'bg-stone-100 text-stone-700 border-stone-300', icon: CheckCircle },
+  CLOSED: { label: 'Closed', bg: 'bg-[var(--bg2)] text-[var(--text-secondary)] border-[var(--line)]', icon: CheckCircle },
 };
 
 export default function AdminEnquiriesPage() {
@@ -125,13 +125,13 @@ export default function AdminEnquiriesPage() {
           <h1 className="font-serif text-2xl lg:text-3xl font-bold text-burgundy">
             Customer Enquiries
           </h1>
-          <p className="text-sm text-stone-600 mt-1">
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
             Manage inquiries, custom bridal requests, and product questions.
           </p>
         </div>
         <button
           onClick={fetchEnquiries}
-          className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-deep-rose border border-rose-light rounded-lg hover:bg-blush/40 transition"
+          className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] border border-rose-light rounded-lg hover:bg-blush/40 transition"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -141,7 +141,7 @@ export default function AdminEnquiriesPage() {
       {/* Metrics Chips */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-xl border border-rose-light/60 shadow-xs">
-          <p className="text-xs text-stone-500 font-medium">Total Enquiries</p>
+          <p className="text-xs text-[var(--text-muted)] font-medium">Total Enquiries</p>
           <p className="font-serif text-2xl font-bold text-ink mt-1">{enquiries.length}</p>
         </div>
         <div className="bg-white p-4 rounded-xl border border-amber-200 shadow-xs">
@@ -153,8 +153,8 @@ export default function AdminEnquiriesPage() {
           <p className="font-serif text-2xl font-bold text-blue-700 mt-1">{respondedCount}</p>
         </div>
         <div className="bg-white p-4 rounded-xl border border-rose-light/60 shadow-xs">
-          <p className="text-xs text-stone-500 font-medium">Product Inquiries</p>
-          <p className="font-serif text-2xl font-bold text-deep-rose mt-1">
+          <p className="text-xs text-[var(--text-muted)] font-medium">Product Inquiries</p>
+          <p className="font-serif text-2xl font-bold text-[var(--text-secondary)] mt-1">
             {enquiries.filter((e) => e.productId).length}
           </p>
         </div>
@@ -163,13 +163,13 @@ export default function AdminEnquiriesPage() {
       {/* Filters and Search Bar */}
       <div className="bg-white p-4 rounded-xl border border-rose-light shadow-xs flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
           <input
             type="text"
             placeholder="Search by name, phone, or question..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+            className="w-full pl-10 pr-4 py-2 text-sm border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
           />
         </div>
 
@@ -182,7 +182,7 @@ export default function AdminEnquiriesPage() {
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap ${
                 statusFilter === tab
                   ? 'bg-burgundy text-white shadow-xs'
-                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                  : 'bg-[var(--bg2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
               }`}
             >
               {tab === 'ALL' ? 'All' : tab.charAt(0) + tab.slice(1).toLowerCase()}
@@ -194,22 +194,22 @@ export default function AdminEnquiriesPage() {
       {/* Enquiries Table */}
       <div className="bg-white rounded-xl border border-rose-light shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-sm text-stone-500">
+          <div className="p-12 text-center text-sm text-[var(--text-muted)]">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-burgundy" />
             Loading customer enquiries...
           </div>
         ) : enquiries.length === 0 ? (
           <div className="p-12 text-center">
-            <MessageSquare className="w-10 h-10 mx-auto text-stone-300 mb-3" />
+            <MessageSquare className="w-10 h-10 mx-auto text-[var(--text-muted)] mb-3" />
             <h3 className="text-base font-semibold text-ink">No enquiries found</h3>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               Customer inquiries submitted via PDP or Contact page will appear here.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-offwhite border-b border-rose-light text-stone-600 font-semibold uppercase tracking-wider">
+              <thead className="bg-offwhite border-b border-rose-light text-[var(--text-secondary)] font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Customer</th>
                   <th className="py-3 px-4">Contact</th>
@@ -238,31 +238,31 @@ export default function AdminEnquiriesPage() {
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-ink">{item.name}</div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-stone-600">
+                      <td className="py-3.5 px-4 font-mono text-[var(--text-secondary)]">
                         <div>{item.phone}</div>
-                        {item.email && <div className="text-[11px] text-stone-400">{item.email}</div>}
+                        {item.email && <div className="text-xs text-[var(--text-muted)]">{item.email}</div>}
                       </td>
                       <td className="py-3.5 px-4 max-w-xs">
-                        <p className="line-clamp-2 text-stone-700">{item.message}</p>
+                        <p className="line-clamp-2 text-[var(--text-secondary)]">{item.message}</p>
                       </td>
                       <td className="py-3.5 px-4">
                         {item.product ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-deep-rose bg-rose-light/40 px-2 py-0.5 rounded">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] bg-rose-light/40 px-2 py-0.5 rounded">
                             <ShoppingBag className="w-3 h-3" />
                             <span className="truncate max-w-[120px]">{item.product.name}</span>
                           </span>
                         ) : (
-                          <span className="text-[11px] text-stone-400">General</span>
+                          <span className="text-xs text-[var(--text-muted)]">General</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badge.bg}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${badge.bg}`}
                         >
                           {badge.label}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-stone-500 whitespace-nowrap">{dateStr}</td>
+                      <td className="py-3.5 px-4 text-[var(--text-muted)] whitespace-nowrap">{dateStr}</td>
                       <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1">
                           <a
@@ -278,14 +278,14 @@ export default function AdminEnquiriesPage() {
                           </a>
                           <button
                             onClick={() => handleDelete(item.id)}
-                            className="p-1.5 rounded text-stone-400 hover:text-red-600 hover:bg-red-50 transition"
+                            className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 hover:bg-red-50 transition"
                             title="Delete enquiry"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleOpenDrawer(item)}
-                            className="p-1.5 rounded text-stone-500 hover:text-burgundy"
+                            className="p-1.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                           >
                             <ChevronRight className="w-4 h-4" />
                           </button>
@@ -313,13 +313,13 @@ export default function AdminEnquiriesPage() {
               <div className="p-4 bg-offwhite border-b border-rose-light flex items-center justify-between">
                 <div>
                   <h3 className="font-serif text-lg font-bold text-burgundy">Enquiry Details</h3>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-[var(--text-muted)]">
                     Received on {new Date(selectedEnquiry.createdAt).toLocaleString('en-IN')}
                   </p>
                 </div>
                 <button
                   onClick={() => setSelectedEnquiry(null)}
-                  className="p-1 rounded-md text-stone-400 hover:text-stone-700 hover:bg-stone-200"
+                  className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -329,7 +329,7 @@ export default function AdminEnquiriesPage() {
               <div className="flex-1 overflow-y-auto p-5 space-y-5">
                 {/* Status bar */}
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1.5 uppercase tracking-wider">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1.5 uppercase tracking-wider">
                     Current Status
                   </label>
                   <div className="flex gap-2">
@@ -341,7 +341,7 @@ export default function AdminEnquiriesPage() {
                         className={`flex-1 py-1.5 text-xs font-semibold rounded-lg border transition ${
                           selectedEnquiry.status === st
                             ? 'bg-burgundy text-white border-burgundy'
-                            : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                            : 'bg-white text-[var(--text-secondary)] border-[var(--line)] hover:bg-[var(--surface-hover)]'
                         }`}
                       >
                         {st.charAt(0) + st.slice(1).toLowerCase()}
@@ -356,13 +356,13 @@ export default function AdminEnquiriesPage() {
                     Customer Info
                   </h4>
                   <p className="text-sm font-semibold text-ink">{selectedEnquiry.name}</p>
-                  <div className="flex items-center gap-2 text-xs text-stone-700">
-                    <Phone className="w-3.5 h-3.5 text-deep-rose" />
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                    <Phone className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                     <span>{selectedEnquiry.phone}</span>
                   </div>
                   {selectedEnquiry.email && (
-                    <div className="flex items-center gap-2 text-xs text-stone-700">
-                      <Mail className="w-3.5 h-3.5 text-deep-rose" />
+                    <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                      <Mail className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                       <span>{selectedEnquiry.email}</span>
                     </div>
                   )}
@@ -385,10 +385,10 @@ export default function AdminEnquiriesPage() {
 
                 {/* Customer Message */}
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1 uppercase tracking-wider">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1 uppercase tracking-wider">
                     Customer Question / Message
                   </label>
-                  <div className="bg-stone-50 border border-stone-200 p-3.5 rounded-xl text-xs text-stone-800 leading-relaxed whitespace-pre-wrap">
+                  <div className="bg-[var(--bg2)] border border-[var(--line)] p-3.5 rounded-xl text-xs text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap">
                     {selectedEnquiry.message}
                   </div>
                 </div>
@@ -396,20 +396,20 @@ export default function AdminEnquiriesPage() {
                 {/* Linked Product if any */}
                 {selectedEnquiry.product && (
                   <div>
-                    <label className="text-xs font-semibold text-stone-700 block mb-1 uppercase tracking-wider">
+                    <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1 uppercase tracking-wider">
                       Inquired Product
                     </label>
                     <div className="border border-rose-light p-3 rounded-xl flex items-center justify-between gap-3 bg-white">
                       <div>
                         <p className="text-xs font-semibold text-ink">{selectedEnquiry.product.name}</p>
-                        <p className="text-[11px] text-stone-500 font-mono">
+                        <p className="text-xs text-[var(--text-muted)] font-mono">
                           ₹{Number(selectedEnquiry.product.price).toLocaleString('en-IN')}
                         </p>
                       </div>
                       <Link
                         href={`/product/${selectedEnquiry.product.slug}`}
                         target="_blank"
-                        className="p-1.5 rounded-lg border border-rose-light text-deep-rose hover:bg-blush/40 text-xs font-medium flex items-center gap-1"
+                        className="p-1.5 rounded-lg border border-rose-light text-[var(--text-secondary)] hover:bg-blush/40 text-xs font-medium flex items-center gap-1"
                       >
                         <span>View</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -420,7 +420,7 @@ export default function AdminEnquiriesPage() {
 
                 {/* Internal Staff Notes */}
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1 uppercase tracking-wider">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1 uppercase tracking-wider">
                     Internal Staff Notes
                   </label>
                   <textarea
@@ -428,7 +428,7 @@ export default function AdminEnquiriesPage() {
                     value={notesInput}
                     onChange={(e) => setNotesInput(e.target.value)}
                     placeholder="Log calls, bridal sizing requests, customer notes..."
-                    className="w-full text-xs p-3 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs p-3 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                   <button
                     onClick={handleSaveNotes}
@@ -451,7 +451,7 @@ export default function AdminEnquiriesPage() {
                 </button>
                 <button
                   onClick={() => setSelectedEnquiry(null)}
-                  className="px-4 py-1.5 text-xs font-medium text-stone-600 bg-white border border-stone-200 rounded-lg hover:bg-stone-50"
+                  className="px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] bg-white border border-[var(--line)] rounded-lg hover:bg-[var(--surface-hover)]"
                 >
                   Close
                 </button>

@@ -21,6 +21,10 @@ import {
   MapPin,
   Save,
   Package,
+  FileText,
+  Download,
+  Mail,
+  RefreshCw,
 } from 'lucide-react';
 import {
   getAdminOrders,
@@ -31,6 +35,13 @@ import {
   createAdminOrderShipment,
   simulateAdminCourierWebhook,
 } from '@/services/admin.service';
+import {
+  getAdminInvoiceDetail,
+  downloadAdminInvoicePdf,
+  resendAdminInvoiceEmail,
+  generateAdminOrderInvoice,
+} from '@/services/invoice.service';
+import InvoicePreviewModal from '@/components/invoice/InvoicePreviewModal';
 import { formatINR } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -63,6 +74,13 @@ export default function AdminOrdersPage() {
 
   const [internalNotes, setInternalNotes] = useState('');
   const [isSavingNotes, setIsSavingNotes] = useState(false);
+
+  // Invoice preview / actions state
+  const [invoiceModalData, setInvoiceModalData] = useState(null);
+  const [loadingInvoice, setLoadingInvoice] = useState(false);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+  const [resendingInvoice, setResendingInvoice] = useState(false);
+  const [generatingInvoice, setGeneratingInvoice] = useState(false);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -143,6 +161,58 @@ export default function AdminOrdersPage() {
     }
   };
 
+  const handleViewInvoice = async (invoiceIdOrOrderId) => {
+    setLoadingInvoice(true);
+    try {
+      const data = await getAdminInvoiceDetail(invoiceIdOrOrderId);
+      setInvoiceModalData(data);
+    } catch (err) {
+      toast.error(err?.message || 'Could not load invoice details');
+    } finally {
+      setLoadingInvoice(false);
+    }
+  };
+
+  const handleDownloadInvoice = async (invoiceId, invoiceNumber, type = 'invoice') => {
+    setDownloadingInvoice(true);
+    try {
+      await downloadAdminInvoicePdf(invoiceId, invoiceNumber, type);
+      toast.success(type === 'credit-note' ? 'Credit Note PDF downloaded' : 'Invoice PDF downloaded');
+    } catch (err) {
+      toast.error(err?.message || 'Could not download invoice PDF');
+    } finally {
+      setDownloadingInvoice(false);
+    }
+  };
+
+  const handleResendInvoice = async (invoiceId) => {
+    setResendingInvoice(true);
+    try {
+      await resendAdminInvoiceEmail(invoiceId);
+      toast.success('Invoice email sent to customer');
+      if (selectedOrderId) openOrderDetail(selectedOrderId);
+      loadOrders();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to resend invoice email');
+    } finally {
+      setResendingInvoice(false);
+    }
+  };
+
+  const handleGenerateInvoice = async (orderId) => {
+    setGeneratingInvoice(true);
+    try {
+      await generateAdminOrderInvoice(orderId);
+      toast.success('GST Tax Invoice generated');
+      if (selectedOrderId) openOrderDetail(selectedOrderId);
+      loadOrders();
+    } catch (err) {
+      toast.error(err?.message || 'Could not generate invoice');
+    } finally {
+      setGeneratingInvoice(false);
+    }
+  };
+
   const handleAutoBookShipment = async () => {
     if (!selectedOrderId) return;
     setIsUpdatingTracking(true);
@@ -196,7 +266,7 @@ export default function AdminOrdersPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy">
             Boutique Orders ({meta.total})
           </h1>
-          <p className="text-xs sm:text-sm text-ink/70 mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
             Manage phone confirmations, sizing verifications, and express courier shipments.
           </p>
         </div>
@@ -216,7 +286,7 @@ export default function AdminOrdersPage() {
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
                 status === st
                   ? 'bg-burgundy text-white shadow-xs'
-                  : 'bg-blush/30 text-deep-rose hover:bg-blush'
+                  : 'bg-blush/30 text-[var(--text-secondary)] hover:bg-blush'
               }`}
             >
               {st}
@@ -236,7 +306,7 @@ export default function AdminOrdersPage() {
             placeholder="Search by Order #, Customer Name, or Phone..."
             className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none"
           />
-          <Search className="w-4 h-4 text-deep-rose/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
         </div>
       </div>
 
@@ -245,20 +315,21 @@ export default function AdminOrdersPage() {
         {loading ? (
           <div className="py-20 text-center">
             <Loader2 className="w-8 h-8 text-burgundy animate-spin mx-auto mb-3" />
-            <p className="text-xs text-deep-rose font-medium">Fetching boutique orders...</p>
+            <p className="text-xs text-[var(--text-secondary)] font-medium">Fetching boutique orders...</p>
           </div>
         ) : orders.length === 0 ? (
           <div className="py-16 text-center">
-            <ShoppingCart className="w-12 h-12 text-deep-rose/40 mx-auto mb-3" />
+            <ShoppingCart className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-3" />
             <h3 className="font-serif text-base font-bold text-burgundy mb-1">No orders found</h3>
-            <p className="text-xs text-ink/70">No orders match the selected criteria.</p>
+            <p className="text-xs text-[var(--text-secondary)]">No orders match the selected criteria.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-blush/30 border-b border-rose-light text-deep-rose/80 uppercase font-semibold tracking-wider">
+              <thead className="bg-blush/30 border-b border-rose-light text-[var(--text-secondary)] uppercase font-semibold tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Order #</th>
+                  <th className="py-3 px-4">Invoice #</th>
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Customer</th>
                   <th className="py-3 px-4">Location</th>
@@ -279,7 +350,21 @@ export default function AdminOrdersPage() {
                       <td className="py-3 px-4 font-mono font-bold text-burgundy">
                         #{order.orderNumber}
                       </td>
-                      <td className="py-3 px-4 text-deep-rose/70">
+                      <td className="py-3 px-4">
+                        {order.invoice?.invoiceNumber ? (
+                          <div className="space-y-0.5">
+                            <span className="font-mono text-xs font-semibold text-burgundy block">
+                              {order.invoice.invoiceNumber}
+                            </span>
+                            <span className="text-[11px] text-[var(--text-muted)] uppercase tracking-wider">
+                              {order.invoice.emailStatus}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-[var(--text-muted)]">—</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-[var(--text-muted)]">
                         {new Date(order.createdAt).toLocaleDateString('en-IN', {
                           day: 'numeric',
                           month: 'short',
@@ -287,9 +372,9 @@ export default function AdminOrdersPage() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-bold text-ink">{order.customerName}</div>
-                        <div className="text-[11px] text-deep-rose/70">+91 {order.customerPhone}</div>
+                        <div className="text-xs text-[var(--text-muted)]">+91 {order.customerPhone}</div>
                       </td>
-                      <td className="py-3 px-4 text-ink/80">
+                      <td className="py-3 px-4 text-[var(--text-secondary)]">
                         {order.city}, {order.state}
                       </td>
                       <td className="py-3 px-4 font-bold text-burgundy">
@@ -297,7 +382,7 @@ export default function AdminOrdersPage() {
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                          className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                             order.status === 'DELIVERED'
                               ? 'bg-green-100 text-green-800'
                               : order.status === 'CONFIRMED'
@@ -314,6 +399,18 @@ export default function AdminOrdersPage() {
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
+                          {order.invoice?.id && (
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadInvoice(order.invoice.id, order.invoice.invoiceNumber)}
+                              disabled={downloadingInvoice}
+                              className="p-1.5 rounded-lg text-burgundy hover:bg-blush/50 transition-colors"
+                              title={`Download GST Invoice ${order.invoice.invoiceNumber}`}
+                            >
+                              <Download className="w-4 h-4" />
+                            </button>
+                          )}
+
                           <a
                             href={waUrl}
                             target="_blank"
@@ -343,7 +440,7 @@ export default function AdminOrdersPage() {
         {/* Pagination Bar */}
         {meta.totalPages > 1 && (
           <div className="flex items-center justify-between p-4 border-t border-rose-light bg-blush/10 text-xs">
-            <span className="text-deep-rose/80">
+            <span className="text-[var(--text-secondary)]">
               Showing page <strong>{meta.page}</strong> of <strong>{meta.totalPages}</strong> ({meta.total} orders)
             </span>
 
@@ -351,14 +448,14 @@ export default function AdminOrdersPage() {
               <button
                 onClick={() => setPage(Math.max(1, page - 1))}
                 disabled={page === 1}
-                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-deep-rose hover:bg-rose-light"
+                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-[var(--text-secondary)] hover:bg-rose-light"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setPage(Math.min(meta.totalPages, page + 1))}
                 disabled={page === meta.totalPages}
-                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-deep-rose hover:bg-rose-light"
+                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-[var(--text-secondary)] hover:bg-rose-light"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -377,14 +474,14 @@ export default function AdminOrdersPage() {
                 <h3 className="font-serif text-lg font-bold text-burgundy">
                   Order #{orderDetail?.orderNumber || '...'}
                 </h3>
-                <p className="text-xs text-deep-rose/70">
+                <p className="text-xs text-[var(--text-muted)]">
                   Placed on {orderDetail?.createdAt ? new Date(orderDetail.createdAt).toLocaleString('en-IN') : ''}
                 </p>
               </div>
 
               <button
                 onClick={() => setSelectedOrderId(null)}
-                className="p-2 rounded-full hover:bg-rose-light text-deep-rose transition-colors"
+                className="p-2 rounded-full hover:bg-rose-light text-[var(--text-secondary)] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -407,16 +504,16 @@ export default function AdminOrdersPage() {
                       href={`https://wa.me/91${orderDetail.customerPhone.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold"
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
                     >
                       <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Customer
                     </a>
                   </div>
-                  <div className="text-xs text-ink/80 space-y-0.5">
+                  <div className="text-xs text-[var(--text-secondary)] space-y-0.5">
                     <p className="font-bold text-ink">{orderDetail.customerName} (+91 {orderDetail.customerPhone})</p>
                     <p>{orderDetail.shippingAddress}</p>
                     <p>{orderDetail.city}, {orderDetail.state} - {orderDetail.pincode}</p>
-                    {orderDetail.customerEmail && <p className="text-deep-rose">Email: {orderDetail.customerEmail}</p>}
+                    {orderDetail.customerEmail && <p className="text-[var(--text-secondary)]">Email: {orderDetail.customerEmail}</p>}
                     {orderDetail.notes && (
                       <p className="text-burgundy font-medium mt-1">Customer Notes: &ldquo;{orderDetail.notes}&rdquo;</p>
                     )}
@@ -433,7 +530,7 @@ export default function AdminOrdersPage() {
                       <div key={item.id} className="p-3 flex items-center gap-3">
                         <div className="relative w-12 h-16 rounded-md overflow-hidden bg-blush/30 border border-rose-light flex-shrink-0">
                           <Image
-                            src={item.productImage || '/logo/logo.png'}
+                            src={item.productImage || '/logo/brand-emblem.jpg'}
                             alt={item.productName}
                             fill
                             className="object-cover"
@@ -441,14 +538,14 @@ export default function AdminOrdersPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <h5 className="text-xs font-bold text-burgundy truncate">{item.productName}</h5>
-                          <p className="text-[11px] text-deep-rose/70 font-mono">SKU: {item.productSku}</p>
-                          <p className="text-[11px] text-ink/70">
+                          <p className="text-xs text-[var(--text-muted)] font-mono">SKU: {item.productSku}</p>
+                          <p className="text-xs text-[var(--text-secondary)]">
                             Size: <strong>{item.sizeName}</strong> {item.colorName ? `· Color: ${item.colorName}` : ''}
                           </p>
                         </div>
                         <div className="text-right">
                           <div className="text-xs font-bold text-ink">{formatINR(item.subtotal)}</div>
-                          <div className="text-[10px] text-deep-rose/60">Qty: {item.quantity}</div>
+                          <div className="text-xs text-[var(--text-muted)]">Qty: {item.quantity}</div>
                         </div>
                       </div>
                     ))}
@@ -457,7 +554,7 @@ export default function AdminOrdersPage() {
 
                 {/* Financial Summary */}
                 <div className="bg-white p-4 rounded-xl border border-rose-light space-y-1.5 text-xs">
-                  <div className="flex justify-between text-ink/80">
+                  <div className="flex justify-between text-[var(--text-secondary)]">
                     <span>Subtotal</span>
                     <span>{formatINR(orderDetail.subtotal)}</span>
                   </div>
@@ -467,7 +564,7 @@ export default function AdminOrdersPage() {
                       <span>-{formatINR(orderDetail.discountAmount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-ink/80">
+                  <div className="flex justify-between text-[var(--text-secondary)]">
                     <span>Delivery Charges</span>
                     <span>{orderDetail.deliveryCharge === 0 ? 'FREE' : formatINR(orderDetail.deliveryCharge)}</span>
                   </div>
@@ -475,6 +572,94 @@ export default function AdminOrdersPage() {
                     <span>Total Amount</span>
                     <span>{formatINR(orderDetail.total)}</span>
                   </div>
+                </div>
+
+                {/* GST Tax Invoice Actions */}
+                <div className="bg-blush/15 p-4 rounded-xl border border-rose-light space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-serif text-xs font-bold text-burgundy uppercase tracking-wider flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5" /> GST Tax Invoice
+                    </h4>
+                    {orderDetail.invoice?.emailStatus && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                          orderDetail.invoice.emailStatus === 'SENT'
+                            ? 'bg-emerald-500/15 text-emerald-600'
+                            : orderDetail.invoice.emailStatus === 'FAILED'
+                            ? 'bg-red-500/15 text-red-500'
+                            : 'bg-amber-500/15 text-amber-600'
+                        }`}
+                      >
+                        Email: {orderDetail.invoice.emailStatus}
+                      </span>
+                    )}
+                  </div>
+
+                  {orderDetail.invoice ? (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-mono font-bold text-burgundy">
+                          {orderDetail.invoice.invoiceNumber}
+                        </span>
+                        <span className="text-[var(--text-muted)]">
+                          GST Included: ₹{(Number(orderDetail.invoice.gstTotalPaise || 0) / 100).toFixed(2)}
+                        </span>
+                      </div>
+
+                      {orderDetail.creditNotes?.length > 0 && (
+                        <div className="text-xs px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 font-medium">
+                          Credit Note Issued: {orderDetail.creditNotes[0].creditNoteNumber}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleViewInvoice(orderDetail.invoice.id)}
+                          disabled={loadingInvoice}
+                          className="px-3 py-1.5 rounded-lg border border-burgundy/40 text-xs font-bold text-burgundy hover:bg-burgundy hover:text-white transition-colors inline-flex items-center gap-1.5"
+                        >
+                          {loadingInvoice ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
+                          View Invoice
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadInvoice(orderDetail.invoice.id, orderDetail.invoice.invoiceNumber)}
+                          disabled={downloadingInvoice}
+                          className="px-3 py-1.5 rounded-lg bg-burgundy hover:bg-deep-rose text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          {downloadingInvoice ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                          Download PDF
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleResendInvoice(orderDetail.invoice.id)}
+                          disabled={resendingInvoice}
+                          className="px-3 py-1.5 rounded-lg border border-rose-light text-xs font-bold text-[var(--text-primary)] hover:border-burgundy transition-colors inline-flex items-center gap-1.5"
+                        >
+                          {resendingInvoice ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
+                          Resend Email
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-[var(--text-secondary)]">
+                        No GST invoice generated yet for this order.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleGenerateInvoice(orderDetail.id)}
+                        disabled={generatingInvoice}
+                        className="px-3 py-1.5 rounded-lg bg-burgundy hover:bg-deep-rose text-white text-xs font-bold inline-flex items-center gap-1.5"
+                      >
+                        {generatingInvoice ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                        Generate Invoice
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Status Transition Control */}
@@ -525,20 +710,20 @@ export default function AdminOrdersPage() {
                       type="button"
                       onClick={handleAutoBookShipment}
                       disabled={isUpdatingTracking}
-                      className="px-3 py-1 rounded-lg bg-blush hover:bg-rose-light text-burgundy text-[11px] font-semibold transition-colors"
+                      className="px-3 py-1 rounded-lg bg-blush hover:bg-rose-light text-burgundy text-xs font-semibold transition-colors"
                     >
                       {orderDetail.awbCode ? 'Re-Sync Shipment' : 'Auto-Book Shipment'}
                     </button>
                   </div>
 
                   {orderDetail.awbCode && (
-                    <div className="p-2.5 rounded-lg bg-blush/30 border border-rose-light text-[11px] flex flex-wrap items-center justify-between gap-2">
+                    <div className="p-2.5 rounded-lg bg-blush/30 border border-rose-light text-xs flex flex-wrap items-center justify-between gap-2">
                       <span>
                         AWB: <strong className="font-mono text-ink">{orderDetail.awbCode}</strong> · Status:{' '}
                         <strong>{orderDetail.shipmentStatus || 'PICKUP_SCHEDULED'}</strong>
                       </span>
                       {orderDetail.estimatedDelivery && (
-                        <span className="text-deep-rose">
+                        <span className="text-[var(--text-secondary)]">
                           ETA: {new Date(orderDetail.estimatedDelivery).toLocaleDateString('en-IN')}
                         </span>
                       )}
@@ -579,7 +764,7 @@ export default function AdminOrdersPage() {
 
                   {/* Courier Webhook Scan Actions */}
                   <div className="pt-2 border-t border-rose-light/50">
-                    <p className="text-[10px] uppercase tracking-wider text-deep-rose font-semibold mb-1.5">
+                    <p className="text-xs uppercase tracking-wider text-[var(--text-secondary)] font-semibold mb-1.5">
                       Courier Webhook Scan Events
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -589,7 +774,7 @@ export default function AdminOrdersPage() {
                           type="button"
                           disabled={isUpdatingTracking}
                           onClick={() => handleSimulateWebhook(st)}
-                          className="px-2.5 py-1 rounded border border-rose-light bg-offwhite hover:bg-burgundy hover:text-white text-[10px] font-medium transition-colors"
+                          className="px-2.5 py-1 rounded border border-rose-light bg-offwhite hover:bg-burgundy hover:text-white text-xs font-medium transition-colors"
                         >
                           {st.replace(/_/g, ' ')}
                         </button>
@@ -622,7 +807,7 @@ export default function AdminOrdersPage() {
 
                 {/* Status History Timeline */}
                 <div className="space-y-2 pt-2 border-t border-rose-light/50">
-                  <h4 className="font-serif text-xs font-bold text-deep-rose uppercase tracking-wider">
+                  <h4 className="font-serif text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
                     Status History Timeline
                   </h4>
                   <div className="space-y-2">
@@ -630,12 +815,12 @@ export default function AdminOrdersPage() {
                       <div key={hist.id} className="text-xs p-2.5 rounded-lg bg-blush/10 border border-rose-light/60 flex items-start justify-between">
                         <div>
                           <span className="font-bold text-burgundy">{hist.status}</span>
-                          <p className="text-ink/70 text-[11px] mt-0.5">{hist.notes || 'Status updated.'}</p>
+                          <p className="text-[var(--text-secondary)] text-xs mt-0.5">{hist.notes || 'Status updated.'}</p>
                           {hist.admin && (
-                            <p className="text-[10px] text-deep-rose/60">Updated by: {hist.admin.name}</p>
+                            <p className="text-xs text-[var(--text-muted)]">Updated by: {hist.admin.name}</p>
                           )}
                         </div>
-                        <span className="text-[10px] text-deep-rose/60">
+                        <span className="text-xs text-[var(--text-muted)]">
                           {new Date(hist.createdAt).toLocaleString('en-IN', {
                             day: 'numeric',
                             month: 'short',
@@ -651,6 +836,32 @@ export default function AdminOrdersPage() {
             )}
           </div>
         </div>
+      )}
+
+      {invoiceModalData?.invoice && (
+        <InvoicePreviewModal
+          isOpen={Boolean(invoiceModalData)}
+          onClose={() => setInvoiceModalData(null)}
+          invoice={invoiceModalData.invoice}
+          creditNote={invoiceModalData.creditNote}
+          storeSettings={invoiceModalData.storeSettings}
+          onDownloadPdf={(type) => {
+            if (type === 'credit-note') {
+              handleDownloadInvoice(
+                invoiceModalData.invoice.id,
+                invoiceModalData.creditNote?.creditNoteNumber,
+                'credit-note'
+              );
+            } else {
+              handleDownloadInvoice(
+                invoiceModalData.invoice.id,
+                invoiceModalData.invoice.invoiceNumber,
+                'invoice'
+              );
+            }
+          }}
+          downloading={downloadingInvoice}
+        />
       )}
     </div>
   );

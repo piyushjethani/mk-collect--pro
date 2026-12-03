@@ -152,16 +152,16 @@ export default function Header({ categories = [], festivals = [], occasions = []
   };
 
   const navLinkStyle = (active, isAccent = false) =>
-    `group relative inline-flex items-center gap-1 py-3 text-[10.5px] xl:text-[11px] tracking-[0.2em] uppercase transition-colors duration-200 whitespace-nowrap ${
+    `group relative inline-flex items-center gap-1 py-3 text-[14px] tracking-[0.06em] uppercase font-medium transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0908] rounded-sm ${
       active
-        ? 'text-[#B69A69]'
+        ? 'text-[#D4AF37]'
         : isAccent
-          ? 'text-[#B69A69] hover:text-[#171717] dark:hover:text-[#FFFFFF]'
-          : 'text-[#252525] dark:text-[#F8F5EF] hover:text-[#B69A69]'
+          ? 'text-[#E6C766] hover:text-[#FFFFFF]'
+          : 'text-[#F5F1EA] hover:text-[#D4AF37]'
     }`;
 
   const underlineStyle = (active) =>
-    `pointer-events-none absolute left-0 right-0 bottom-0 h-[1.5px] bg-[#B69A69] origin-left transition-transform duration-300 ${
+    `pointer-events-none absolute left-0 right-0 bottom-0 h-[2px] bg-[#D4AF37] origin-center transition-transform duration-300 ${
       active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
     }`;
 
@@ -199,24 +199,24 @@ export default function Header({ categories = [], festivals = [], occasions = []
           setActiveDropdown(null);
           setHoveredTile(null);
         }}
-        className={`sticky top-0 z-40 w-full bg-[#F8F5EF]/95 dark:bg-[#171717]/95 backdrop-blur-md border-b border-[#DDD6CA] dark:border-[#2e2b26] transition-[transform,box-shadow,background-color] duration-300 ease-out motion-reduce:transition-none will-change-transform ${
+        className={`sticky top-0 z-40 w-full bg-[#0A0908]/95 backdrop-blur-md border-b border-[rgba(212,175,55,0.25)] transition-[transform,box-shadow,background-color] duration-300 ease-out motion-reduce:transition-none will-change-transform ${
           headerVisible ? 'translate-y-0' : '-translate-y-full pointer-events-none'
-        } ${elevated && headerVisible ? 'shadow-[0_10px_28px_-14px_rgba(23,23,23,0.16)]' : ''}`}
+        } ${elevated && headerVisible ? 'shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]' : ''}`}
       >
         {/* Row 1: Spacious Main Header (Top-Left Combination Mark Logo | Center Couture Switcher | Right Icons) */}
         <div
-          className={`max-w-7xl mx-auto grid grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-8 lg:px-14 gap-4 transition-all duration-300 ${
-            compact ? 'py-2.5' : 'py-3.5 sm:py-4'
+          className={`max-w-7xl mx-auto grid grid-cols-[1fr_auto] lg:grid-cols-[auto_1fr_auto] items-center px-4 sm:px-8 lg:px-14 gap-4 transition-all duration-300 ${
+            compact ? 'py-2' : 'py-3 sm:py-4'
           }`}
         >
           {/* Top-Left: Combination Mark Logo */}
           <div className="flex items-center min-w-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-3 sm:gap-3.5 group focus-visible:outline-none"
+              className="inline-flex items-center gap-3 sm:gap-4 group rounded-md px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0908]"
               aria-label="Muskan Collection — Since 2002 Home"
             >
-              <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#070707] border border-[#B69A69]/80 overflow-hidden shrink-0 flex items-center justify-center shadow-[0_2px_10px_rgba(23,23,23,0.14)] transition-transform duration-300 group-hover:scale-[1.04]">
+              <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#0A0908] border border-[#D4AF37] overflow-hidden shrink-0 flex items-center justify-center shadow-[0_2px_14px_rgba(212,175,55,0.18)] transition-transform duration-300 group-hover:scale-[1.04]">
                 <Image
                   src="/logo/brand-emblem.jpg"
                   alt="Muskan Collection Logo"
@@ -227,69 +227,74 @@ export default function Header({ categories = [], festivals = [], occasions = []
                 />
               </div>
 
-              <div className="flex flex-col min-w-0">
-                <span className="font-serif text-[16px] sm:text-[21px] xl:text-[23px] font-medium tracking-[0.12em] uppercase leading-none text-[#B69A69] bg-gradient-to-r from-[#9E7F49] via-[#C9AE7C] to-[#9E7F49] bg-clip-text text-transparent truncate">
+              <div className="flex flex-col items-start min-w-0">
+                <span className="font-serif text-[18px] sm:text-[23px] xl:text-[25px] font-semibold tracking-[0.18em] uppercase leading-tight mc-brand-title whitespace-nowrap">
                   Muskan Collection
                 </span>
-                <span className="font-sans text-[8.5px] sm:text-[9.5px] tracking-[0.34em] text-[#B69A69] uppercase mt-1 leading-none font-normal">
-                  Since 2002
-                </span>
+                <div className="flex items-center gap-2 mt-1 w-full">
+                  <span aria-hidden="true" className="h-px w-4 sm:w-6 bg-[#D4AF37]/80 shrink-0" />
+                  <span className="font-sans text-xs tracking-[0.35em] text-[#BDB5A8] uppercase leading-none font-normal whitespace-nowrap">
+                    Since 2002
+                  </span>
+                  <span aria-hidden="true" className="h-px flex-1 max-w-[36px] bg-[#D4AF37]/80 shrink-0" />
+                </div>
               </div>
             </Link>
           </div>
 
-          {/* Center: Optional Brand Couture Selector (Desktop) */}
-          <div className="hidden lg:flex items-center justify-center gap-6 text-[10.5px] tracking-[0.22em] uppercase">
+          {/* Center: Brand Couture Selector (Desktop) */}
+          <div className="hidden lg:flex items-center justify-center gap-6 text-[13px] tracking-[0.14em] uppercase font-medium">
             <Link
               href="/collections"
               className={`pb-0.5 border-b transition-colors duration-200 ${
                 pathname !== '/category/bridal'
-                  ? 'border-[#B69A69] text-[#171717] dark:text-[#FFFFFF]'
-                  : 'border-transparent text-[#252525]/70 dark:text-[#F8F5EF]/70 hover:text-[#B69A69]'
+                  ? 'border-[#D4AF37] text-[#F5F1EA]'
+                  : 'border-transparent text-[#BDB5A8] hover:text-[#D4AF37]'
               }`}
             >
               Couture
             </Link>
-            <span aria-hidden="true" className="text-[#DDD6CA] dark:text-[#3a362f]">·</span>
+            <span aria-hidden="true" className="text-[#D4AF37]/40">·</span>
             <Link
               href="/category/bridal"
               className={`pb-0.5 border-b transition-colors duration-200 ${
                 pathname === '/category/bridal'
-                  ? 'border-[#B69A69] text-[#171717] dark:text-[#FFFFFF]'
-                  : 'border-transparent text-[#252525]/70 dark:text-[#F8F5EF]/70 hover:text-[#B69A69]'
+                  ? 'border-[#D4AF37] text-[#F5F1EA]'
+                  : 'border-transparent text-[#BDB5A8] hover:text-[#D4AF37]'
               }`}
             >
               Bridal Atelier
             </Link>
-            <span aria-hidden="true" className="text-[#DDD6CA] dark:text-[#3a362f]">·</span>
+            <span aria-hidden="true" className="text-[#D4AF37]/40">·</span>
             <Link
               href="/#film"
-              className="pb-0.5 border-b border-transparent text-[#252525]/70 dark:text-[#F8F5EF]/70 hover:text-[#B69A69] hover:border-[#B69A69] transition-colors duration-200"
+              className="pb-0.5 border-b border-transparent text-[#BDB5A8] hover:text-[#D4AF37] hover:border-[#D4AF37] transition-colors duration-200"
             >
               Becoming Film
             </Link>
           </div>
 
-          {/* Right: Search, Account, Wishlist, Shopping Bag & Theme Toggle */}
-          <div className="flex items-center justify-end gap-0.5 sm:gap-1.5">
+          {/* Right: Search, Theme, Account, Wishlist, Shopping Bag */}
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
-              className="w-9 h-9 sm:w-10 sm:h-10 grid place-items-center text-[#171717] dark:text-[#F8F5EF] hover:text-[#B69A69] hover:-translate-y-[1px] transition-all duration-200"
+              className="w-10 h-10 grid place-items-center rounded-md text-[#F5F1EA] hover:text-[#D4AF37] hover:-translate-y-[1px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
               aria-label="Search boutique"
+              title="Search boutique"
               aria-expanded={searchOpen}
             >
               {searchOpen ? (
-                <X className="w-[18px] h-[18px] stroke-[1.4]" />
+                <X className="w-[21px] h-[21px] stroke-[1.5]" />
               ) : (
-                <Search className="w-[18px] h-[18px] stroke-[1.4]" />
+                <Search className="w-[21px] h-[21px] stroke-[1.5]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={handleThemeToggle}
-              className="hidden sm:grid w-9 h-9 sm:w-10 sm:h-10 place-items-center text-[#171717] dark:text-[#F8F5EF] hover:text-[#B69A69] hover:-translate-y-[1px] transition-all duration-200"
+              className="hidden sm:grid w-10 h-10 place-items-center rounded-md text-[#F5F1EA] hover:text-[#D4AF37] hover:-translate-y-[1px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
               aria-label={mountedTheme && theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={
                 mountedTheme
@@ -298,32 +303,33 @@ export default function Header({ categories = [], festivals = [], occasions = []
               }
             >
               {mountedTheme && theme === 'dark' ? (
-                <Sun className="w-[18px] h-[18px] stroke-[1.4]" />
+                <Sun className="w-[21px] h-[21px] stroke-[1.5]" />
               ) : (
-                <Moon className="w-[18px] h-[18px] stroke-[1.4]" />
+                <Moon className="w-[21px] h-[21px] stroke-[1.5]" />
               )}
             </button>
 
             <Link
               href={hydrated && isCustomerAuthenticated ? '/account' : '/auth'}
-              className="relative hidden sm:grid w-9 h-9 sm:w-10 sm:h-10 place-items-center text-[#171717] dark:text-[#F8F5EF] hover:text-[#B69A69] hover:-translate-y-[1px] transition-all duration-200"
+              className="relative hidden sm:grid w-10 h-10 place-items-center rounded-md text-[#F5F1EA] hover:text-[#D4AF37] hover:-translate-y-[1px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
               title={hydrated && isCustomerAuthenticated ? 'My Account' : 'Sign In / Create Account'}
               aria-label={hydrated && isCustomerAuthenticated ? 'My Account' : 'Sign In'}
             >
-              <User className="w-[18px] h-[18px] stroke-[1.4]" />
+              <User className="w-[21px] h-[21px] stroke-[1.5]" />
               {hydrated && isCustomerAuthenticated && (
-                <span className="absolute top-2 right-1.5 w-2 h-2 rounded-full bg-[#B69A69]" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#D4AF37]" />
               )}
             </Link>
 
             <Link
               href="/wishlist"
-              className="relative hidden sm:grid w-9 h-9 sm:w-10 sm:h-10 place-items-center text-[#171717] dark:text-[#F8F5EF] hover:text-[#B69A69] hover:-translate-y-[1px] transition-all duration-200"
+              className="relative hidden sm:grid w-10 h-10 place-items-center rounded-md text-[#F5F1EA] hover:text-[#D4AF37] hover:-translate-y-[1px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+              title="Wishlist"
               aria-label="Wishlist"
             >
-              <Heart className="w-[18px] h-[18px] stroke-[1.4]" />
+              <Heart className="w-[21px] h-[21px] stroke-[1.5]" />
               {hydrated && wishlistItemsCount > 0 && (
-                <span className="absolute top-1 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B69A69] text-[#FFFFFF] text-[9.5px] font-medium grid place-items-center leading-none">
+                <span className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4AF37] text-[#111111] text-xs font-semibold grid place-items-center leading-none">
                   {wishlistItemsCount}
                 </span>
               )}
@@ -332,16 +338,17 @@ export default function Header({ categories = [], festivals = [], occasions = []
             <button
               type="button"
               onClick={openCart}
-              className="relative w-9 h-9 sm:w-10 sm:h-10 grid place-items-center text-[#171717] dark:text-[#F8F5EF] hover:text-[#B69A69] hover:-translate-y-[1px] transition-all duration-200"
+              className="relative w-10 h-10 grid place-items-center rounded-md text-[#F5F1EA] hover:text-[#D4AF37] hover:-translate-y-[1px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+              title="Shopping Bag"
               aria-label="Open shopping bag"
             >
-              <ShoppingBag className="w-[18px] h-[18px] stroke-[1.4]" />
+              <ShoppingBag className="w-[21px] h-[21px] stroke-[1.5]" />
               {hydrated && (
                 <span
-                  className={`absolute top-1 right-0.5 min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-medium grid place-items-center leading-none transition-colors ${
+                  className={`absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-xs font-semibold grid place-items-center leading-none transition-colors ${
                     cartItemsCount > 0
-                      ? 'bg-[#171717] text-[#FFFFFF] dark:bg-[#B69A69] dark:text-[#171717]'
-                      : 'bg-[#DDD6CA] text-[#252525]'
+                      ? 'bg-[#C2185B] text-[#FFFFFF]'
+                      : 'bg-[#232120] text-[#F5F1EA] border border-white/20'
                   }`}
                 >
                   {cartItemsCount}
@@ -352,42 +359,43 @@ export default function Header({ categories = [], festivals = [], occasions = []
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden w-9 h-9 grid place-items-center text-[#171717] dark:text-[#F8F5EF] hover:text-[#B69A69] transition-colors ml-0.5"
+              className="lg:hidden w-10 h-10 grid place-items-center rounded-md text-[#F5F1EA] hover:text-[#D4AF37] transition-colors ml-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+              title="Open menu"
               aria-label="Open mobile navigation menu"
             >
-              <Menu className="w-5 h-5 stroke-[1.5]" />
+              <Menu className="w-[22px] h-[22px] stroke-[1.6]" />
             </button>
           </div>
         </div>
 
         {/* Expandable Underline Search Strip */}
         {searchOpen && (
-          <div className="border-t border-[#DDD6CA] dark:border-[#2e2b26] bg-[#F8F5EF] dark:bg-[#171717] px-4 sm:px-8 lg:px-14 py-3.5 transition-all duration-200">
+          <div className="border-t border-[rgba(212,175,55,0.2)] bg-[#0A0908] px-4 sm:px-8 lg:px-14 py-3.5 transition-all duration-200">
             <form
               onSubmit={handleSearchSubmit}
-              className="max-w-2xl mx-auto flex items-center gap-3 border-b border-[#171717] dark:border-[#DDD6CA] focus-within:border-[#B69A69] pb-1.5 transition-colors duration-300"
+              className="max-w-2xl mx-auto flex items-center gap-3 border-b border-white/20 focus-within:border-[#D4AF37] pb-1.5 transition-colors duration-300"
             >
-              <Search className="w-4 h-4 text-[#B69A69] stroke-[1.5] shrink-0" />
+              <Search className="w-4 h-4 text-[#D4AF37] stroke-[1.6] shrink-0" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search lehengas, sarees, kurtas, bridal edits..."
-                className="flex-1 bg-transparent border-0 text-sm text-[#252525] dark:text-[#F8F5EF] placeholder:text-[#252525]/55 dark:placeholder:text-[#F8F5EF]/50 focus:outline-none font-light"
+                className="flex-1 bg-transparent border-0 text-[15px] text-[#F5F1EA] placeholder:text-[#A9A195] focus:outline-none font-normal"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="text-[10px] tracking-[0.18em] uppercase text-[#252525]/65 hover:text-[#171717]"
+                  className="text-xs tracking-[0.14em] uppercase text-[#BDB5A8] hover:text-[#FFFFFF]"
                 >
                   Clear
                 </button>
               )}
               <button
                 type="submit"
-                className="text-[10.5px] tracking-[0.2em] uppercase text-[#171717] dark:text-[#F8F5EF] hover:text-[#B69A69] pl-2 transition-colors"
+                className="text-xs tracking-[0.16em] uppercase font-semibold text-[#D4AF37] hover:text-[#E6C766] pl-2 transition-colors"
               >
                 Search
               </button>
@@ -395,10 +403,10 @@ export default function Header({ categories = [], festivals = [], occasions = []
           </div>
         )}
 
-        {/* Row 2: Separate Horizontal Main Navigation Menu (Desktop & Tablet) */}
+        {/* Row 2: Separate Horizontal Main Navigation Menu */}
         <nav
           aria-label="Primary"
-          className="hidden lg:block border-t border-[#DDD6CA] dark:border-[#2e2b26] bg-[#F8F5EF] dark:bg-[#171717]"
+          className="hidden lg:block border-t border-[rgba(212,175,55,0.16)] bg-[#0A0908]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 flex items-center justify-center gap-4 xl:gap-8">
             <Link
@@ -420,10 +428,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
             </Link>
 
             {/* Ethnic Wear + Subcategories Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => setActiveDropdown('ethnic')}
-            >
+            <div className="relative" onMouseEnter={() => setActiveDropdown('ethnic')}>
               <Link
                 href="/category/lehengas"
                 className={navLinkStyle(isActivePath('ethnic') || activeDropdown === 'ethnic')}
@@ -441,10 +446,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
             </div>
 
             {/* Western Wear + Subcategories Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => setActiveDropdown('western')}
-            >
+            <div className="relative" onMouseEnter={() => setActiveDropdown('western')}>
               <Link
                 href="/category/western-wear"
                 className={navLinkStyle(isActivePath('western') || activeDropdown === 'western')}
@@ -491,10 +493,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
             </Link>
 
             {/* Occasions Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => setActiveDropdown('occasions')}
-            >
+            <div className="relative" onMouseEnter={() => setActiveDropdown('occasions')}>
               <Link
                 href={occasions[0]?.slug ? `/occasion/${occasions[0].slug}` : '/collections'}
                 className={navLinkStyle(isActivePath('occasions'))}
@@ -546,9 +545,9 @@ export default function Header({ categories = [], festivals = [], occasions = []
         <div
           role="region"
           aria-label="Category Submenu"
-          className={`hidden lg:block absolute left-0 right-0 top-full bg-[#F8F5EF] dark:bg-[#171717] border-b border-[#DDD6CA] dark:border-[#2e2b26] transition-all duration-250 ease-out ${
+          className={`hidden lg:block absolute left-0 right-0 top-full bg-[#0A0908]/95 backdrop-blur-md border-b border-[rgba(212,175,55,0.25)] transition-all duration-250 ease-out ${
             activeDropdown === 'ethnic' || activeDropdown === 'western'
-              ? 'opacity-100 visible translate-y-0 shadow-[0_14px_38px_-14px_rgba(23,23,23,0.16)]'
+              ? 'opacity-100 visible translate-y-0 shadow-[0_18px_42px_-12px_rgba(0,0,0,0.55)]'
               : 'opacity-0 invisible -translate-y-1.5 pointer-events-none'
           }`}
         >
@@ -558,7 +557,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                 <div key={cat.id}>
                   <Link
                     href={`/category/${cat.slug}`}
-                    className="inline-block text-[11px] tracking-[0.2em] uppercase text-[#B69A69] font-medium mb-3 hover:text-[#171717] dark:hover:text-[#FFFFFF] transition-colors"
+                    className="inline-block text-xs tracking-[0.2em] uppercase text-[#B69A69] font-medium mb-3 hover:text-[#FFFFFF] transition-colors"
                   >
                     {cat.name}
                   </Link>
@@ -568,7 +567,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                         <li key={sub.id}>
                           <Link
                             href={`/category/${cat.slug}?subcategory=${encodeURIComponent(sub.slug)}`}
-                            className="text-[#252525]/80 dark:text-[#F8F5EF]/80 hover:text-[#B69A69] transition-colors font-light"
+                            className="text-[#F8F5EF]/75 hover:text-[#B69A69] transition-colors font-light"
                           >
                             {sub.name}
                           </Link>
@@ -577,14 +576,14 @@ export default function Header({ categories = [], festivals = [], occasions = []
                       <li className="pt-1">
                         <Link
                           href={`/category/${cat.slug}`}
-                          className="text-[11px] uppercase tracking-[0.16em] text-[#171717] dark:text-[#F8F5EF] underline underline-offset-4 hover:text-[#B69A69]"
+                          className="text-xs uppercase tracking-[0.16em] text-[#FFFFFF] underline underline-offset-4 hover:text-[#B69A69]"
                         >
                           Shop All {cat.name}
                         </Link>
                       </li>
                     </ul>
                   ) : (
-                    <p className="text-xs text-[#252525]/65 dark:text-[#F8F5EF]/60 font-light">
+                    <p className="text-xs text-[#F8F5EF]/60 font-light">
                       <Link href={`/category/${cat.slug}`} className="hover:text-[#B69A69] underline underline-offset-4">
                         Explore {cat.name}
                       </Link>
@@ -594,16 +593,16 @@ export default function Header({ categories = [], festivals = [], occasions = []
               ))}
             </div>
 
-            <div className="border-l border-[#DDD6CA] dark:border-[#2e2b26] pl-8 space-y-2">
-              <span className="text-[10px] tracking-[0.22em] uppercase text-[#B69A69] block">
+            <div className="border-l border-[#2b2824] pl-8 space-y-2">
+              <span className="text-xs tracking-[0.22em] uppercase text-[#B69A69] block">
                 Muskan Heritage
               </span>
-              <p className="font-serif text-lg text-[#171717] dark:text-[#FFFFFF] leading-snug">
+              <p className="font-serif text-lg text-[#FFFFFF] leading-snug">
                 Handcrafted silhouettes woven with authentic zari &amp; fine silks.
               </p>
               <Link
                 href="/collections"
-                className="inline-block pt-2 text-[10.5px] uppercase tracking-[0.2em] text-[#171717] dark:text-[#F8F5EF] border-b border-[#B69A69] pb-0.5 hover:text-[#B69A69] transition-colors"
+                className="inline-block pt-2 text-xs uppercase tracking-[0.2em] text-[#F8F5EF] border-b border-[#B69A69] pb-0.5 hover:text-[#B69A69] transition-colors"
               >
                 Explore All Edits
               </Link>
@@ -616,9 +615,9 @@ export default function Header({ categories = [], festivals = [], occasions = []
           <div
             role="region"
             aria-label="Occasions Submenu"
-            className={`hidden lg:block absolute left-0 right-0 top-full bg-[#F8F5EF] dark:bg-[#171717] border-b border-[#DDD6CA] dark:border-[#2e2b26] transition-all duration-250 ease-out ${
+            className={`hidden lg:block absolute left-0 right-0 top-full bg-[#0A0908]/95 backdrop-blur-md border-b border-[rgba(212,175,55,0.25)] transition-all duration-250 ease-out ${
               activeDropdown === 'occasions'
-                ? 'opacity-100 visible translate-y-0 shadow-[0_14px_38px_-14px_rgba(23,23,23,0.16)]'
+                ? 'opacity-100 visible translate-y-0 shadow-[0_18px_42px_-12px_rgba(0,0,0,0.55)]'
                 : 'opacity-0 invisible -translate-y-1.5 pointer-events-none'
             }`}
           >
@@ -627,7 +626,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                 <Link
                   key={occ.id}
                   href={`/occasion/${occ.slug}`}
-                  className="text-sm text-[#252525] dark:text-[#F8F5EF] hover:text-[#B69A69] transition-colors tracking-wide"
+                  className="text-sm text-[#F8F5EF]/85 hover:text-[#B69A69] transition-colors tracking-wide"
                 >
                   {occ.name}
                 </Link>
@@ -641,16 +640,16 @@ export default function Header({ categories = [], festivals = [], occasions = []
           role="region"
           aria-label="Collections Mega Menu"
           onMouseLeave={() => setHoveredTile(null)}
-          className={`hidden lg:block absolute left-0 right-0 top-full bg-[#F8F5EF] dark:bg-[#171717] border-b border-[#DDD6CA] dark:border-[#2e2b26] transition-all duration-250 ease-out ${
+          className={`hidden lg:block absolute left-0 right-0 top-full bg-[#0A0908]/95 backdrop-blur-md border-b border-[rgba(212,175,55,0.25)] transition-all duration-250 ease-out ${
             activeDropdown === 'collections'
-              ? 'opacity-100 visible translate-y-0 shadow-[0_16px_42px_-14px_rgba(23,23,23,0.18)]'
+              ? 'opacity-100 visible translate-y-0 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.65)]'
               : 'opacity-0 invisible -translate-y-1.5 pointer-events-none'
           }`}
         >
           <div className="max-w-7xl mx-auto grid grid-cols-[1.2fr_1fr_1fr_1.4fr] gap-10 px-4 sm:px-8 lg:px-14 py-8 items-start">
             {/* Column 1: Categories & Top Subcategories */}
             <div>
-              <h4 className="text-[11px] tracking-[0.22em] uppercase text-[#B69A69] font-medium mb-3.5">
+              <h4 className="text-xs tracking-[0.22em] uppercase text-[#B69A69] font-medium mb-3.5">
                 Categories
               </h4>
               <div className="space-y-2 text-sm">
@@ -659,7 +658,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                     <Link
                       href={`/category/${cat.slug}`}
                       onMouseEnter={() => setHoveredTile(idx % 3)}
-                      className="text-[#252525] dark:text-[#F8F5EF] hover:text-[#B69A69] transition-colors font-normal"
+                      className="text-[#F8F5EF] hover:text-[#B69A69] transition-colors font-normal"
                     >
                       {cat.name}
                     </Link>
@@ -669,7 +668,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                           <Link
                             key={sub.id}
                             href={`/category/${cat.slug}?subcategory=${encodeURIComponent(sub.slug)}`}
-                            className="text-[11px] text-[#252525]/60 dark:text-[#F8F5EF]/60 hover:text-[#B69A69] transition-colors"
+                            className="text-xs text-[#F8F5EF]/55 hover:text-[#B69A69] transition-colors"
                           >
                             {sub.name}
                           </Link>
@@ -681,7 +680,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                 <Link
                   href="/collections"
                   onMouseEnter={() => setHoveredTile(0)}
-                  className="inline-block pt-1 text-[11px] uppercase tracking-[0.18em] text-[#171717] dark:text-[#F8F5EF] underline underline-offset-4 hover:text-[#B69A69]"
+                  className="inline-block pt-1 text-xs uppercase tracking-[0.18em] text-[#FFFFFF] underline underline-offset-4 hover:text-[#B69A69]"
                 >
                   View All Collections
                 </Link>
@@ -690,7 +689,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
 
             {/* Column 2: Festival Specials */}
             <div>
-              <h4 className="text-[11px] tracking-[0.22em] uppercase text-[#B69A69] font-medium mb-3.5">
+              <h4 className="text-xs tracking-[0.22em] uppercase text-[#B69A69] font-medium mb-3.5">
                 Festival Edits
               </h4>
               <div className="space-y-2 text-sm">
@@ -699,7 +698,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                     key={fest.id}
                     href={`/festival/${fest.slug}`}
                     onMouseEnter={() => setHoveredTile((idx + 1) % 3)}
-                    className="block text-[#252525]/85 dark:text-[#F8F5EF]/85 hover:text-[#B69A69] transition-colors font-light"
+                    className="block text-[#F8F5EF]/80 hover:text-[#B69A69] transition-colors font-light"
                   >
                     {fest.name}
                   </Link>
@@ -709,7 +708,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
 
             {/* Column 3: Occasions */}
             <div>
-              <h4 className="text-[11px] tracking-[0.22em] uppercase text-[#B69A69] font-medium mb-3.5">
+              <h4 className="text-xs tracking-[0.22em] uppercase text-[#B69A69] font-medium mb-3.5">
                 Occasions
               </h4>
               <div className="space-y-2 text-sm">
@@ -718,7 +717,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                     key={occ.id}
                     href={`/occasion/${occ.slug}`}
                     onMouseEnter={() => setHoveredTile((idx + 2) % 3)}
-                    className="block text-[#252525]/85 dark:text-[#F8F5EF]/85 hover:text-[#B69A69] transition-colors font-light"
+                    className="block text-[#F8F5EF]/80 hover:text-[#B69A69] transition-colors font-light"
                   >
                     {occ.name}
                   </Link>
@@ -736,7 +735,7 @@ export default function Header({ categories = [], festivals = [], occasions = []
                     key={idx}
                     href={tile.href}
                     onMouseEnter={() => setHoveredTile(idx)}
-                    className={`relative aspect-[3/4] overflow-hidden bg-[#EAE4DA] border border-[#DDD6CA] transition-all duration-300 block group ${
+                    className={`relative aspect-[3/4] overflow-hidden bg-[#1e1c18] border border-[#2b2824] transition-all duration-300 block group ${
                       isAnyHovered && !isActive ? 'saturate-[0.65] brightness-90' : ''
                     } ${isActive ? '-translate-y-1 border-[#B69A69]' : ''}`}
                   >
@@ -748,8 +747,8 @@ export default function Header({ categories = [], festivals = [], occasions = []
                       className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                       sizes="180px"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-2 right-2 text-center text-[#FFFFFF] text-[10px] tracking-[0.2em] uppercase">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                    <span className="absolute bottom-2.5 left-2 right-2 text-center text-[#FFFFFF] text-xs tracking-[0.2em] uppercase">
                       {tile.label}
                     </span>
                   </Link>

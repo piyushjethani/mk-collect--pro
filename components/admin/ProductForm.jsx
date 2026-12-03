@@ -82,6 +82,10 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
   const [mrp, setMrp] = useState(initialData?.mrp || '');
   const [discountType, setDiscountType] = useState(initialData?.discountType || 'NONE');
   const [discountValue, setDiscountValue] = useState(initialData?.discountValue || 0);
+  const [hsnCode, setHsnCode] = useState(initialData?.hsnCode || '6204');
+  const [gstRate, setGstRate] = useState(
+    initialData?.gstRate !== undefined && initialData?.gstRate !== null ? String(initialData.gstRate) : '5'
+  );
   const [status, setStatus] = useState(initialData?.status || 'PUBLISHED');
   const [isNew, setIsNew] = useState(initialData?.isNew || initialData?.isNewArrival || false);
   const [isTrending, setIsTrending] = useState(initialData?.isTrending || false);
@@ -153,6 +157,15 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
 
         if (!categoryId && cats && cats.length > 0) {
           setCategoryId(cats[0].id);
+        }
+
+        if (!isEdit && typeof window !== 'undefined') {
+          const urlFestivalId = new URLSearchParams(window.location.search).get('festivalId');
+          if (urlFestivalId) {
+            setSelectedFestivalIds((prev) =>
+              prev.includes(urlFestivalId) ? prev : [...prev, urlFestivalId]
+            );
+          }
         }
       } catch (err) {
         console.error('Failed to load catalog metadata:', err);
@@ -406,6 +419,8 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
         basePrice: parseFloat(basePrice),
         discountType,
         discountValue: parseFloat(discountValue) || 0,
+        hsnCode: hsnCode.trim() || '6204',
+        gstRate: parseFloat(gstRate) || 0,
         status,
         isNew: Boolean(isNew),
         isTrending: Boolean(isTrending),
@@ -457,7 +472,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/dashboard/products"
-            className="p-2 rounded-xl bg-white border border-rose-light text-deep-rose hover:text-burgundy hover:bg-blush/30 transition-colors"
+            className="p-2 rounded-xl bg-white border border-rose-light text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-blush/30 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
@@ -465,7 +480,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             <h1 className="font-serif text-2xl font-bold text-burgundy">
               {isEdit ? `Edit: ${name || 'Product'}` : 'Create New Luxury Ensemble'}
             </h1>
-            <p className="text-xs text-ink/70">
+            <p className="text-xs text-[var(--text-secondary)]">
               Configure bridal couture specs, Cloudinary imagery, and variant sizing.
             </p>
           </div>
@@ -476,7 +491,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             <Link
               href={`/product/${initialData.slug}`}
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-rose-light bg-white text-xs font-semibold text-deep-rose hover:text-burgundy transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-rose-light bg-white text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>View on Store</span>
@@ -522,7 +537,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                 isActive
                   ? 'bg-burgundy text-white shadow-sm'
-                  : 'text-deep-rose/80 hover:bg-blush/40 hover:text-burgundy'
+                  : 'text-[var(--text-secondary)] hover:bg-blush/40 hover:text-[var(--text-primary)]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -537,7 +552,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
         <div className="bg-white p-6 sm:p-8 rounded-2xl border border-rose-light shadow-sm space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Product Title / Ensemble Name <span className="text-burgundy">*</span>
               </label>
               <input
@@ -561,7 +576,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Product SKU Code <span className="text-burgundy">*</span>
               </label>
               <input
@@ -575,8 +590,8 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
-                URL Slug <span className="text-deep-rose/60">(auto-generated)</span>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                URL Slug <span className="text-[var(--text-muted)]">(auto-generated)</span>
               </label>
               <input
                 type="text"
@@ -588,7 +603,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Boutique Category <span className="text-burgundy">*</span>
               </label>
               <select
@@ -606,8 +621,8 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
-                Subcategory <span className="text-deep-rose/60">(Optional)</span>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                Subcategory <span className="text-[var(--text-muted)]">(Optional)</span>
               </label>
               <select
                 value={subcategoryId}
@@ -626,7 +641,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Short Teaser Description
               </label>
               <input
@@ -639,7 +654,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Full Ensemble Description & Craft Story
               </label>
               <textarea
@@ -659,7 +674,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
         <div className="bg-white p-6 sm:p-8 rounded-2xl border border-rose-light shadow-sm space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Primary Fabric Material
               </label>
               <input
@@ -672,7 +687,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Needlework & Embroidery
               </label>
               <input
@@ -685,7 +700,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Care Instructions & Preservation
               </label>
               <input
@@ -699,7 +714,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
 
             {/* Occasion Tags */}
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-2">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">
                 Occasion Wear Links
               </label>
               <div className="flex flex-wrap gap-2">
@@ -719,7 +734,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                         isSelected
                           ? 'bg-burgundy text-white font-semibold'
-                          : 'bg-blush/40 text-deep-rose hover:bg-blush'
+                          : 'bg-blush/40 text-[var(--text-secondary)] hover:bg-blush'
                       }`}
                     >
                       {occ.name}
@@ -731,7 +746,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
 
             {/* Festival Tags */}
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-2">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">
                 Festival Special Links
               </label>
               <div className="flex flex-wrap gap-2">
@@ -751,7 +766,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                         isSelected
                           ? 'bg-burgundy text-white font-semibold'
-                          : 'bg-blush/40 text-deep-rose hover:bg-blush'
+                          : 'bg-blush/40 text-[var(--text-secondary)] hover:bg-blush'
                       }`}
                     >
                       {fest.name}
@@ -769,11 +784,11 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
         <div className="bg-white p-6 sm:p-8 rounded-2xl border border-rose-light shadow-sm space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Base Selling Price (₹ INR) <span className="text-burgundy">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-deep-rose">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--text-secondary)]">
                   ₹
                 </span>
                 <input
@@ -789,11 +804,11 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 MRP / Comparative Price (₹ INR)
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-deep-rose">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--text-secondary)]">
                   ₹
                 </span>
                 <input
@@ -807,7 +822,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Publication Status
               </label>
               <select
@@ -821,9 +836,42 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
             </div>
           </div>
 
+          {/* GST Tax Classification */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-rose-light/50">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                HSN / SAC Code (Women&apos;s Apparel)
+              </label>
+              <input
+                type="text"
+                maxLength={12}
+                value={hsnCode}
+                onChange={(e) => setHsnCode(e.target.value)}
+                placeholder="6204"
+                className="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                GST Slab % (Price Inclusive)
+              </label>
+              <select
+                value={gstRate}
+                onChange={(e) => setGstRate(e.target.value)}
+                className="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none font-semibold"
+              >
+                <option value="0">0% GST (Exempted)</option>
+                <option value="5">5% GST (Apparel / Ethnic Wear)</option>
+                <option value="12">12% GST</option>
+                <option value="18">18% GST (Embroidered / Designer Luxury)</option>
+              </select>
+            </div>
+          </div>
+
           {/* Badges Checklist */}
           <div className="pt-4 border-t border-rose-light/50">
-            <h3 className="text-xs font-bold text-deep-rose uppercase tracking-wider mb-3">
+            <h3 className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3">
               Merchandising Badges
             </h3>
             <div className="flex flex-wrap gap-4">
@@ -873,7 +921,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                     Ensemble Gallery (Max 5 Images)
                   </h3>
                   <span
-                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                       images.length >= MAX_IMAGES
                         ? 'bg-burgundy text-white border-burgundy'
                         : 'bg-blush text-burgundy border-rose-light'
@@ -882,7 +930,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                     {images.length} / {MAX_IMAGES} {images.length >= MAX_IMAGES ? '(Limit Reached)' : 'Images'}
                   </span>
                 </div>
-                <p className="text-xs text-ink/70 mt-0.5">
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   Upload up to 5 luxury portrait views (3:4 aspect ratio). Star an image to set it as the primary catalog thumbnail.
                 </p>
               </div>
@@ -894,7 +942,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                 <p className="text-xs font-semibold text-burgundy">
                   ✓ Maximum 5 images limit reached for this product.
                 </p>
-                <p className="text-[11px] text-ink/60 mt-0.5">
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
                   To upload or attach a different image, click the trash icon on one of the existing images below.
                 </p>
               </div>
@@ -927,7 +975,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                           MAX_IMAGES - images.length > 1 ? 's' : ''
                         } remaining)`}
                   </span>
-                  <span className="text-[11px] text-deep-rose/60">
+                  <span className="text-xs text-[var(--text-muted)]">
                     Direct signed upload to Cloudinary or local storage (Max {MAX_IMAGES} photos)
                   </span>
                 </label>
@@ -946,7 +994,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                     ? 'Maximum 5 images reached (remove an image below to add another)'
                     : 'Or paste image URL (e.g. /uploads/... or https://...)'
                 }
-                className="flex-1 px-4 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none disabled:bg-gray-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 text-xs rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none disabled:bg-[var(--bg2)] disabled:cursor-not-allowed"
               />
               <button
                 type="button"
@@ -979,11 +1027,11 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
 
                     {/* Primary Badge & Index */}
                     <div className="absolute top-1.5 left-1.5 flex items-center gap-1 z-10">
-                      <span className="bg-ink/75 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">
+                      <span className="bg-ink/75 text-white text-xs font-bold px-1.5 py-0.5 rounded-md">
                         #{idx + 1}
                       </span>
                       {img.isPrimary && (
-                        <span className="bg-burgundy text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                        <span className="bg-burgundy text-white text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                           Primary
                         </span>
                       )}
@@ -1024,7 +1072,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                     Product Video (1 Video Option)
                   </h3>
                   <span
-                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
                       productVideo
                         ? 'bg-burgundy text-white border-burgundy'
                         : 'bg-blush text-burgundy border-rose-light'
@@ -1033,7 +1081,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                     {productVideo ? '1 / 1 Video Attached' : '0 / 1 Video Attached'}
                   </span>
                 </div>
-                <p className="text-xs text-ink/70 mt-0.5">
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   Attach 1 video to showcase fabric sheen, movement, silhouette drape, and twirl (Upload MP4/WebM or enter video URL).
                 </p>
               </div>
@@ -1053,14 +1101,14 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                   </div>
                   <div className="flex-1 space-y-2 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-green-100 text-green-800">
+                      <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-green-100 text-green-800">
                         Active Video
                       </span>
                       <span className="text-xs font-semibold text-burgundy truncate">
                         {productVideo.title || `${name || 'Product'} Video`}
                       </span>
                     </div>
-                    <p className="text-[11px] text-ink/70 break-all font-mono bg-white/70 p-2 rounded-lg border border-rose-light/60">
+                    <p className="text-xs text-[var(--text-secondary)] break-all font-mono bg-white/70 p-2 rounded-lg border border-rose-light/60">
                       {productVideo.url}
                     </p>
                     <div className="flex items-center gap-2 pt-1">
@@ -1104,7 +1152,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                         ? 'Uploading Video...'
                         : 'Click to Upload 1 Product Video (MP4, WebM, MOV)'}
                     </span>
-                    <span className="text-[11px] text-deep-rose/60">
+                    <span className="text-xs text-[var(--text-muted)]">
                       Demonstrate real drape and motion in the storefront gallery
                     </span>
                   </label>
@@ -1140,7 +1188,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
               <h3 className="font-serif text-base font-bold text-burgundy">
                 Multi-Variant Sizing & Stock Matrix
               </h3>
-              <p className="text-xs text-ink/70 mt-0.5">
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                 Define available sizes, color swatches, individual SKU codes, and stock quantities.
               </p>
             </div>
@@ -1177,7 +1225,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                 {/* Color */}
                 <div className="sm:col-span-3">
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[10px] font-bold text-deep-rose uppercase">
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] uppercase">
                       Color Swatch
                     </label>
                     <button
@@ -1186,7 +1234,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                         setTargetVariantIndex(idx);
                         setIsAddColorModalOpen(true);
                       }}
-                      className="text-[10px] text-burgundy hover:underline font-semibold flex items-center gap-0.5"
+                      className="text-xs text-burgundy hover:underline font-semibold flex items-center gap-0.5"
                       title="Add a new color type manually"
                     >
                       <Plus className="w-2.5 h-2.5" />
@@ -1229,7 +1277,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
 
                 {/* Size */}
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] font-bold text-deep-rose uppercase mb-1">
+                  <label className="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-1">
                     Size
                   </label>
                   <select
@@ -1248,7 +1296,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
 
                 {/* Variant SKU */}
                 <div className="sm:col-span-3">
-                  <label className="block text-[10px] font-bold text-deep-rose uppercase mb-1">
+                  <label className="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-1">
                     Variant SKU
                   </label>
                   <input
@@ -1262,7 +1310,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
 
                 {/* Stock Units */}
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] font-bold text-deep-rose uppercase mb-1">
+                  <label className="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-1">
                     Stock Quantity
                   </label>
                   <input
@@ -1305,7 +1353,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                   <h4 className="font-serif text-lg font-bold text-burgundy">
                     Add Color Type Manually
                   </h4>
-                  <p className="text-[11px] text-ink/70">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Define a custom couture color swatch with hex code and name.
                   </p>
                 </div>
@@ -1316,7 +1364,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                   setIsAddColorModalOpen(false);
                   setTargetVariantIndex(null);
                 }}
-                className="p-1.5 rounded-lg text-ink/60 hover:text-ink hover:bg-rose-light transition-colors"
+                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-ink hover:bg-rose-light transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1372,19 +1420,19 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                     <span className="text-xs font-bold text-burgundy block">
                       {newColorName.trim() || 'Color Preview'}
                     </span>
-                    <span className="text-[10px] font-mono text-ink/60">
+                    <span className="text-xs font-mono text-[var(--text-muted)]">
                       {newColorHex}
                     </span>
                   </div>
                 </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white border border-rose-light text-deep-rose">
+                <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white border border-rose-light text-[var(--text-secondary)]">
                   Swatch Preview
                 </span>
               </div>
 
               {/* Quick Luxury Presets */}
               <div>
-                <span className="block text-[11px] font-bold text-ink/70 mb-1.5">
+                <span className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
                   Or pick a luxury preset shade:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -1405,7 +1453,7 @@ export default function ProductForm({ initialData = null, isEdit = false }) {
                         setNewColorName(preset.name);
                         setNewColorHex(preset.hex);
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-rose-light bg-white hover:bg-blush/40 text-[11px] font-medium transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-rose-light bg-white hover:bg-blush/40 text-xs font-medium transition-colors"
                     >
                       <span
                         className="w-2.5 h-2.5 rounded-full border border-black/10"

@@ -73,7 +73,7 @@ export default function FilterSidebar({ facets, onApplyMobile }) {
         <div className="flex items-center gap-2">
           <h3 className="font-serif text-lg font-bold text-burgundy">Filters</h3>
           {hasActiveFilters && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-burgundy/10 text-burgundy">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-burgundy/10 text-burgundy">
               Active
             </span>
           )}
@@ -81,7 +81,7 @@ export default function FilterSidebar({ facets, onApplyMobile }) {
         {hasActiveFilters && (
           <button
             onClick={clearAllFilters}
-            className="text-xs text-deep-rose hover:text-burgundy flex items-center gap-1 font-semibold transition-colors"
+            className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 font-semibold transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset All</span>
@@ -107,23 +107,23 @@ export default function FilterSidebar({ facets, onApplyMobile }) {
                   }}
                   className={`flex items-center justify-between text-xs cursor-pointer py-1.5 px-2 rounded-xl transition-all select-none ${
                     isChecked
-                      ? 'bg-burgundy/10 text-burgundy font-semibold'
-                      : 'hover:bg-blush/40 text-ink/80'
+                      ? 'bg-[var(--surface-hover)] text-[var(--text-primary)] font-semibold'
+                      : 'hover:bg-[var(--surface-hover)] text-[var(--text-secondary)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <div
                       className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
                         isChecked
-                          ? 'bg-burgundy border-burgundy text-white shadow-xs'
-                          : 'border-rose-gold/60 bg-white hover:border-burgundy'
+                          ? 'bg-[var(--btn)] border-[var(--btn)] text-[var(--btnink)] shadow-xs'
+                          : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--text-primary)]'
                       }`}
                     >
                       {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                     </div>
                     <span className="text-sm">{cat.name}</span>
                   </div>
-                  <span className="text-xs text-deep-rose/60 font-mono">
+                  <span className="text-xs text-[var(--text-muted)] font-mono">
                     ({cat.count})
                   </span>
                 </label>
@@ -140,23 +140,23 @@ export default function FilterSidebar({ facets, onApplyMobile }) {
         </h4>
         <div className="grid grid-cols-2 gap-2.5 text-xs">
           <div>
-            <label className="text-[11px] text-ink/70 block mb-1 font-medium">Min (₹)</label>
+            <label className="text-xs text-[var(--text-muted)] block mb-1 font-medium">Min (₹)</label>
             <input
               type="number"
               value={minPrice}
               placeholder="5,000"
               onChange={(e) => updateParam('minPrice', e.target.value)}
-              className="w-full px-3 py-2 border border-rose-light rounded-xl bg-white text-xs text-ink focus:border-burgundy focus:outline-none transition-colors"
+              className="w-full px-3 py-2 border border-[var(--line)] rounded-xl bg-[var(--surface)] text-xs text-[var(--text-primary)] focus:border-[var(--text-primary)] focus:outline-none transition-colors"
             />
           </div>
           <div>
-            <label className="text-[11px] text-ink/70 block mb-1 font-medium">Max (₹)</label>
+            <label className="text-xs text-[var(--text-muted)] block mb-1 font-medium">Max (₹)</label>
             <input
               type="number"
               value={maxPrice}
               placeholder="2,00,000"
               onChange={(e) => updateParam('maxPrice', e.target.value)}
-              className="w-full px-3 py-2 border border-rose-light rounded-xl bg-white text-xs text-ink focus:border-burgundy focus:outline-none transition-colors"
+              className="w-full px-3 py-2 border border-[var(--line)] rounded-xl bg-[var(--surface)] text-xs text-[var(--text-primary)] focus:border-[var(--text-primary)] focus:outline-none transition-colors"
             />
           </div>
         </div>
@@ -177,10 +177,10 @@ export default function FilterSidebar({ facets, onApplyMobile }) {
                 key={preset.label}
                 type="button"
                 onClick={() => setPricePreset(preset.min, preset.max)}
-                className={`text-[11px] px-2.5 py-1 rounded-lg border transition-colors ${
+                className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${
                   isPresetActive
-                    ? 'bg-burgundy text-white border-burgundy font-semibold'
-                    : 'border-rose-light/80 bg-white text-ink/70 hover:border-burgundy'
+                    ? 'bg-[var(--btn)] text-[var(--btnink)] border-[var(--btn)] font-semibold'
+                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--text-primary)]'
                 }`}
               >
                 {preset.label}
@@ -198,7 +198,7 @@ export default function FilterSidebar({ facets, onApplyMobile }) {
               Color
             </h4>
             {selectedColor && (
-              <span className="text-[11px] font-semibold text-burgundy">
+              <span className="text-xs font-semibold text-burgundy">
                 {selectedColor}
               </span>
             )}
@@ -251,8 +251,8 @@ export default function FilterSidebar({ facets, onApplyMobile }) {
                   onClick={() => updateParam('size', isSelected ? '' : s.name)}
                   className={`px-3 py-1.5 text-xs rounded-xl border transition-colors ${
                     isSelected
-                      ? 'bg-burgundy text-white border-burgundy font-semibold shadow-xs'
-                      : 'border-rose-light bg-white text-ink/80 hover:border-burgundy'
+                      ? 'bg-[var(--btn)] text-[var(--btnink)] border-[var(--btn)] font-semibold shadow-xs'
+                      : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--text-primary)]'
                   }`}
                 >
                   {s.name}
@@ -281,23 +281,23 @@ export default function FilterSidebar({ facets, onApplyMobile }) {
                   }}
                   className={`flex items-center justify-between text-xs cursor-pointer py-1.5 px-2 rounded-xl transition-all select-none ${
                     isSelected
-                      ? 'bg-burgundy/10 text-burgundy font-semibold'
-                      : 'hover:bg-blush/40 text-ink/80'
+                      ? 'bg-[var(--surface-hover)] text-[var(--text-primary)] font-semibold'
+                      : 'hover:bg-[var(--surface-hover)] text-[var(--text-secondary)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <div
                       className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
                         isSelected
-                          ? 'bg-burgundy border-burgundy text-white shadow-xs'
-                          : 'border-rose-gold/60 bg-white hover:border-burgundy'
+                          ? 'bg-[var(--btn)] border-[var(--btn)] text-[var(--btnink)] shadow-xs'
+                          : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--text-primary)]'
                       }`}
                     >
                       {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                     </div>
                     <span className="text-sm">{occ.name}</span>
                   </div>
-                  <span className="text-xs text-deep-rose/60 font-mono">
+                  <span className="text-xs text-[var(--text-muted)] font-mono">
                     ({occ.count})
                   </span>
                 </label>

@@ -4,9 +4,10 @@ import { Toaster } from 'sonner';
 export const metadata = {
   title: 'MUSKAN COLLECTION | Premium Ethnic & Western Wear',
   description:
-    'Elegance in Every Thread - Luxury Indian lehengas, sarees, kurta sets, suits, gowns, and couture wear by Piyush Jethani since 2015.',
+    'Elegance in Every Thread - Luxury Indian lehengas, sarees, kurta sets, suits, gowns, and couture wear since 2002.',
   keywords: [
     'Muskan Collection',
+    'Muskan Collection Bhilwara',
     'Ethnic Wear',
     'Lehengas',
     'Sarees',
@@ -15,7 +16,9 @@ export const metadata = {
     'Indian Couture',
   ],
   icons: {
-    icon: '/logo/logo.png',
+    icon: '/logo/splash-logo.jpg',
+    shortcut: '/logo/splash-logo.jpg',
+    apple: '/logo/splash-logo.jpg',
   },
 };
 
@@ -37,7 +40,7 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="font-sans font-light min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased transition-colors duration-300">
+      <body className="font-sans font-normal text-[15px] leading-[1.7] min-h-screen bg-[var(--bg)] text-[var(--text-body)] antialiased transition-colors duration-300">
         {children}
         <Toaster position="top-right" richColors />
       </body>

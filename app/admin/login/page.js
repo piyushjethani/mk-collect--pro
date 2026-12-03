@@ -52,7 +52,7 @@ export default function AdminLoginPage() {
       <div className="absolute top-6 left-6 z-10">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-deep-rose hover:text-burgundy transition-colors bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-rose-light shadow-sm"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-rose-light shadow-sm"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Return to Boutique
         </Link>
@@ -63,9 +63,9 @@ export default function AdminLoginPage() {
         <div className="bg-white rounded-3xl border border-rose-light/80 shadow-xl p-8 sm:p-10">
           {/* Logo & Monogram */}
           <div className="text-center mb-8">
-            <div className="relative w-20 h-20 mx-auto mb-3">
+            <div className="relative w-20 h-20 rounded-full bg-[#070707] border border-[#B69A69]/80 overflow-hidden mx-auto mb-3 shadow-md">
               <Image
-                src="/logo/logo.png"
+                src="/logo/brand-emblem.jpg"
                 alt="Muskan Collection"
                 fill
                 className="object-contain"
@@ -75,7 +75,7 @@ export default function AdminLoginPage() {
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy">
               Boutique Admin Portal
             </h2>
-            <p className="text-xs text-deep-rose/80 mt-1">
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
               Sign in with your management credentials to access the catalog & orders.
             </p>
           </div>
@@ -88,7 +88,7 @@ export default function AdminLoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Admin Email Address
               </label>
               <div className="relative">
@@ -100,12 +100,12 @@ export default function AdminLoginPage() {
                   required
                   className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none transition-colors"
                 />
-                <Mail className="w-4 h-4 text-deep-rose/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-deep-rose mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -117,11 +117,11 @@ export default function AdminLoginPage() {
                   required
                   className="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-xl border border-rose-light bg-blush/10 focus:bg-white focus:border-burgundy focus:outline-none transition-colors"
                 />
-                <Lock className="w-4 h-4 text-deep-rose/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-deep-rose/60 hover:text-burgundy"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -149,7 +149,7 @@ export default function AdminLoginPage() {
 
           {/* Quick Demo Credentials Reminder */}
           <div className="mt-8 pt-6 border-t border-rose-light/50 text-center">
-            <div className="inline-flex items-center gap-1.5 text-[11px] text-deep-rose/70 bg-blush/30 px-3 py-1.5 rounded-full border border-rose-light">
+            <div className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] bg-blush/30 px-3 py-1.5 rounded-full border border-rose-light">
               <ShieldCheck className="w-3.5 h-3.5 text-burgundy" />
               Default credentials prefilled for evaluation
             </div>
@@ -157,7 +157,7 @@ export default function AdminLoginPage() {
         </div>
 
         {/* Footer info */}
-        <p className="text-center text-[11px] text-deep-rose/60 mt-6">
+        <p className="text-center text-xs text-[var(--text-muted)] mt-6">
           Muskan Collection Boutique Admin Suite · Founder Piyush Jethani
         </p>
       </div>

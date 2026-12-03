@@ -96,7 +96,7 @@ export default function CartPage() {
     return (
       <div className="min-h-[72vh] flex items-center justify-center py-16 px-4 sm:px-8 bg-[var(--bg2)] transition-colors duration-300">
         <div className="max-w-md w-full text-center bg-[var(--surface)] border border-[var(--ink)]/70 p-8 sm:p-12">
-          <span className="cap text-[10px] text-[var(--gold)] block mb-3">Muskan Collection</span>
+          <span className="cap text-xs text-[var(--gold)] block mb-3">Muskan Collection</span>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--ink)] mb-3">
             Shopping bag
           </h1>
@@ -109,7 +109,7 @@ export default function CartPage() {
             </Link>
             <Link
               href="/collections"
-              className="px-6 py-3.5 border border-[var(--ink)]/70 text-[var(--ink)] hover:bg-[var(--btn)] hover:text-[var(--btnink)] cap text-[11px] transition-colors"
+              className="px-6 py-3.5 border border-[var(--ink)]/70 text-[var(--ink)] hover:bg-[var(--btn)] hover:text-[var(--btnink)] cap text-xs transition-colors"
             >
               Browse Collections
             </Link>
@@ -163,7 +163,7 @@ export default function CartPage() {
                       className="relative w-24 h-28 sm:w-[116px] sm:h-[136px] bg-[var(--line)] overflow-hidden shrink-0 block group"
                     >
                       <Image
-                        src={item.image || '/logo/logo.png'}
+                        src={item.image || '/logo/brand-emblem.jpg'}
                         alt={item.title || item.name}
                         fill
                         unoptimized={(item.image || '').startsWith('/uploads')}
@@ -232,7 +232,7 @@ export default function CartPage() {
                         {formatINR(item.price * item.quantity)}
                       </span>
                       {item.quantity > 1 && (
-                        <p className="text-[11px] text-[var(--mute)] mt-1 font-light">
+                        <p className="text-xs text-[var(--mute)] mt-1 font-light">
                           {formatINR(item.price)} each
                         </p>
                       )}
@@ -276,7 +276,7 @@ export default function CartPage() {
                   <button
                     type="submit"
                     disabled={isCheckingPincode || pincode.length !== 6}
-                    className="px-5 py-2.5 border border-[var(--ink)]/70 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-[10px] text-[var(--ink)] transition-colors"
+                    className="px-5 py-2.5 border border-[var(--ink)]/70 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-xs text-[var(--ink)] transition-colors"
                   >
                     {isCheckingPincode ? 'Checking' : 'Check'}
                   </button>
@@ -336,7 +336,7 @@ export default function CartPage() {
                     <button
                       type="submit"
                       disabled={isValidatingCoupon || !couponCode.trim()}
-                      className="px-5 py-2.5 border border-[var(--ink)]/70 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-[10.5px] text-[var(--ink)] transition-colors"
+                      className="px-5 py-2.5 border border-[var(--ink)]/70 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-xs text-[var(--ink)] transition-colors"
                     >
                       {isValidatingCoupon ? '...' : 'Apply'}
                     </button>
@@ -375,7 +375,7 @@ export default function CartPage() {
                   </span>
                 </div>
 
-                <p className="text-[11px] text-[var(--mute)] font-light mt-2.5">
+                <p className="text-xs text-[var(--mute)] font-light mt-2.5">
                   {pincodeStatus?.available
                     ? `Delivery ${pincodeStatus.estimatedDays} to pincode ${pincodeStatus.pincode}`
                     : `Delivery in 3–5 business days across India`}
@@ -386,7 +386,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={handleProceedToCheckout}
-                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] cap text-[11px] tracking-[0.22em] transition-colors text-center"
+                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] cap text-xs tracking-[0.22em] transition-colors text-center"
               >
                 Proceed to checkout
               </button>

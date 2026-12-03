@@ -83,13 +83,13 @@ export default function AdminReviewsPage() {
           <h1 className="font-serif text-2xl lg:text-3xl font-bold text-burgundy">
             Customer Reviews & Ratings
           </h1>
-          <p className="text-sm text-stone-600 mt-1">
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
             Moderate testimonials and authentic verified customer ratings.
           </p>
         </div>
         <button
           onClick={fetchReviews}
-          className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-deep-rose border border-rose-light rounded-lg hover:bg-blush/40 transition"
+          className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] border border-rose-light rounded-lg hover:bg-blush/40 transition"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -99,13 +99,13 @@ export default function AdminReviewsPage() {
       {/* Filter / Stats Bar */}
       <div className="bg-white p-4 rounded-xl border border-rose-light shadow-xs flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
           <input
             type="text"
             placeholder="Search by customer name or comment..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+            className="w-full pl-10 pr-4 py-2 text-sm border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
           />
         </div>
 
@@ -117,7 +117,7 @@ export default function AdminReviewsPage() {
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                 filter === tab
                   ? 'bg-burgundy text-white shadow-xs'
-                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                  : 'bg-[var(--bg2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
               }`}
             >
               {tab === 'ALL' ? 'All Reviews' : tab === 'PENDING' ? `Pending (${pendingCount})` : 'Approved'}
@@ -129,22 +129,22 @@ export default function AdminReviewsPage() {
       {/* Reviews Table */}
       <div className="bg-white rounded-xl border border-rose-light shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-sm text-stone-500">
+          <div className="p-12 text-center text-sm text-[var(--text-muted)]">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-burgundy" />
             Loading customer reviews...
           </div>
         ) : reviews.length === 0 ? (
           <div className="p-12 text-center">
-            <MessageSquare className="w-10 h-10 mx-auto text-stone-300 mb-3" />
+            <MessageSquare className="w-10 h-10 mx-auto text-[var(--text-muted)] mb-3" />
             <h3 className="text-base font-semibold text-ink">No reviews found</h3>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               Customer reviews submitted on product detail pages will appear here for moderation.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-offwhite border-b border-rose-light text-stone-600 font-semibold uppercase tracking-wider">
+              <thead className="bg-offwhite border-b border-rose-light text-[var(--text-secondary)] font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Customer</th>
                   <th className="py-3 px-4">Product</th>
@@ -162,7 +162,7 @@ export default function AdminReviewsPage() {
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-ink">{r.customerName}</div>
                         {r.customerPhone && (
-                          <div className="text-[11px] text-stone-400 font-mono">
+                          <div className="text-xs text-[var(--text-muted)] font-mono">
                             {r.customerPhone}
                           </div>
                         )}
@@ -172,14 +172,14 @@ export default function AdminReviewsPage() {
                           <Link
                             href={`/product/${r.product.slug}`}
                             target="_blank"
-                            className="inline-flex items-center gap-1 text-deep-rose hover:text-burgundy font-medium truncate"
+                            className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium truncate"
                           >
                             <ShoppingBag className="w-3 h-3 shrink-0" />
                             <span className="truncate">{r.product.name}</span>
                             <ExternalLink className="w-3 h-3 shrink-0" />
                           </Link>
                         ) : (
-                          <span className="text-stone-400">Deleted Product</span>
+                          <span className="text-[var(--text-muted)]">Deleted Product</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
@@ -188,16 +188,16 @@ export default function AdminReviewsPage() {
                             <Star
                               key={star}
                               className={`w-3.5 h-3.5 ${
-                                star <= r.rating ? 'fill-champagne' : 'text-stone-300'
+                                star <= r.rating ? 'fill-champagne' : 'text-[var(--text-muted)]'
                               }`}
                             />
                           ))}
                         </div>
                       </td>
                       <td className="py-3.5 px-4 max-w-sm">
-                        <p className="text-stone-700 line-clamp-3 leading-relaxed">{r.comment}</p>
+                        <p className="text-[var(--text-secondary)] line-clamp-3 leading-relaxed">{r.comment}</p>
                       </td>
-                      <td className="py-3.5 px-4 text-stone-500 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-[var(--text-muted)] whitespace-nowrap">
                         {new Date(r.createdAt).toLocaleDateString('en-IN', {
                           day: 'numeric',
                           month: 'short',
@@ -206,7 +206,7 @@ export default function AdminReviewsPage() {
                       </td>
                       <td className="py-3.5 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                             r.isApproved
                               ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                               : 'bg-amber-100 text-amber-800 border-amber-300'
@@ -229,7 +229,7 @@ export default function AdminReviewsPage() {
                             onClick={() => handleToggleApproval(r)}
                             className={`px-2.5 py-1 rounded text-xs font-semibold transition ${
                               r.isApproved
-                                ? 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                                ? 'bg-[var(--bg2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
                                 : 'bg-emerald-600 text-white hover:bg-emerald-700'
                             }`}
                           >
@@ -237,7 +237,7 @@ export default function AdminReviewsPage() {
                           </button>
                           <button
                             onClick={() => handleDelete(r.id)}
-                            className="p-1.5 rounded text-stone-400 hover:text-red-600 hover:bg-red-50 transition"
+                            className="p-1.5 rounded text-[var(--text-muted)] hover:text-red-600 hover:bg-red-50 transition"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

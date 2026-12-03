@@ -7,5 +7,5 @@ export default function SubcategoriesRedirect() {
   useEffect(() => {
     router.replace('/admin/dashboard/categories');
   }, [router]);
-  return <div className="p-8 text-center text-xs text-stone-500">Redirecting to Categories...</div>;
+  return <div className="p-8 text-center text-xs text-[var(--text-muted)]">Redirecting to Categories...</div>;
 }

@@ -173,14 +173,14 @@ export default function AdminBannersPage() {
           <h1 className="font-serif text-2xl lg:text-3xl font-bold text-burgundy">
             Hero & Promo Banners
           </h1>
-          <p className="text-sm text-stone-600 mt-1">
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
             Manage the homepage carousel slides and high-impact couture announcements.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchBanners}
-            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-deep-rose border border-rose-light rounded-lg hover:bg-blush/40 transition"
+            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] border border-rose-light rounded-lg hover:bg-blush/40 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -197,15 +197,15 @@ export default function AdminBannersPage() {
 
       {/* Banner Cards Grid */}
       {loading ? (
-        <div className="bg-white rounded-xl border border-rose-light p-12 text-center text-sm text-stone-500">
+        <div className="bg-white rounded-xl border border-rose-light p-12 text-center text-sm text-[var(--text-muted)]">
           <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-burgundy" />
           Loading hero banners...
         </div>
       ) : banners.length === 0 ? (
         <div className="bg-white rounded-xl border border-rose-light p-12 text-center">
-          <Flag className="w-10 h-10 mx-auto text-stone-300 mb-3" />
+          <Flag className="w-10 h-10 mx-auto text-[var(--text-muted)] mb-3" />
           <h3 className="text-base font-semibold text-ink">No banners found</h3>
-          <p className="text-xs text-stone-500 mt-1">
+          <p className="text-xs text-[var(--text-muted)] mt-1">
             Create your first homepage slide to welcome visitors in royal style.
           </p>
         </div>
@@ -217,7 +217,7 @@ export default function AdminBannersPage() {
               className="bg-white rounded-xl border border-rose-light shadow-xs overflow-hidden flex flex-col group hover:shadow-md transition"
             >
               {/* Image Preview */}
-              <div className="relative aspect-[21/9] w-full bg-stone-100 overflow-hidden">
+              <div className="relative aspect-[21/9] w-full bg-[var(--bg2)] overflow-hidden">
                 {b.imageUrl ? (
                   <Image
                     src={b.imageUrl}
@@ -227,20 +227,20 @@ export default function AdminBannersPage() {
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-stone-400 text-xs">
+                  <div className="w-full h-full flex items-center justify-center text-[var(--text-muted)] text-xs">
                     No image
                   </div>
                 )}
                 {/* Overlay Badge */}
                 <div className="absolute top-3 left-3 flex gap-2">
-                  <span className="px-2.5 py-1 bg-ink/75 backdrop-blur-xs text-white text-[10px] font-semibold rounded-md">
+                  <span className="px-2.5 py-1 bg-ink/75 backdrop-blur-xs text-white text-xs font-semibold rounded-md">
                     Order: {b.displayOrder}
                   </span>
                   <span
-                    className={`px-2.5 py-1 rounded-md text-[10px] font-semibold border ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
                       b.isActive
                         ? 'bg-emerald-600/90 text-white border-emerald-500'
-                        : 'bg-stone-800/90 text-stone-300 border-stone-600'
+                        : 'bg-stone-800/90 text-[#D6CFC4] border-stone-600'
                     }`}
                   >
                     {b.isActive ? 'Active' : 'Hidden'}
@@ -252,11 +252,11 @@ export default function AdminBannersPage() {
               <div className="p-4 flex-1 flex flex-col justify-between">
                 <div>
                   <h3 className="font-serif text-lg font-bold text-burgundy">{b.title}</h3>
-                  {b.subtitle && <p className="text-xs text-stone-600 mt-0.5">{b.subtitle}</p>}
+                  {b.subtitle && <p className="text-xs text-[var(--text-secondary)] mt-0.5">{b.subtitle}</p>}
                   {b.ctaText && (
-                    <div className="mt-2 flex items-center gap-1 text-xs text-deep-rose font-medium">
+                    <div className="mt-2 flex items-center gap-1 text-xs text-[var(--text-secondary)] font-medium">
                       <span>CTA: {b.ctaText}</span>
-                      <span className="text-stone-400">({b.ctaUrl || '/'})</span>
+                      <span className="text-[var(--text-muted)]">({b.ctaUrl || '/'})</span>
                     </div>
                   )}
                 </div>
@@ -267,7 +267,7 @@ export default function AdminBannersPage() {
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border transition ${
                       b.isActive
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-stone-100 text-stone-600 border-stone-300 hover:bg-stone-200'
+                        : 'bg-[var(--bg2)] text-[var(--text-secondary)] border-[var(--line)] hover:bg-[var(--surface-hover)]'
                     }`}
                   >
                     {b.isActive ? (
@@ -276,7 +276,7 @@ export default function AdminBannersPage() {
                       </>
                     ) : (
                       <>
-                        <XCircle className="w-3.5 h-3.5 text-stone-400" /> Inactive
+                        <XCircle className="w-3.5 h-3.5 text-[var(--text-muted)]" /> Inactive
                       </>
                     )}
                   </button>
@@ -284,14 +284,14 @@ export default function AdminBannersPage() {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleOpenEdit(b)}
-                      className="p-1.5 rounded-lg border border-stone-200 text-stone-600 hover:text-burgundy hover:bg-stone-50 transition"
+                      className="p-1.5 rounded-lg border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition"
                       title="Edit banner"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(b.id)}
-                      className="p-1.5 rounded-lg border border-stone-200 text-stone-400 hover:text-red-600 hover:bg-red-50 transition"
+                      className="p-1.5 rounded-lg border border-[var(--line)] text-[var(--text-muted)] hover:text-red-600 hover:bg-red-50 transition"
                       title="Delete banner"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -318,7 +318,7 @@ export default function AdminBannersPage() {
               </h3>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1 text-stone-400 hover:text-stone-700 rounded-md"
+                className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-md"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -326,7 +326,7 @@ export default function AdminBannersPage() {
 
             <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Banner Title *
                 </label>
                 <input
@@ -335,24 +335,24 @@ export default function AdminBannersPage() {
                   placeholder="e.g. The Royal Couture Edit 2026"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">Subtitle</label>
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Subtitle</label>
                 <input
                   type="text"
                   placeholder="e.g. Discover Timeless Hand-Embroidered Bridal Splendour"
                   value={formData.subtitle}
                   onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 />
               </div>
 
               {/* Banner Image / Upload */}
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Banner Image *
                 </label>
                 <div className="flex gap-2">
@@ -362,7 +362,7 @@ export default function AdminBannersPage() {
                     placeholder="https://... or /uploads/... from device"
                     value={formData.imageUrl}
                     onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                    className="flex-1 text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="flex-1 text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                   <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 bg-blush/60 hover:bg-blush border border-rose-light rounded-lg text-xs font-semibold text-burgundy transition">
                     <Upload className="w-3.5 h-3.5" />
@@ -377,7 +377,7 @@ export default function AdminBannersPage() {
                   </label>
                 </div>
                 {formData.imageUrl && (
-                  <div className="mt-2 relative aspect-[21/9] rounded-lg overflow-hidden border border-rose-light bg-stone-50">
+                  <div className="mt-2 relative aspect-[21/9] rounded-lg overflow-hidden border border-rose-light bg-[var(--bg2)]">
                     <Image
                       src={formData.imageUrl}
                       alt="Banner Preview"
@@ -390,7 +390,7 @@ export default function AdminBannersPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     CTA Button Text
                   </label>
                   <input
@@ -398,11 +398,11 @@ export default function AdminBannersPage() {
                     placeholder="e.g. Explore Collection →"
                     value={formData.ctaText}
                     onChange={(e) => setFormData({ ...formData, ctaText: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     CTA Link URL
                   </label>
                   <input
@@ -410,29 +410,29 @@ export default function AdminBannersPage() {
                     placeholder="e.g. /collections/lehengas"
                     value={formData.ctaUrl}
                     onChange={(e) => setFormData({ ...formData, ctaUrl: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Display Order
                   </label>
                   <input
                     type="number"
                     value={formData.displayOrder}
                     onChange={(e) => setFormData({ ...formData, displayOrder: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">Type</label>
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Type</label>
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   >
                     <option value="IMAGE">Image Slide</option>
                     <option value="VIDEO">Video Slide</option>
@@ -448,7 +448,7 @@ export default function AdminBannersPage() {
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                   className="w-4 h-4 text-burgundy accent-burgundy rounded"
                 />
-                <label htmlFor="bannerIsActive" className="text-xs text-stone-700 font-medium">
+                <label htmlFor="bannerIsActive" className="text-xs text-[var(--text-secondary)] font-medium">
                   Banner is active and displayed in homepage hero slider
                 </label>
               </div>
@@ -457,7 +457,7 @@ export default function AdminBannersPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200"
+                  className="px-4 py-2 text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg2)] rounded-lg hover:bg-[var(--surface-hover)]"
                 >
                   Cancel
                 </button>

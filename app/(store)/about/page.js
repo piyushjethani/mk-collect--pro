@@ -20,8 +20,8 @@ export default function AboutUsPage() {
     <div className="bg-offwhite min-h-screen py-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Breadcrumb */}
-        <nav className="text-xs text-stone-500 flex items-center gap-1.5 font-medium">
-          <Link href="/" className="hover:text-burgundy transition">Home</Link>
+        <nav className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 font-medium">
+          <Link href="/" className="hover:text-[var(--text-primary)] transition">Home</Link>
           <span>/</span>
           <span className="text-burgundy font-semibold">About Us</span>
         </nav>
@@ -38,7 +38,7 @@ export default function AboutUsPage() {
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-burgundy tracking-tight">
             Elegance in Every Thread
           </h1>
-          <p className="text-stone-600 text-sm sm:text-base mt-4 leading-relaxed font-light">
+          <p className="text-[var(--text-secondary)] text-sm sm:text-base mt-4 leading-relaxed font-light">
             Founded in 2015 by Piyush Jethani, Muskan Collection is an ode to timeless Indian craftsmanship, regal bridal couture, and the delicate art of bespoke celebratory dressing.
           </p>
         </div>
@@ -46,7 +46,7 @@ export default function AboutUsPage() {
         {/* Founder Story Card */}
         <div className="bg-white rounded-3xl border border-rose-light p-8 sm:p-12 shadow-sm relative overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            <div className="md:col-span-5 relative aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 shadow-md">
+            <div className="md:col-span-5 relative aspect-[3/4] rounded-2xl overflow-hidden bg-[var(--bg2)] shadow-md">
               <Image
                 src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80"
                 alt="Muskan Collection Atelier"
@@ -55,7 +55,7 @@ export default function AboutUsPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 text-white">
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-champagne block">
+                <span className="text-xs uppercase tracking-wider font-semibold text-champagne block">
                   Trusted Boutique Since 2015
                 </span>
                 <p className="font-serif text-lg font-bold">Mumbai Flagship Atelier</p>
@@ -63,13 +63,13 @@ export default function AboutUsPage() {
             </div>
 
             <div className="md:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blush/60 text-deep-rose text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blush/60 text-[var(--text-secondary)] text-xs font-semibold">
                 <Award className="w-3.5 h-3.5" /> Founder&apos;s Vision
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
                 A Decade of Dressing India&apos;s Royal Celebrations
               </h2>
-              <div className="space-y-4 text-xs sm:text-sm text-stone-600 leading-relaxed">
+              <div className="space-y-4 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                 <p>
                   Muskan Collection began in 2015 under the visionary leadership of Piyush Jethani with a singular ambition: to bridge classical royal Indian silhouettes with contemporary, effortless silhouettes for modern women.
                 </p>
@@ -93,7 +93,7 @@ export default function AboutUsPage() {
             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy">
               The Four Pillars of Muskan Collection
             </h3>
-            <p className="text-xs text-stone-500 mt-2">Our commitment to every bride and discerning patron.</p>
+            <p className="text-xs text-[var(--text-muted)] mt-2">Our commitment to every bride and discerning patron.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -102,7 +102,7 @@ export default function AboutUsPage() {
                 <Sparkles className="w-5 h-5" />
               </div>
               <h4 className="font-serif text-base font-bold text-ink">Artisanal Mastery</h4>
-              <p className="text-xs text-stone-600 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Handcrafted by multigenerational master karigars specializing in authentic zardozi, gota, and threadwork.
               </p>
             </div>
@@ -112,7 +112,7 @@ export default function AboutUsPage() {
                 <Heart className="w-5 h-5" />
               </div>
               <h4 className="font-serif text-base font-bold text-ink">Pure Silks & Velvets</h4>
-              <p className="text-xs text-stone-600 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 We select only premium micro-velvets, pure Banarasi georgettes, raw silks, and delicate Italian tulles.
               </p>
             </div>
@@ -122,7 +122,7 @@ export default function AboutUsPage() {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h4 className="font-serif text-base font-bold text-ink">Custom Fit Guarantee</h4>
-              <p className="text-xs text-stone-600 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Bespoke waist, blouse, and length customizations tailored to your exact measurements via WhatsApp concierge.
               </p>
             </div>
@@ -132,7 +132,7 @@ export default function AboutUsPage() {
                 <Truck className="w-5 h-5" />
               </div>
               <h4 className="font-serif text-base font-bold text-ink">Pan-India Express</h4>
-              <p className="text-xs text-stone-600 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Insured doorstep express dispatch across every corner of India with real-time tracking support.
               </p>
             </div>
@@ -140,17 +140,17 @@ export default function AboutUsPage() {
         </div>
 
         {/* CTA Banner */}
-        <div className="bg-gradient-to-r from-burgundy to-deep-rose rounded-3xl p-8 sm:p-12 text-white text-center shadow-lg space-y-5">
-          <h3 className="font-serif text-2xl sm:text-4xl font-bold text-champagne">
+        <div className="bg-[#171717] border border-[#2F2B27] rounded-3xl p-8 sm:p-12 text-[#F5F1EA] text-center shadow-lg space-y-5">
+          <h3 className="font-serif text-2xl sm:text-4xl font-bold text-[#D4B982]">
             Ready to Discover Your Dream Outfit?
           </h3>
-          <p className="text-xs sm:text-sm text-rose-100 max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm text-[#D6CFC4] max-w-xl mx-auto leading-[1.6]">
             Browse our new bridal and festive arrivals online, or chat directly with our founder and master stylists.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <Link
               href="/new-arrivals"
-              className="w-full sm:w-auto px-6 py-3 bg-white text-burgundy text-xs font-semibold rounded-xl hover:bg-champagne hover:text-ink transition flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 bg-[#F5F1EA] text-[#111111] text-xs font-semibold rounded-xl hover:bg-[#D4B982] hover:text-[#111111] transition flex items-center justify-center gap-2"
             >
               <span>Explore New Arrivals</span>
               <ArrowRight className="w-4 h-4" />

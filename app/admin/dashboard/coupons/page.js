@@ -161,14 +161,14 @@ export default function AdminCouponsPage() {
           <h1 className="font-serif text-2xl lg:text-3xl font-bold text-burgundy">
             Coupons & Discounts
           </h1>
-          <p className="text-sm text-stone-600 mt-1">
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
             Create festive promotions, percentage discounts, and minimum order rules.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchCoupons}
-            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-deep-rose border border-rose-light rounded-lg hover:bg-blush/40 transition"
+            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] border border-rose-light rounded-lg hover:bg-blush/40 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -186,16 +186,16 @@ export default function AdminCouponsPage() {
       {/* Search and Filters */}
       <div className="bg-white p-4 rounded-xl border border-rose-light shadow-xs flex items-center justify-between">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
           <input
             type="text"
             placeholder="Search coupon code or description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+            className="w-full pl-10 pr-4 py-2 text-sm border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
           />
         </div>
-        <p className="text-xs text-stone-500 font-medium hidden sm:block">
+        <p className="text-xs text-[var(--text-muted)] font-medium hidden sm:block">
           Total: <span className="font-bold text-burgundy">{coupons.length}</span> coupons
         </p>
       </div>
@@ -203,22 +203,22 @@ export default function AdminCouponsPage() {
       {/* Coupons Table */}
       <div className="bg-white rounded-xl border border-rose-light shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-sm text-stone-500">
+          <div className="p-12 text-center text-sm text-[var(--text-muted)]">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-burgundy" />
             Loading coupons...
           </div>
         ) : filteredCoupons.length === 0 ? (
           <div className="p-12 text-center">
-            <Tag className="w-10 h-10 mx-auto text-stone-300 mb-3" />
+            <Tag className="w-10 h-10 mx-auto text-[var(--text-muted)] mb-3" />
             <h3 className="text-base font-semibold text-ink">No coupons found</h3>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1">
               Click &quot;Add Coupon&quot; to create your first boutique promo code.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-offwhite border-b border-rose-light text-stone-600 font-semibold uppercase tracking-wider">
+              <thead className="bg-offwhite border-b border-rose-light text-[var(--text-secondary)] font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Coupon Code</th>
                   <th className="py-3 px-4">Discount</th>
@@ -241,7 +241,7 @@ export default function AdminCouponsPage() {
                           {c.code}
                         </div>
                         {c.description && (
-                          <div className="text-[11px] text-stone-500 line-clamp-1">{c.description}</div>
+                          <div className="text-xs text-[var(--text-muted)] line-clamp-1">{c.description}</div>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
@@ -251,31 +251,31 @@ export default function AdminCouponsPage() {
                             : `₹${Number(c.discountValue).toLocaleString('en-IN')} FLAT`}
                         </span>
                         {c.maxDiscountAmount && (
-                          <div className="text-[10px] text-stone-500">
+                          <div className="text-xs text-[var(--text-muted)]">
                             Up to ₹{Number(c.maxDiscountAmount).toLocaleString('en-IN')}
                           </div>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-stone-600">
+                      <td className="py-3.5 px-4 text-[var(--text-secondary)]">
                         {Number(c.minOrderAmount) > 0 ? (
                           <div>Min ₹{Number(c.minOrderAmount).toLocaleString('en-IN')}</div>
                         ) : (
-                          <div className="text-stone-400">No minimum</div>
+                          <div className="text-[var(--text-muted)]">No minimum</div>
                         )}
-                        <div className="text-[10px] text-stone-500">
+                        <div className="text-xs text-[var(--text-muted)]">
                           {c.perCustomerLimit} per customer
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="font-mono font-medium text-stone-700">
+                        <span className="font-mono font-medium text-[var(--text-secondary)]">
                           {c.usedCount}
                           {c.usageLimit ? ` / ${c.usageLimit}` : ' used'}
                         </span>
                         {isExhausted && (
-                          <div className="text-[10px] font-semibold text-red-600">Exhausted</div>
+                          <div className="text-xs font-semibold text-red-600">Exhausted</div>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-stone-600">
+                      <td className="py-3.5 px-4 text-[var(--text-secondary)]">
                         {c.expiresAt ? (
                           <div>
                             {new Date(c.expiresAt).toLocaleDateString('en-IN', {
@@ -284,20 +284,20 @@ export default function AdminCouponsPage() {
                               year: 'numeric',
                             })}
                             {isExpired && (
-                              <div className="text-[10px] font-semibold text-red-600">Expired</div>
+                              <div className="text-xs font-semibold text-red-600">Expired</div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-stone-400">No expiry</span>
+                          <span className="text-[var(--text-muted)]">No expiry</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4">
                         <button
                           onClick={() => handleToggleActive(c)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition ${
                             c.isActive && !isExpired && !isExhausted
                               ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                              : 'bg-stone-100 text-stone-500 border-stone-300'
+                              : 'bg-[var(--bg2)] text-[var(--text-muted)] border-[var(--line)]'
                           }`}
                         >
                           {c.isActive && !isExpired && !isExhausted ? (
@@ -315,14 +315,14 @@ export default function AdminCouponsPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleOpenEdit(c)}
-                            className="p-1.5 rounded-lg border border-stone-200 text-stone-600 hover:text-burgundy hover:bg-stone-50 transition"
+                            className="p-1.5 rounded-lg border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition"
                             title="Edit"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(c.id)}
-                            className="p-1.5 rounded-lg border border-stone-200 text-stone-400 hover:text-red-600 hover:bg-red-50 transition"
+                            className="p-1.5 rounded-lg border border-[var(--line)] text-[var(--text-muted)] hover:text-red-600 hover:bg-red-50 transition"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -352,7 +352,7 @@ export default function AdminCouponsPage() {
               </h3>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1 text-stone-400 hover:text-stone-700 rounded-md"
+                className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-md"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -360,7 +360,7 @@ export default function AdminCouponsPage() {
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Coupon Code *
                 </label>
                 <input
@@ -369,12 +369,12 @@ export default function AdminCouponsPage() {
                   placeholder="e.g. DIWALI20"
                   value={formData.code}
                   onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                  className="w-full font-mono text-sm uppercase px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full font-mono text-sm uppercase px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Description
                 </label>
                 <input
@@ -382,26 +382,26 @@ export default function AdminCouponsPage() {
                   placeholder="e.g. 20% festive discount on all royal couture"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Discount Type *
                   </label>
                   <select
                     value={formData.discountType}
                     onChange={(e) => setFormData({ ...formData, discountType: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   >
                     <option value="PERCENT">Percentage (%)</option>
                     <option value="FLAT">Flat Amount (₹)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Discount Value *
                   </label>
                   <input
@@ -411,14 +411,14 @@ export default function AdminCouponsPage() {
                     placeholder={formData.discountType === 'PERCENT' ? 'e.g. 15' : 'e.g. 500'}
                     value={formData.discountValue}
                     onChange={(e) => setFormData({ ...formData, discountValue: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Min Order Amount (₹)
                   </label>
                   <input
@@ -427,11 +427,11 @@ export default function AdminCouponsPage() {
                     placeholder="e.g. 2500"
                     value={formData.minOrderAmount}
                     onChange={(e) => setFormData({ ...formData, minOrderAmount: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Max Discount (₹, for %)
                   </label>
                   <input
@@ -440,14 +440,14 @@ export default function AdminCouponsPage() {
                     placeholder="e.g. 3000"
                     value={formData.maxDiscountAmount}
                     onChange={(e) => setFormData({ ...formData, maxDiscountAmount: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Total Usage Limit
                   </label>
                   <input
@@ -456,11 +456,11 @@ export default function AdminCouponsPage() {
                     placeholder="Leave empty for unlimited"
                     value={formData.usageLimit}
                     onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                     Per Customer Limit
                   </label>
                   <input
@@ -468,20 +468,20 @@ export default function AdminCouponsPage() {
                     step="1"
                     value={formData.perCustomerLimit}
                     onChange={(e) => setFormData({ ...formData, perCustomerLimit: e.target.value })}
-                    className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Expiry Date
                 </label>
                 <input
                   type="date"
                   value={formData.expiresAt}
                   onChange={(e) => setFormData({ ...formData, expiresAt: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 />
               </div>
 
@@ -493,7 +493,7 @@ export default function AdminCouponsPage() {
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                   className="w-4 h-4 text-burgundy accent-burgundy rounded"
                 />
-                <label htmlFor="isActive" className="text-xs text-stone-700 font-medium">
+                <label htmlFor="isActive" className="text-xs text-[var(--text-secondary)] font-medium">
                   Coupon is active and available for customer use
                 </label>
               </div>
@@ -502,7 +502,7 @@ export default function AdminCouponsPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200"
+                  className="px-4 py-2 text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg2)] rounded-lg hover:bg-[var(--surface-hover)]"
                 >
                   Cancel
                 </button>

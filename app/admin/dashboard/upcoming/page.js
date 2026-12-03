@@ -1,23 +1,21 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Film,
+  Image as ImageIcon,
   Plus,
   Edit2,
   Trash2,
   CheckCircle,
   XCircle,
   Upload,
-  Play,
-  Pause,
   X,
   RefreshCw,
   Sparkles,
-  ExternalLink,
-  Volume2,
-  VolumeX,
+  LayoutTemplate,
+  Video,
 } from 'lucide-react';
 import {
   getAdminUpcomingVideos,
@@ -28,12 +26,38 @@ import {
 } from '@/services/admin.service';
 import { toast } from 'sonner';
 
+const TEMPLATE_PRESETS = [
+  {
+    id: 'CINEMATIC_CENTER',
+    name: 'Editorial Center',
+    desc: 'Full-width film/photo with centered title, Play icon & button',
+  },
+  {
+    id: 'SPLIT_SHOWCASE',
+    name: 'Split Atelier',
+    desc: '50/50 side-by-side visual stage + luxury campaign story card',
+  },
+  {
+    id: 'LOOKBOOK_GALLERY',
+    name: 'Lookbook Reel',
+    desc: 'Main stage + clickable strip for multiple photos & videos',
+  },
+  {
+    id: 'MINIMAL_POSTER',
+    name: 'Minimal Billboard',
+    desc: 'Clean full-bleed campaign frame with bottom-left copy',
+  },
+];
+
 const INITIAL_FORM = {
   title: 'BECOMING',
   subtitle: 'A regal couture preview. Where heritage craftsmanship meets modern bridal silhouettes.',
   badge: 'UPCOMING COLLECTION',
+  mediaType: 'VIDEO',
+  template: 'CINEMATIC_CENTER',
   videoUrl: '',
   thumbnailUrl: '',
+  galleryUrls: [],
   ctaText: 'VIEW THE COLLECTION',
   ctaUrl: '/collections',
   displayOrder: '0',
@@ -49,6 +73,10 @@ export default function AdminUpcomingVideosPage() {
   const [saving, setSaving] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingPoster, setUploadingPoster] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [newGalleryUrl, setNewGalleryUrl] = useState('');
+  const [newGalleryType, setNewGalleryType] = useState('PHOTO');
+  const [newGalleryCaption, setNewGalleryCaption] = useState('');
   const [deleteId, setDeleteId] = useState(null);
 
   const fetchVideos = async () => {
@@ -57,8 +85,8 @@ export default function AdminUpcomingVideosPage() {
       const res = await getAdminUpcomingVideos();
       setVideos(res.data || []);
     } catch (err) {
-      console.error('Failed to load upcoming videos:', err);
-      toast.error('Failed to fetch upcoming videos');
+      console.error('Failed to load Becoming Films:', err);
+      toast.error('Failed to fetch Becoming Films campaigns');
     } finally {
       setLoading(false);
     }
@@ -71,6 +99,8 @@ export default function AdminUpcomingVideosPage() {
   const handleOpenCreate = () => {
     setEditingVideo(null);
     setFormData(INITIAL_FORM);
+    setNewGalleryUrl('');
+    setNewGalleryCaption('');
     setModalOpen(true);
   };
 
@@ -80,20 +110,24 @@ export default function AdminUpcomingVideosPage() {
       title: v.title,
       subtitle: v.subtitle || '',
       badge: v.badge || '',
-      videoUrl: v.videoUrl,
+      mediaType: v.mediaType === 'PHOTO' ? 'PHOTO' : 'VIDEO',
+      template: v.template || 'CINEMATIC_CENTER',
+      videoUrl: v.videoUrl || '',
       thumbnailUrl: v.thumbnailUrl || '',
+      galleryUrls: Array.isArray(v.galleryUrls) ? v.galleryUrls : [],
       ctaText: v.ctaText || 'VIEW THE COLLECTION',
       ctaUrl: v.ctaUrl || '/collections',
       displayOrder: String(v.displayOrder ?? 0),
       isActive: v.isActive,
     });
+    setNewGalleryUrl('');
+    setNewGalleryCaption('');
     setModalOpen(true);
   };
 
   const handleVideoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (!file.type.startsWith('video/')) {
       toast.error('Please upload a valid video file (MP4, WebM, MOV)');
       return;
@@ -104,12 +138,13 @@ export default function AdminUpcomingVideosPage() {
       const res = await uploadToCloudinary(file);
       setFormData((prev) => ({
         ...prev,
+        mediaType: 'VIDEO',
         videoUrl: res.url,
       }));
       toast.success('Video uploaded successfully!');
     } catch (err) {
       console.error('Video upload failed:', err);
-      toast.error('Failed to upload video. You can also paste an MP4 URL directly.');
+      toast.error('Failed to upload video.');
     } finally {
       setUploadingVideo(false);
     }
@@ -118,7 +153,6 @@ export default function AdminUpcomingVideosPage() {
   const handlePosterUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (!file.type.startsWith('image/')) {
       toast.error('Please upload an image file (JPEG, PNG, WebP)');
       return;
@@ -131,12 +165,81 @@ export default function AdminUpcomingVideosPage() {
         ...prev,
         thumbnailUrl: res.url,
       }));
-      toast.success('Poster image uploaded successfully!');
+      toast.success('Photo uploaded successfully!');
     } catch (err) {
-      console.error('Poster upload failed:', err);
-      toast.error('Failed to upload image. You can also paste a poster URL directly.');
+      console.error('Photo upload failed:', err);
+      toast.error('Failed to upload image.');
     } finally {
       setUploadingPoster(false);
+    }
+  };
+
+  const handleGalleryBatchUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setUploadingGallery(true);
+    try {
+      const uploadedItems = [];
+      for (const file of files) {
+        const isVid = file.type.startsWith('video/');
+        const res = await uploadToCloudinary(file);
+        uploadedItems.push({
+          type: isVid ? 'VIDEO' : 'PHOTO',
+          url: res.url,
+          thumbnailUrl: isVid ? null : res.url,
+          caption: file.name.replace(/\.[^/.]+$/, ''),
+        });
+      }
+
+      setFormData((prev) => ({
+        ...prev,
+        galleryUrls: [...(prev.galleryUrls || []), ...uploadedItems],
+      }));
+      toast.success(`Added ${uploadedItems.length} media item(s) to showcase gallery`);
+    } catch (err) {
+      console.error('Multi-media upload failed:', err);
+      toast.error('Some media files failed to upload.');
+    } finally {
+      setUploadingGallery(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleAddGalleryUrlItem = () => {
+    if (!newGalleryUrl.trim()) return;
+    setFormData((prev) => ({
+      ...prev,
+      galleryUrls: [
+        ...(prev.galleryUrls || []),
+        {
+          type: newGalleryType,
+          url: newGalleryUrl.trim(),
+          thumbnailUrl: newGalleryType === 'PHOTO' ? newGalleryUrl.trim() : null,
+          caption: newGalleryCaption.trim() || null,
+        },
+      ],
+    }));
+    setNewGalleryUrl('');
+    setNewGalleryCaption('');
+  };
+
+  const handleRemoveGalleryItem = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      galleryUrls: (prev.galleryUrls || []).filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleQuickTemplateSwitch = async (item, templateId) => {
+    try {
+      await updateAdminUpcomingVideo(item.id, { template: templateId });
+      setVideos((prev) =>
+        prev.map((v) => (v.id === item.id ? { ...v, template: templateId } : v))
+      );
+      toast.success(`Template switched to ${TEMPLATE_PRESETS.find((t) => t.id === templateId)?.name}`);
+    } catch {
+      toast.error('Failed to switch template');
     }
   };
 
@@ -148,8 +251,17 @@ export default function AdminUpcomingVideosPage() {
       return;
     }
 
-    if (!formData.videoUrl.trim()) {
-      toast.error('Please upload a video or provide a video URL');
+    const hasMedia =
+      formData.mediaType === 'VIDEO'
+        ? Boolean(formData.videoUrl.trim() || formData.galleryUrls?.some((g) => g.type === 'VIDEO'))
+        : Boolean(formData.thumbnailUrl.trim() || formData.galleryUrls?.length);
+
+    if (!hasMedia) {
+      toast.error(
+        formData.mediaType === 'VIDEO'
+          ? 'Please upload a video or provide a video URL'
+          : 'Please upload a photo or add media to gallery'
+      );
       return;
     }
 
@@ -159,8 +271,11 @@ export default function AdminUpcomingVideosPage() {
         title: formData.title.trim(),
         subtitle: formData.subtitle.trim() || null,
         badge: formData.badge.trim() || null,
-        videoUrl: formData.videoUrl.trim(),
+        mediaType: formData.mediaType,
+        template: formData.template,
+        videoUrl: formData.videoUrl.trim() || null,
         thumbnailUrl: formData.thumbnailUrl.trim() || null,
+        galleryUrls: formData.galleryUrls || [],
         ctaText: formData.ctaText.trim() || 'VIEW THE COLLECTION',
         ctaUrl: formData.ctaUrl.trim() || '/collections',
         displayOrder: parseInt(formData.displayOrder, 10) || 0,
@@ -169,17 +284,17 @@ export default function AdminUpcomingVideosPage() {
 
       if (editingVideo) {
         await updateAdminUpcomingVideo(editingVideo.id, payload);
-        toast.success(`Updated upcoming video "${payload.title}"`);
+        toast.success(`Updated "${payload.title}"`);
       } else {
         await createAdminUpcomingVideo(payload);
-        toast.success(`Created upcoming video "${payload.title}"`);
+        toast.success(`Created "${payload.title}"`);
       }
 
       setModalOpen(false);
       fetchVideos();
     } catch (err) {
-      console.error('Failed to save upcoming video:', err);
-      toast.error(err.response?.data?.message || 'Failed to save upcoming video');
+      console.error('Failed to save Becoming campaign:', err);
+      toast.error(err.response?.data?.message || 'Failed to save campaign');
     } finally {
       setSaving(false);
     }
@@ -187,19 +302,12 @@ export default function AdminUpcomingVideosPage() {
 
   const handleToggleActive = async (v) => {
     try {
-      await updateAdminUpcomingVideo(v.id, {
-        isActive: !v.isActive,
-      });
-      toast.success(
-        `Video is now ${!v.isActive ? 'Active (Live on Homepage)' : 'Hidden'}`
-      );
+      await updateAdminUpcomingVideo(v.id, { isActive: !v.isActive });
+      toast.success(`Item is now ${!v.isActive ? 'Live on Homepage' : 'Hidden'}`);
       setVideos((prev) =>
-        prev.map((item) =>
-          item.id === v.id ? { ...item, isActive: !item.isActive } : item
-        )
+        prev.map((item) => (item.id === v.id ? { ...item, isActive: !item.isActive } : item))
       );
-    } catch (err) {
-      console.error('Failed to toggle status:', err);
+    } catch {
       toast.error('Could not update status');
     }
   };
@@ -207,12 +315,11 @@ export default function AdminUpcomingVideosPage() {
   const handleDelete = async (id) => {
     try {
       await deleteAdminUpcomingVideo(id);
-      toast.success('Upcoming video deleted successfully');
+      toast.success('Deleted successfully');
       setVideos((prev) => prev.filter((item) => item.id !== id));
       setDeleteId(null);
-    } catch (err) {
-      console.error('Delete failed:', err);
-      toast.error('Failed to delete upcoming video');
+    } catch {
+      toast.error('Failed to delete');
     }
   };
 
@@ -228,11 +335,11 @@ export default function AdminUpcomingVideosPage() {
               <Film className="w-5 h-5" />
             </span>
             <h1 className="font-serif text-2xl font-bold text-burgundy">
-              Upcoming Collection Video
+              Becoming Films Studio
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-deep-rose/80">
-            Manage the cinematic full-width runway video section displayed immediately after <strong>New Arrivals</strong> on the storefront.
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+            Manage multiple videos, high-res photos, and visual display templates for the <strong>BECOMING</strong> homepage showcase.
           </p>
         </div>
 
@@ -240,26 +347,26 @@ export default function AdminUpcomingVideosPage() {
           <button
             onClick={fetchVideos}
             disabled={loading}
-            className="p-2.5 rounded-xl border border-rose-light text-deep-rose hover:bg-blush/30 hover:text-burgundy transition-all disabled:opacity-50"
+            className="p-2.5 rounded-xl border border-rose-light text-[var(--text-secondary)] hover:bg-blush/30 hover:text-[var(--text-primary)] transition-all disabled:opacity-50"
             title="Refresh list"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={handleOpenCreate}
-            className="flex items-center gap-2 px-4 py-2.5 bg-burgundy hover:bg-burgundy/90 text-white rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
+            className="flex items-center gap-2 px-4 py-2.5 bg-burgundy hover:bg-burgundy/90 text-white rounded-xl text-sm font-medium transition-all shadow-md"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Upcoming Video</span>
+            <span>Add Film / Photo Slide</span>
           </button>
         </div>
       </div>
 
-      {/* Stats Bar */}
+      {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white p-4 rounded-xl border border-rose-light flex items-center justify-between">
           <div>
-            <p className="text-xs text-charcoal/70 uppercase tracking-wider font-medium">Total Teasers</p>
+            <p className="text-xs text-charcoal/70 uppercase tracking-wider font-medium">Total Campaigns</p>
             <p className="text-2xl font-serif font-bold text-burgundy mt-1">{videos.length}</p>
           </div>
           <div className="w-10 h-10 rounded-full bg-blush/40 flex items-center justify-center text-burgundy font-serif font-bold">
@@ -269,7 +376,7 @@ export default function AdminUpcomingVideosPage() {
 
         <div className="bg-white p-4 rounded-xl border border-rose-light flex items-center justify-between">
           <div>
-            <p className="text-xs text-charcoal/70 uppercase tracking-wider font-medium">Active On Homepage</p>
+            <p className="text-xs text-charcoal/70 uppercase tracking-wider font-medium">Live On Storefront</p>
             <p className="text-2xl font-serif font-bold text-emerald-700 mt-1">{activeCount}</p>
           </div>
           <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -279,8 +386,8 @@ export default function AdminUpcomingVideosPage() {
 
         <div className="bg-white p-4 rounded-xl border border-rose-light flex items-center justify-between">
           <div>
-            <p className="text-xs text-charcoal/70 uppercase tracking-wider font-medium">Homepage Placement</p>
-            <p className="text-sm font-semibold text-burgundy mt-1">After New Arrivals</p>
+            <p className="text-xs text-charcoal/70 uppercase tracking-wider font-medium">Supported Media</p>
+            <p className="text-sm font-semibold text-burgundy mt-1">Videos · Photos · Templates</p>
           </div>
           <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center">
             <Sparkles className="w-5 h-5" />
@@ -288,200 +395,263 @@ export default function AdminUpcomingVideosPage() {
         </div>
       </div>
 
-      {/* Videos List */}
+      {/* Grid List */}
       {loading ? (
         <div className="bg-white rounded-2xl border border-rose-light p-12 text-center">
           <RefreshCw className="w-8 h-8 animate-spin text-burgundy mx-auto mb-3" />
-          <p className="text-sm text-charcoal/70 font-medium">Loading upcoming videos...</p>
+          <p className="text-sm text-charcoal/70 font-medium">Loading Becoming Films...</p>
         </div>
       ) : videos.length === 0 ? (
         <div className="bg-white rounded-2xl border border-rose-light p-12 text-center space-y-3">
-          <div className="w-16 h-16 rounded-full bg-blush/40 flex items-center justify-center text-burgundy mx-auto">
-            <Film className="w-8 h-8" />
-          </div>
-          <h3 className="font-serif text-lg font-bold text-burgundy">No Upcoming Videos Configured</h3>
+          <Film className="w-10 h-10 text-burgundy mx-auto" />
+          <h3 className="font-serif text-lg font-bold text-burgundy">No Becoming Films Configured</h3>
           <p className="text-sm text-charcoal/70 max-w-md mx-auto">
-            Add a cinematic runway video teaser like &ldquo;BECOMING&rdquo; to showcase your upcoming bridal and couture collection on the homepage.
+            Add videos, editorial campaign photos, and select a showcase template for the homepage.
           </p>
           <button
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-burgundy text-white rounded-xl text-sm font-medium shadow-sm hover:bg-burgundy/90"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-burgundy text-white rounded-xl text-sm font-medium shadow-sm"
           >
             <Plus className="w-4 h-4" />
-            <span>Add First Video</span>
+            <span>Add First Slide</span>
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {videos.map((v) => (
-            <div
-              key={v.id}
-              className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col group ${
-                v.isActive
-                  ? 'border-rose-light/80 shadow-sm hover:shadow-md'
-                  : 'border-charcoal/10 opacity-75 bg-stone-50/60'
-              }`}
-            >
-              {/* Video Player Box */}
-              <div className="relative aspect-[16/9] w-full bg-black overflow-hidden flex items-center justify-center">
-                <video
-                  src={v.videoUrl}
-                  poster={v.thumbnailUrl || undefined}
-                  muted
-                  loop
-                  playsInline
-                  controls
-                  className="w-full h-full object-cover"
-                />
+          {videos.map((v) => {
+            const extraCount = Array.isArray(v.galleryUrls) ? v.galleryUrls.length : 0;
+            const currentTemplate = v.template || 'CINEMATIC_CENTER';
 
-                {/* Status Badges Overlay */}
-                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10 pointer-events-none">
-                  <span
-                    className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-sm ${
-                      v.isActive
-                        ? 'bg-emerald-600/90 text-white'
-                        : 'bg-stone-800/80 text-stone-200'
-                    }`}
-                  >
-                    {v.isActive ? (
-                      <>
-                        <CheckCircle className="w-3 h-3" /> Live on Homepage
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="w-3 h-3" /> Hidden
-                      </>
-                    )}
-                  </span>
-
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/90 text-burgundy backdrop-blur-md shadow-sm">
-                    Order: {v.displayOrder}
-                  </span>
-                </div>
-
-                {v.badge && (
-                  <div className="absolute top-3 right-3 z-10 pointer-events-none">
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-burgundy/90 text-white backdrop-blur-sm">
-                      {v.badge}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Video Card Details */}
-              <div className="p-5 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-serif font-bold text-xl text-burgundy tracking-wide">
-                      {v.title}
-                    </h3>
-                  </div>
-
-                  {v.subtitle && (
-                    <p className="text-xs text-charcoal/80 mt-1 leading-relaxed line-clamp-2">
-                      {v.subtitle}
-                    </p>
+            return (
+              <div
+                key={v.id}
+                className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col ${
+                  v.isActive ? 'border-rose-light/80 shadow-sm' : 'border-charcoal/10 opacity-75'
+                }`}
+              >
+                <div className="relative aspect-[16/9] w-full bg-black overflow-hidden flex items-center justify-center">
+                  {v.mediaType === 'PHOTO' && !v.videoUrl ? (
+                    v.thumbnailUrl ? (
+                      <Image
+                        src={v.thumbnailUrl}
+                        alt={v.title}
+                        fill
+                        unoptimized={v.thumbnailUrl.startsWith('/uploads')}
+                        className="object-cover"
+                      />
+                    ) : null
+                  ) : (
+                    <video
+                      src={v.videoUrl}
+                      poster={v.thumbnailUrl || undefined}
+                      muted
+                      loop
+                      playsInline
+                      controls
+                      className="w-full h-full object-cover"
+                    />
                   )}
 
-                  {/* CTA Preview */}
-                  <div className="mt-3 flex items-center gap-2 text-xs font-medium text-deep-rose">
-                    <span className="px-2 py-0.5 rounded bg-rose-50 border border-rose-light text-burgundy font-mono text-[11px]">
-                      Button: &ldquo;{v.ctaText || 'VIEW THE COLLECTION'}&rdquo;
+                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10 pointer-events-none">
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full backdrop-blur-md ${
+                        v.isActive ? 'bg-emerald-600/90 text-white' : 'bg-stone-800/80 text-[#D6CFC4]'
+                      }`}
+                    >
+                      {v.isActive ? (
+                        <>
+                          <CheckCircle className="w-3 h-3" /> Live
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="w-3 h-3" /> Hidden
+                        </>
+                      )}
                     </span>
-                    <span className="text-charcoal/50">→</span>
-                    <span className="text-charcoal/70 truncate">{v.ctaUrl || '/collections'}</span>
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/90 text-burgundy">
+                      {v.mediaType === 'PHOTO' ? 'Photo Mode' : 'Video Mode'}
+                    </span>
+                    {extraCount > 0 && (
+                      <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-black/75 text-white">
+                        +{extraCount} gallery items
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                {/* Action Bar */}
-                <div className="pt-4 mt-4 border-t border-rose-light/50 flex items-center justify-between">
-                  <button
-                    onClick={() => handleToggleActive(v)}
-                    className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                      v.isActive
-                        ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
-                    }`}
-                  >
-                    {v.isActive ? 'Active' : 'Hidden'}
-                  </button>
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-serif font-bold text-xl text-burgundy tracking-wide">
+                        {v.title}
+                      </h3>
+                      <span className="text-xs text-[var(--text-muted)] font-mono">Order: {v.displayOrder}</span>
+                    </div>
+                    {v.subtitle && (
+                      <p className="text-xs text-charcoal/80 mt-1 line-clamp-2">{v.subtitle}</p>
+                    )}
 
-                  <div className="flex items-center gap-2">
+                    {/* Quick Template Switcher */}
+                    <div className="mt-3 pt-3 border-t border-[var(--line)]">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5 mb-1.5">
+                        <LayoutTemplate className="w-3.5 h-3.5 text-burgundy" />
+                        Active Homepage Template
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {TEMPLATE_PRESETS.map((tpl) => (
+                          <button
+                            key={tpl.id}
+                            type="button"
+                            onClick={() => handleQuickTemplateSwitch(v, tpl.id)}
+                            className={`px-2.5 py-1 rounded-md text-xs font-medium border transition ${
+                              currentTemplate === tpl.id
+                                ? 'bg-burgundy text-white border-burgundy'
+                                : 'bg-[var(--bg2)] text-[var(--text-secondary)] border-[var(--line)] hover:border-burgundy'
+                            }`}
+                          >
+                            {tpl.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-rose-light/50 flex items-center justify-between">
                     <button
-                      onClick={() => handleOpenEdit(v)}
-                      className="p-2 text-deep-rose hover:text-burgundy hover:bg-blush/40 rounded-lg transition-colors"
-                      title="Edit Video"
+                      onClick={() => handleToggleActive(v)}
+                      className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                        v.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-[var(--bg2)] text-[var(--text-secondary)]'
+                      }`}
                     >
-                      <Edit2 className="w-4 h-4" />
+                      {v.isActive ? 'Active' : 'Hidden'}
                     </button>
-                    <button
-                      onClick={() => setDeleteId(v.id)}
-                      className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors"
-                      title="Delete Video"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleOpenEdit(v)}
+                        className="p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-blush/40 rounded-lg transition-colors"
+                        title="Edit Campaign"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setDeleteId(v.id)}
+                        className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      {/* CREATE / EDIT MODAL */}
+      {/* Create / Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white rounded-2xl border border-rose-light max-w-xl w-full p-6 shadow-2xl relative my-8 animate-in fade-in zoom-in-95 duration-200">
-            {/* Modal Header */}
+          <div className="bg-white rounded-2xl border border-rose-light max-w-2xl w-full p-6 shadow-2xl relative my-8 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-rose-light mb-5">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-burgundy/10 text-burgundy">
                   <Film className="w-5 h-5" />
                 </span>
                 <h2 className="font-serif text-lg font-bold text-burgundy">
-                  {editingVideo ? 'Edit Upcoming Video' : 'Add Upcoming Video'}
+                  {editingVideo ? 'Edit Becoming Campaign' : 'Add Becoming Film / Photo Slide'}
                 </h2>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-charcoal/60 hover:text-burgundy hover:bg-blush/40"
+                className="p-1.5 rounded-lg text-charcoal/60 hover:text-[var(--text-primary)] hover:bg-blush/40"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Template Preset Selector */}
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-2">
+                  Layout Template Preset
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {TEMPLATE_PRESETS.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => setFormData((p) => ({ ...p, template: tpl.id }))}
+                      className={`text-left p-3 rounded-xl border transition ${
+                        formData.template === tpl.id
+                          ? 'border-burgundy bg-blush/40 ring-1 ring-burgundy/30'
+                          : 'border-[var(--line)] hover:border-burgundy/50'
+                      }`}
+                    >
+                      <p className="text-xs font-semibold text-burgundy">{tpl.name}</p>
+                      <p className="text-xs text-[var(--text-muted)] mt-0.5">{tpl.desc}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Primary Media Type */}
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-2">
+                  Primary Slide Media Type
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setFormData((p) => ({ ...p, mediaType: 'VIDEO' }))}
+                    className={`flex items-center justify-center gap-2 py-2.5 rounded-xl border text-xs font-semibold transition ${
+                      formData.mediaType === 'VIDEO'
+                        ? 'bg-burgundy text-white border-burgundy'
+                        : 'bg-[var(--bg2)] text-[var(--text-secondary)] border-[var(--line)]'
+                    }`}
+                  >
+                    <Video className="w-4 h-4" />
+                    <span>Video Showcase</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormData((p) => ({ ...p, mediaType: 'PHOTO' }))}
+                    className={`flex items-center justify-center gap-2 py-2.5 rounded-xl border text-xs font-semibold transition ${
+                      formData.mediaType === 'PHOTO'
+                        ? 'bg-burgundy text-white border-burgundy'
+                        : 'bg-[var(--bg2)] text-[var(--text-secondary)] border-[var(--line)]'
+                    }`}
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    <span>Photo Editorial</span>
+                  </button>
+                </div>
+              </div>
+
               {/* Title & Badge */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
-                    Section Title <span className="text-rose-500">*</span>
+                    Heading Title *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. BECOMING"
                     value={formData.title}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, title: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy font-serif uppercase tracking-wider font-bold"
+                    onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm font-serif uppercase tracking-wider font-bold focus:outline-none focus:border-burgundy"
                   />
                 </div>
-
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
-                    Badge Tag
+                    Eyebrow Badge
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. UPCOMING COLLECTION"
                     value={formData.badge}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, badge: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy uppercase"
+                    onChange={(e) => setFormData((p) => ({ ...p, badge: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm uppercase focus:outline-none focus:border-burgundy"
                   />
                 </div>
               </div>
@@ -489,62 +659,55 @@ export default function AdminUpcomingVideosPage() {
               {/* Subtitle */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
-                  Subtitle / Teaser Description
+                  Campaign Subtitle / Quote
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="e.g. A regal couture preview. Where heritage craftsmanship meets modern bridal silhouettes."
                   value={formData.subtitle}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, subtitle: e.target.value }))
-                  }
-                  className="w-full px-3.5 py-2 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy"
+                  onChange={(e) => setFormData((p) => ({ ...p, subtitle: e.target.value }))}
+                  className="w-full px-3.5 py-2 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:border-burgundy"
                 />
               </div>
 
-              {/* Video Upload / URL */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
-                  Video File / URL <span className="text-rose-500">*</span>
-                </label>
-
-                <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center mb-2">
-                  <label className="flex items-center gap-2 px-4 py-2 bg-blush/40 hover:bg-blush/70 text-burgundy rounded-xl text-xs font-semibold cursor-pointer border border-burgundy/20 transition-colors">
-                    <Upload className="w-4 h-4" />
-                    <span>{uploadingVideo ? 'Uploading Video...' : 'Upload Video File'}</span>
-                    <input
-                      type="file"
-                      accept="video/*"
-                      onChange={handleVideoUpload}
-                      disabled={uploadingVideo}
-                      className="hidden"
-                    />
+              {/* Video Upload / URL (shown when VIDEO, optional for PHOTO) */}
+              {formData.mediaType === 'VIDEO' && (
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
+                    Primary Video File / URL *
                   </label>
-                  <span className="text-xs text-charcoal/60">or paste direct video URL (/videos/... or Cloudinary URL)</span>
+                  <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center mb-2">
+                    <label className="flex items-center gap-2 px-4 py-2 bg-blush/40 hover:bg-blush/70 text-burgundy rounded-xl text-xs font-semibold cursor-pointer border border-burgundy/20">
+                      <Upload className="w-4 h-4" />
+                      <span>{uploadingVideo ? 'Uploading Video...' : 'Upload Video'}</span>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        onChange={handleVideoUpload}
+                        disabled={uploadingVideo}
+                        className="hidden"
+                      />
+                    </label>
+                    <span className="text-xs text-charcoal/60">or paste video URL (/videos/... or MP4 URL)</span>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="/videos/upcoming-becoming.mp4"
+                    value={formData.videoUrl}
+                    onChange={(e) => setFormData((p) => ({ ...p, videoUrl: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-xs font-mono focus:outline-none focus:border-burgundy"
+                  />
                 </div>
+              )}
 
-                <input
-                  type="text"
-                  required
-                  placeholder="/videos/upcoming-becoming.mp4 or https://res.cloudinary.com/..."
-                  value={formData.videoUrl}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, videoUrl: e.target.value }))
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-xs focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy font-mono"
-                />
-              </div>
-
-              {/* Poster Image Upload / URL */}
+              {/* Primary Photo / Video Poster */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
-                  Video Poster / Thumbnail (Optional for fast first-frame render)
+                  {formData.mediaType === 'PHOTO' ? 'Primary Editorial Photo *' : 'Poster / Cover Photo (Optional)'}
                 </label>
-
                 <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center mb-2">
-                  <label className="flex items-center gap-2 px-4 py-2 bg-stone-100 hover:bg-stone-200 text-charcoal rounded-xl text-xs font-semibold cursor-pointer border border-stone-300 transition-colors">
+                  <label className="flex items-center gap-2 px-4 py-2 bg-[var(--bg2)] hover:bg-[var(--surface-hover)] text-charcoal rounded-xl text-xs font-semibold cursor-pointer border border-[var(--line)]">
                     <Upload className="w-4 h-4" />
-                    <span>{uploadingPoster ? 'Uploading Poster...' : 'Upload Poster Image'}</span>
+                    <span>{uploadingPoster ? 'Uploading Photo...' : 'Upload Photo'}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -553,21 +716,120 @@ export default function AdminUpcomingVideosPage() {
                       className="hidden"
                     />
                   </label>
-                  <span className="text-xs text-charcoal/60">or paste direct image URL</span>
+                  <span className="text-xs text-charcoal/60">or paste image URL</span>
                 </div>
-
                 <input
                   type="text"
                   placeholder="/videos/upcoming-becoming-poster.jpg or https://..."
                   value={formData.thumbnailUrl}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, thumbnailUrl: e.target.value }))
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-xs focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy font-mono"
+                  onChange={(e) => setFormData((p) => ({ ...p, thumbnailUrl: e.target.value }))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-xs font-mono focus:outline-none focus:border-burgundy"
                 />
               </div>
 
-              {/* CTA Button Text & Destination URL */}
+              {/* Multi-Video & Multi-Photo Campaign Gallery */}
+              <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--bg2)]/70 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-burgundy">
+                      Additional Campaign Photos &amp; Videos ({formData.galleryUrls?.length || 0})
+                    </h4>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Attach multiple lookbook photos &amp; videos to cycle inside this showcase.
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-burgundy text-white text-xs font-semibold cursor-pointer hover:bg-deep-rose transition">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingGallery ? 'Uploading...' : 'Multi-Upload Media'}</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*,video/*"
+                      onChange={handleGalleryBatchUpload}
+                      disabled={uploadingGallery}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {/* Manual URL Quick Add */}
+                <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr_1fr_auto] gap-2">
+                  <select
+                    value={newGalleryType}
+                    onChange={(e) => setNewGalleryType(e.target.value)}
+                    className="px-2.5 py-2 text-xs border border-[var(--line)] rounded-lg bg-white"
+                  >
+                    <option value="PHOTO">Photo</option>
+                    <option value="VIDEO">Video</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={newGalleryUrl}
+                    onChange={(e) => setNewGalleryUrl(e.target.value)}
+                    placeholder="Paste photo or video URL..."
+                    className="px-3 py-2 text-xs border border-[var(--line)] rounded-lg bg-white font-mono"
+                  />
+                  <input
+                    type="text"
+                    value={newGalleryCaption}
+                    onChange={(e) => setNewGalleryCaption(e.target.value)}
+                    placeholder="Optional caption"
+                    className="px-3 py-2 text-xs border border-[var(--line)] rounded-lg bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddGalleryUrlItem}
+                    className="px-3 py-2 bg-stone-800 text-white text-xs font-semibold rounded-lg hover:bg-black"
+                  >
+                    + Add
+                  </button>
+                </div>
+
+                {/* Attached Media Chips */}
+                {(formData.galleryUrls || []).length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pt-1">
+                    {formData.galleryUrls.map((g, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-2.5 p-2 rounded-lg bg-white border border-[var(--line)]"
+                      >
+                        <div className="relative w-10 h-10 rounded bg-stone-900 overflow-hidden shrink-0 flex items-center justify-center text-white">
+                          {g.type === 'PHOTO' ? (
+                            <Image
+                              src={g.url}
+                              alt={g.caption || 'Photo'}
+                              fill
+                              unoptimized={g.url.startsWith('/uploads')}
+                              className="object-cover"
+                              sizes="40px"
+                            />
+                          ) : (
+                            <Video className="w-4 h-4 text-amber-300" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="text-xs font-bold uppercase text-burgundy block">
+                            {g.type}
+                          </span>
+                          <p className="text-xs text-[var(--text-secondary)] truncate">
+                            {g.caption || g.url}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveGalleryItem(idx)}
+                          className="p-1 text-[var(--text-muted)] hover:text-red-600"
+                          title="Remove media"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* CTA */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
@@ -575,33 +837,26 @@ export default function AdminUpcomingVideosPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="VIEW THE COLLECTION"
                     value={formData.ctaText}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, ctaText: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy uppercase"
+                    onChange={(e) => setFormData((p) => ({ ...p, ctaText: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm uppercase focus:outline-none focus:border-burgundy"
                   />
                 </div>
-
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
-                    CTA Link URL
+                    CTA Destination URL
                   </label>
                   <input
                     type="text"
-                    placeholder="/collections or /new-arrivals"
                     value={formData.ctaUrl}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, ctaUrl: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy"
+                    onChange={(e) => setFormData((p) => ({ ...p, ctaUrl: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:border-burgundy"
                   />
                 </div>
               </div>
 
-              {/* Display Order & Active Visibility */}
-              <div className="grid grid-cols-2 gap-4 pt-2">
+              {/* Order & Visibility */}
+              <div className="grid grid-cols-2 gap-4 pt-1">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
                     Display Order
@@ -610,52 +865,40 @@ export default function AdminUpcomingVideosPage() {
                     type="number"
                     min="0"
                     value={formData.displayOrder}
-                    onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, displayOrder: e.target.value }))
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy"
+                    onChange={(e) => setFormData((p) => ({ ...p, displayOrder: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm"
                   />
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal/80 mb-1.5">
-                    Homepage Visibility
+                <div className="flex items-end pb-2">
+                  <label className="inline-flex items-center cursor-pointer gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(formData.isActive)}
+                      onChange={(e) => setFormData((p) => ({ ...p, isActive: e.target.checked }))}
+                      className="w-4 h-4 accent-burgundy"
+                    />
+                    <span className="text-xs font-medium text-charcoal">
+                      Live on Storefront Homepage
+                    </span>
                   </label>
-                  <div className="flex items-center h-10">
-                    <label className="inline-flex items-center cursor-pointer gap-2.5">
-                      <input
-                        type="checkbox"
-                        checked={formData.isActive}
-                        onChange={(e) =>
-                          setFormData((prev) => ({ ...prev, isActive: e.target.checked }))
-                        }
-                        className="sr-only peer"
-                      />
-                      <div className="relative w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-burgundy"></div>
-                      <span className="text-xs font-medium text-charcoal">
-                        {formData.isActive ? 'Active (Live)' : 'Hidden'}
-                      </span>
-                    </label>
-                  </div>
                 </div>
               </div>
 
-              {/* Submit Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-rose-light mt-6">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-rose-light">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-rose-light text-charcoal text-sm font-medium hover:bg-stone-50"
+                  className="px-4 py-2.5 rounded-xl border border-rose-light text-charcoal text-sm font-medium hover:bg-[var(--surface-hover)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || uploadingVideo || uploadingPoster}
-                  className="px-5 py-2.5 bg-burgundy text-white rounded-xl text-sm font-medium hover:bg-burgundy/90 transition-all shadow-md disabled:opacity-50 flex items-center gap-2"
+                  disabled={saving || uploadingVideo || uploadingPoster || uploadingGallery}
+                  className="px-5 py-2.5 bg-burgundy text-white rounded-xl text-sm font-medium hover:bg-burgundy/90 disabled:opacity-50 flex items-center gap-2"
                 >
                   {saving && <RefreshCw className="w-4 h-4 animate-spin" />}
-                  <span>{editingVideo ? 'Update Video' : 'Save Video'}</span>
+                  <span>{editingVideo ? 'Update Campaign' : 'Save Campaign'}</span>
                 </button>
               </div>
             </form>
@@ -663,29 +906,27 @@ export default function AdminUpcomingVideosPage() {
         </div>
       )}
 
-      {/* DELETE CONFIRMATION MODAL */}
+      {/* Delete Confirmation */}
       {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl border border-rose-light max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-              <Trash2 className="w-6 h-6" />
-            </div>
+            <Trash2 className="w-8 h-8 text-rose-600 mx-auto" />
             <div>
-              <h3 className="font-serif font-bold text-lg text-burgundy">Delete Upcoming Video?</h3>
+              <h3 className="font-serif font-bold text-lg text-burgundy">Delete Campaign Slide?</h3>
               <p className="text-xs text-charcoal/70 mt-1">
-                Are you sure you want to remove this video from the upcoming collection section?
+                This removes this slide from the Becoming Films section.
               </p>
             </div>
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex justify-center gap-3 pt-2">
               <button
                 onClick={() => setDeleteId(null)}
-                className="px-4 py-2 rounded-xl border border-rose-light text-charcoal text-xs font-medium hover:bg-stone-50"
+                className="px-4 py-2 rounded-xl border border-rose-light text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDelete(deleteId)}
-                className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-medium hover:bg-rose-700 transition-colors shadow-sm"
+                className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-medium hover:bg-rose-700"
               >
                 Delete
               </button>

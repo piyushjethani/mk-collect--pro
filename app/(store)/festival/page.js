@@ -25,8 +25,8 @@ export default async function FestivalsIndexPage() {
     <div className="bg-offwhite min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <nav className="text-xs text-stone-500 mb-6 flex items-center gap-1.5 font-medium">
-          <Link href="/" className="hover:text-burgundy transition">Home</Link>
+        <nav className="text-xs text-[var(--text-muted)] mb-6 flex items-center gap-1.5 font-medium">
+          <Link href="/" className="hover:text-[var(--text-primary)] transition">Home</Link>
           <span>/</span>
           <span className="text-burgundy font-semibold">Festivals</span>
         </nav>
@@ -43,7 +43,7 @@ export default async function FestivalsIndexPage() {
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-burgundy">
             Festival Special Collections
           </h1>
-          <p className="text-stone-600 text-sm mt-3 leading-relaxed">
+          <p className="text-[var(--text-secondary)] text-sm mt-3 leading-relaxed">
             From the radiance of Diwali to the celebrations of Eid and Navratri, discover our handpicked ethnic couture crafted to illuminate your festivities.
           </p>
         </div>
@@ -57,12 +57,13 @@ export default async function FestivalsIndexPage() {
               className="group relative rounded-2xl overflow-hidden bg-white shadow-xs border border-rose-light flex flex-col hover:shadow-xl transition-all duration-300"
             >
               {/* Banner Image */}
-              <div className="relative aspect-[16/9] w-full bg-stone-100 overflow-hidden">
+              <div className="relative aspect-[16/9] w-full bg-[var(--bg2)] overflow-hidden">
                 {fest.banner ? (
                   <Image
                     src={fest.banner}
                     alt={fest.name}
                     fill
+                    unoptimized={fest.banner.startsWith('/uploads')}
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
@@ -75,7 +76,7 @@ export default async function FestivalsIndexPage() {
                 
                 {/* Overlay Content */}
                 <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-burgundy/80 backdrop-blur-xs text-[11px] font-semibold text-champagne mb-2">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-burgundy/80 backdrop-blur-xs text-xs font-semibold text-champagne mb-2">
                     <Sparkles className="w-3 h-3" />
                     <span>Curated Festive Edit</span>
                   </div>
@@ -87,10 +88,10 @@ export default async function FestivalsIndexPage() {
 
               {/* Card Footer */}
               <div className="p-5 flex items-center justify-between bg-white">
-                <p className="text-xs text-stone-600 line-clamp-1 max-w-[70%]">
+                <p className="text-xs text-[var(--text-secondary)] line-clamp-1 max-w-[70%]">
                   {fest.description || 'Exclusive bridal and festive luxury wear for celebrations.'}
                 </p>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy group-hover:text-deep-rose transition">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy group-hover:text-[var(--text-primary)] transition">
                   <span>Explore Edit</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>

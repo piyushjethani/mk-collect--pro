@@ -1,67 +1,70 @@
 import { create } from 'zustand';
-import { getCustomerMe, logoutCustomer as logoutCustomerApi } from '@/services/customer-auth.service';
+import { getCustomerMe, logoutCustomer as logoutCustomerApi, setSessionFlagCookie } from '@/services/customer-auth.service';
 
 export const useCustomerStore = create((set, get) => ({
   customer: null,
   orders: [],
   isAuthenticated: false,
   initialized: false,
-  isLoading: false,
-
-  setCustomerSession: (customer, orders = null) => {
-    set((state) => ({
-      customer,
-      orders: orders !== null ? orders : state.orders,
-      isAuthenticated: Boolean(customer),
-      initialized: true,
-      isLoading: false,
-    }));
-  },
-
-  clearCustomerSession: () => {
-    set({
-      customer: null,
-      orders: [],
-      isAuthenticated: false,
-      initialized: true,
-      isLoading: false,
-    });
-  },
+  loading: false,
 
   hydrateSession: async () => {
-    if (get().isLoading) return;
-    set({ isLoading: true });
+    set({ loading: true });
     try {
-      const data = await getCustomerMe();
+      const res = await getCustomerMe();
       set({
-        customer: data?.customer || null,
-        orders: data?.orders || [],
-        isAuthenticated: Boolean(data?.customer),
+        customer: res?.customer || null,
+        orders: res?.orders || [],
+        isAuthenticated: Boolean(res?.customer),
         initialized: true,
-        isLoading: false,
+        loading: false,
       });
     } catch {
-      if (typeof document !== 'undefined') {
-        document.cookie = 'mc_customer_session=; path=/; max-age=0; SameSite=Lax';
-      }
+      setSessionFlagCookie(false);
       set({
         customer: null,
         orders: [],
         isAuthenticated: false,
         initialized: true,
-        isLoading: false,
+        loading: false,
       });
     }
   },
 
-  logout: async () => {
-    await logoutCustomerApi();
+  setCustomerSession: (customer) => {
+    set({
+      customer,
+      isAuthenticated: Boolean(customer),
+      initialized: true,
+    });
+  },
+
+  updateCustomerState: (partialCustomer) => {
+    set((state) => ({
+      customer: state.customer ? { ...state.customer, ...partialCustomer } : partialCustomer,
+    }));
+  },
+
+  setOrders: (orders) => {
+    set({ orders: Array.isArray(orders) ? orders : [] });
+  },
+
+  clearCustomerSession: () => {
+    setSessionFlagCookie(false);
     set({
       customer: null,
       orders: [],
       isAuthenticated: false,
       initialized: true,
-      isLoading: false,
     });
+  },
+
+  logout: async () => {
+    try {
+      await logoutCustomerApi();
+    } catch {
+      // ignore error on logout cleanup
+    }
+    get().clearCustomerSession();
   },
 }));

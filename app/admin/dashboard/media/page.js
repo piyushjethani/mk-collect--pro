@@ -103,7 +103,7 @@ export default function AdminMediaPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy">
             Media Library ({meta.total})
           </h1>
-          <p className="text-xs sm:text-sm text-ink/70 mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
             Cloudinary cloud assets (signed direct upload) for products, banners, and reels.
           </p>
         </div>
@@ -150,7 +150,7 @@ export default function AdminMediaPage() {
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 filterType === tab.value
                   ? 'bg-burgundy text-white shadow-xs'
-                  : 'text-deep-rose/80 hover:bg-blush/40'
+                  : 'text-[var(--text-secondary)] hover:bg-blush/40'
               }`}
             >
               {tab.label}
@@ -158,7 +158,7 @@ export default function AdminMediaPage() {
           ))}
         </div>
 
-        <span className="text-xs text-deep-rose/70 pr-2">
+        <span className="text-xs text-[var(--text-muted)] pr-2">
           Storage: <strong>Cloudinary (muskancollection)</strong>
         </span>
       </div>
@@ -168,13 +168,13 @@ export default function AdminMediaPage() {
         {loading ? (
           <div className="py-20 text-center">
             <Loader2 className="w-8 h-8 text-burgundy animate-spin mx-auto mb-3" />
-            <p className="text-xs text-deep-rose font-medium">Fetching media assets...</p>
+            <p className="text-xs text-[var(--text-secondary)] font-medium">Fetching media assets...</p>
           </div>
         ) : mediaItems.length === 0 ? (
           <div className="py-16 text-center">
-            <ImageIcon className="w-12 h-12 text-deep-rose/40 mx-auto mb-3" />
+            <ImageIcon className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-3" />
             <h3 className="font-serif text-base font-bold text-burgundy mb-1">No media assets found</h3>
-            <p className="text-xs text-ink/70 max-w-sm mx-auto mb-4">
+            <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto mb-4">
               Upload your high-resolution product photography and video reels.
             </p>
           </div>
@@ -202,7 +202,7 @@ export default function AdminMediaPage() {
                   )}
 
                   {/* Format Badge */}
-                  <span className="absolute top-2 left-2 bg-ink/70 text-white text-[9px] font-mono px-1.5 py-0.5 rounded uppercase">
+                  <span className="absolute top-2 left-2 bg-ink/70 text-white text-xs font-mono px-1.5 py-0.5 rounded uppercase">
                     {item.format || (isVideo ? 'mp4' : 'jpg')}
                   </span>
 
@@ -247,7 +247,7 @@ export default function AdminMediaPage() {
         {/* Pagination */}
         {meta.totalPages > 1 && (
           <div className="flex items-center justify-between pt-6 mt-6 border-t border-rose-light/50 text-xs">
-            <span className="text-deep-rose/80">
+            <span className="text-[var(--text-secondary)]">
               Page <strong>{meta.page}</strong> of <strong>{meta.totalPages}</strong> ({meta.total} assets)
             </span>
 
@@ -255,14 +255,14 @@ export default function AdminMediaPage() {
               <button
                 onClick={() => setPage(Math.max(1, page - 1))}
                 disabled={page === 1}
-                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-deep-rose hover:bg-rose-light"
+                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-[var(--text-secondary)] hover:bg-rose-light"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setPage(Math.min(meta.totalPages, page + 1))}
                 disabled={page === meta.totalPages}
-                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-deep-rose hover:bg-rose-light"
+                className="p-1.5 rounded-lg border border-rose-light bg-white disabled:opacity-40 text-[var(--text-secondary)] hover:bg-rose-light"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

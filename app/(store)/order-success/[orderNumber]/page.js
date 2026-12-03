@@ -48,30 +48,30 @@ function OrderSuccessContent() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white border border-[#ddd5c9] p-6 sm:p-10 text-center">
           {/* Check Icon */}
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#f1ece4] border border-[#ddd5c9] flex items-center justify-center mx-auto mb-6 text-[#1a1816]">
-            <CheckCircle2 className="w-9 h-9 stroke-[1.3] text-[#1a1816]" />
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#f1ece4] border border-[#ddd5c9] flex items-center justify-center mx-auto mb-6 text-[var(--text-primary)]">
+            <CheckCircle2 className="w-9 h-9 stroke-[1.3] text-[var(--text-primary)]" />
           </div>
 
           <div className="space-y-2 mb-6">
             <span className="cap text-[#b08d4f] block">Order Placed Successfully</span>
-            <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#1a1816]">
+            <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--text-primary)]">
               Thank You for Your Order
             </h1>
-            <p className="text-sm text-[#6f6a63] font-light max-w-lg mx-auto">
+            <p className="text-sm text-[var(--text-muted)] font-light max-w-lg mx-auto">
               Your couture ensemble is reserved and your courier dispatch has been initiated.
             </p>
           </div>
 
           {/* Order Reference & AWB Box */}
           <div className="inline-block bg-[#f1ece4]/60 border border-[#ddd5c9] px-7 py-4 mb-5">
-            <div className="cap text-[10px] text-[#6f6a63]">Order Reference Number</div>
-            <div className="font-serif text-2xl sm:text-3xl font-normal text-[#1a1816] tracking-wider mt-1">
+            <div className="cap text-xs text-[var(--text-muted)]">Order Reference Number</div>
+            <div className="font-serif text-2xl sm:text-3xl font-normal text-[var(--text-primary)] tracking-wider mt-1">
               #{orderNumber}
             </div>
             {awb && (
-              <div className="mt-2 pt-2 border-t border-[#ddd5c9] text-xs text-[#6f6a63]">
-                Courier: <strong className="font-normal text-[#1a1816]">{courier || 'Express Partner'}</strong> · AWB:{' '}
-                <strong className="font-mono font-normal text-[#1a1816]">{awb}</strong>
+              <div className="mt-2 pt-2 border-t border-[#ddd5c9] text-xs text-[var(--text-muted)]">
+                Courier: <strong className="font-normal text-[var(--text-primary)]">{courier || 'Express Partner'}</strong> · AWB:{' '}
+                <strong className="font-mono font-normal text-[var(--text-primary)]">{awb}</strong>
               </div>
             )}
           </div>
@@ -85,14 +85,14 @@ function OrderSuccessContent() {
                   Payment Verified via Razorpay (Paid)
                 </span>
                 {paymentId && (
-                  <span className="text-[11px] text-emerald-700/80 font-mono">
+                  <span className="text-xs text-emerald-700/80 font-mono">
                     Payment ID: {paymentId}
                   </span>
                 )}
               </div>
             )}
             {payment === 'cod' && (
-              <div className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#f1ece4] border border-[#ddd5c9] text-[#1a1816] text-xs">
+              <div className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#f1ece4] border border-[#ddd5c9] text-[var(--text-primary)] text-xs">
                 <Banknote className="w-4 h-4 text-[#b08d4f]" />
                 <span>Payment Method: Cash on Delivery (Pay at Doorstep)</span>
               </div>
@@ -117,7 +117,7 @@ function OrderSuccessContent() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#25a35a] hover:bg-[#1e8a4b] text-white cap text-[11px] transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#25a35a] hover:bg-[#1e8a4b] text-white cap text-xs transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
               <span>Confirm on WhatsApp</span>
@@ -130,38 +130,38 @@ function OrderSuccessContent() {
 
           {/* What Happens Next Timeline */}
           <div className="text-left border-t border-[#ddd5c9] pt-8 mt-8">
-            <h3 className="font-serif text-xl font-normal text-[#1a1816] text-center mb-6">
+            <h3 className="font-serif text-xl font-normal text-[var(--text-primary)] text-center mb-6">
               What Happens Next
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-center">
               <div className="flex flex-col items-center p-4 bg-[#f1ece4]/45 border border-[#ddd5c9]">
-                <PhoneCall className="w-5 h-5 text-[#1a1816] stroke-[1.3] mb-2" />
-                <h4 className="cap text-[10px] text-[#1a1816]">1. Order Confirmed</h4>
-                <p className="text-[11px] text-[#6f6a63] font-light mt-1">
+                <PhoneCall className="w-5 h-5 text-[var(--text-primary)] stroke-[1.3] mb-2" />
+                <h4 className="cap text-xs text-[var(--text-primary)]">1. Order Confirmed</h4>
+                <p className="text-xs text-[var(--text-muted)] font-light mt-1">
                   Order details &amp; sizing verified.
                 </p>
               </div>
 
               <div className="flex flex-col items-center p-4 bg-[#f1ece4]/45 border border-[#ddd5c9]">
-                <Scissors className="w-5 h-5 text-[#1a1816] stroke-[1.3] mb-2" />
-                <h4 className="cap text-[10px] text-[#1a1816]">2. Quality Check</h4>
-                <p className="text-[11px] text-[#6f6a63] font-light mt-1">
+                <Scissors className="w-5 h-5 text-[var(--text-primary)] stroke-[1.3] mb-2" />
+                <h4 className="cap text-xs text-[var(--text-primary)]">2. Quality Check</h4>
+                <p className="text-xs text-[var(--text-muted)] font-light mt-1">
                   Inspection &amp; protective packaging.
                 </p>
               </div>
 
               <div className="flex flex-col items-center p-4 bg-[#f1ece4]/45 border border-[#ddd5c9]">
-                <Truck className="w-5 h-5 text-[#1a1816] stroke-[1.3] mb-2" />
-                <h4 className="cap text-[10px] text-[#1a1816]">3. Courier Pickup</h4>
-                <p className="text-[11px] text-[#6f6a63] font-light mt-1">
+                <Truck className="w-5 h-5 text-[var(--text-primary)] stroke-[1.3] mb-2" />
+                <h4 className="cap text-xs text-[var(--text-primary)]">3. Courier Pickup</h4>
+                <p className="text-xs text-[var(--text-muted)] font-light mt-1">
                   {awb ? `Booked (${awb})` : 'Automatic AWB tracking assigned.'}
                 </p>
               </div>
 
               <div className="flex flex-col items-center p-4 bg-[#f1ece4]/45 border border-[#ddd5c9]">
-                <ShieldCheck className="w-5 h-5 text-[#1a1816] stroke-[1.3] mb-2" />
-                <h4 className="cap text-[10px] text-[#1a1816]">4. Doorstep Delivery</h4>
-                <p className="text-[11px] text-[#6f6a63] font-light mt-1">
+                <ShieldCheck className="w-5 h-5 text-[var(--text-primary)] stroke-[1.3] mb-2" />
+                <h4 className="cap text-xs text-[var(--text-primary)]">4. Doorstep Delivery</h4>
+                <p className="text-xs text-[var(--text-muted)] font-light mt-1">
                   {payment === 'online'
                     ? 'Prepaid insured parcel delivery.'
                     : 'Pay on delivery at your doorstep.'}
@@ -172,19 +172,19 @@ function OrderSuccessContent() {
         </div>
 
         {/* Footer Footnote */}
-        <div className="mt-8 text-center text-xs text-[#6f6a63] space-y-2 font-light">
+        <div className="mt-8 text-center text-xs text-[var(--text-muted)] space-y-2 font-light">
           <p>
             Need help? Call concierge at{' '}
-            <a href="tel:+919829356967" className="text-[#1a1816] atelier-link">
+            <a href="tel:+919829356967" className="text-[var(--text-primary)] atelier-link">
               +91 98293 56967
             </a>{' '}
             or email{' '}
-            <a href="mailto:contact@muskancollection.com" className="text-[#1a1816] atelier-link">
+            <a href="mailto:contact@muskancollection.com" className="text-[var(--text-primary)] atelier-link">
               contact@muskancollection.com
             </a>
           </p>
           <div className="pt-2">
-            <Link href="/collections" className="inline-flex items-center gap-1.5 cap text-[10px] text-[#1a1816] hover:text-[#b08d4f]">
+            <Link href="/collections" className="inline-flex items-center gap-1.5 cap text-xs text-[var(--text-primary)] hover:text-[#b08d4f]">
               <span>Continue Exploring Collections</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>

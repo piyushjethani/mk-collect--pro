@@ -177,14 +177,14 @@ export default function AdminVideosPage() {
           <h1 className="font-serif text-2xl lg:text-3xl font-bold text-burgundy">
             Video Showcase & Reels
           </h1>
-          <p className="text-sm text-stone-600 mt-1">
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
             Curate boutique couture reels, bridal fashion walk videos, and &quot;Shop This Look&quot; showcases.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={fetchVideos}
-            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-deep-rose border border-rose-light rounded-lg hover:bg-blush/40 transition"
+            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] border border-rose-light rounded-lg hover:bg-blush/40 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -201,15 +201,15 @@ export default function AdminVideosPage() {
 
       {/* Videos Grid */}
       {loading ? (
-        <div className="bg-white rounded-xl border border-rose-light p-12 text-center text-sm text-stone-500">
+        <div className="bg-white rounded-xl border border-rose-light p-12 text-center text-sm text-[var(--text-muted)]">
           <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-burgundy" />
           Loading showcase videos...
         </div>
       ) : videos.length === 0 ? (
         <div className="bg-white rounded-xl border border-rose-light p-12 text-center">
-          <VideoIcon className="w-10 h-10 mx-auto text-stone-300 mb-3" />
+          <VideoIcon className="w-10 h-10 mx-auto text-[var(--text-muted)] mb-3" />
           <h3 className="text-base font-semibold text-ink">No showcase videos yet</h3>
-          <p className="text-xs text-stone-500 mt-1">
+          <p className="text-xs text-[var(--text-muted)] mt-1">
             Add boutique video clips and reels to display on the homepage Video Showcase.
           </p>
         </div>
@@ -232,8 +232,8 @@ export default function AdminVideosPage() {
                   />
                 ) : (
                   <div className="text-center p-4">
-                    <VideoIcon className="w-12 h-12 text-stone-500 mx-auto mb-2" />
-                    <span className="text-[11px] text-stone-400">Showcase Reel</span>
+                    <VideoIcon className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-2" />
+                    <span className="text-xs text-[var(--text-muted)]">Showcase Reel</span>
                   </div>
                 )}
 
@@ -247,12 +247,12 @@ export default function AdminVideosPage() {
 
                 {/* Status Badges */}
                 <div className="absolute top-3 left-3 flex gap-1.5">
-                  <span className="px-2 py-0.5 bg-ink/75 backdrop-blur-xs text-white text-[10px] font-semibold rounded">
+                  <span className="px-2 py-0.5 bg-ink/75 backdrop-blur-xs text-white text-xs font-semibold rounded">
                     Order: {v.displayOrder}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                      v.isActive ? 'bg-emerald-600 text-white' : 'bg-stone-700 text-stone-300'
+                    className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                      v.isActive ? 'bg-emerald-600 text-white' : 'bg-stone-700 text-[#D6CFC4]'
                     }`}
                   >
                     {v.isActive ? 'Active' : 'Inactive'}
@@ -267,10 +267,10 @@ export default function AdminVideosPage() {
                     {v.title}
                   </h3>
                   {v.description && (
-                    <p className="text-xs text-stone-600 mt-1 line-clamp-2">{v.description}</p>
+                    <p className="text-xs text-[var(--text-secondary)] mt-1 line-clamp-2">{v.description}</p>
                   )}
                   {v.product && (
-                    <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-deep-rose bg-rose-light/40 px-2 py-0.5 rounded">
+                    <div className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] bg-rose-light/40 px-2 py-0.5 rounded">
                       <ShoppingBag className="w-3 h-3" />
                       <span className="truncate max-w-[160px]">Shop: {v.product.name}</span>
                     </div>
@@ -283,7 +283,7 @@ export default function AdminVideosPage() {
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold border transition ${
                       v.isActive
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-stone-100 text-stone-600 border-stone-300'
+                        : 'bg-[var(--bg2)] text-[var(--text-secondary)] border-[var(--line)]'
                     }`}
                   >
                     {v.isActive ? (
@@ -292,7 +292,7 @@ export default function AdminVideosPage() {
                       </>
                     ) : (
                       <>
-                        <XCircle className="w-3.5 h-3.5 text-stone-400" /> Inactive
+                        <XCircle className="w-3.5 h-3.5 text-[var(--text-muted)]" /> Inactive
                       </>
                     )}
                   </button>
@@ -300,14 +300,14 @@ export default function AdminVideosPage() {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleOpenEdit(v)}
-                      className="p-1.5 rounded-lg border border-stone-200 text-stone-600 hover:text-burgundy hover:bg-stone-50 transition"
+                      className="p-1.5 rounded-lg border border-[var(--line)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition"
                       title="Edit"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(v.id)}
-                      className="p-1.5 rounded-lg border border-stone-200 text-stone-400 hover:text-red-600 hover:bg-red-50 transition"
+                      className="p-1.5 rounded-lg border border-[var(--line)] text-[var(--text-muted)] hover:text-red-600 hover:bg-red-50 transition"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -343,7 +343,7 @@ export default function AdminVideosPage() {
             <div className="p-4 bg-stone-900 text-white">
               <h4 className="font-serif text-base font-bold text-champagne">{playingVideo.title}</h4>
               {playingVideo.description && (
-                <p className="text-xs text-stone-400 mt-1">{playingVideo.description}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1">{playingVideo.description}</p>
               )}
             </div>
           </div>
@@ -364,7 +364,7 @@ export default function AdminVideosPage() {
               </h3>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1 text-stone-400 hover:text-stone-700 rounded-md"
+                className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-md"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -372,7 +372,7 @@ export default function AdminVideosPage() {
 
             <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Video Title *
                 </label>
                 <input
@@ -381,12 +381,12 @@ export default function AdminVideosPage() {
                   placeholder="e.g. Royal Velvet Lehenga Runway Walk"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Description
                 </label>
                 <textarea
@@ -394,13 +394,13 @@ export default function AdminVideosPage() {
                   placeholder="e.g. Handcrafted zardozi detailing in motion"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 />
               </div>
 
               {/* Video URL / Upload */}
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Video URL (.mp4 / Cloudinary) *
                 </label>
                 <div className="flex gap-2">
@@ -410,7 +410,7 @@ export default function AdminVideosPage() {
                     placeholder="https://... or /uploads/... video file"
                     value={formData.videoUrl}
                     onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
-                    className="flex-1 text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="flex-1 text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                   <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 bg-blush/60 hover:bg-blush border border-rose-light rounded-lg text-xs font-semibold text-burgundy transition">
                     <Upload className="w-3.5 h-3.5" />
@@ -428,7 +428,7 @@ export default function AdminVideosPage() {
 
               {/* Thumbnail URL / Upload */}
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Thumbnail Image (Optional)
                 </label>
                 <div className="flex gap-2">
@@ -437,7 +437,7 @@ export default function AdminVideosPage() {
                     placeholder="https://... or /uploads/... poster image"
                     value={formData.thumbnailUrl}
                     onChange={(e) => setFormData({ ...formData, thumbnailUrl: e.target.value })}
-                    className="flex-1 text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                    className="flex-1 text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                   />
                   <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 bg-blush/60 hover:bg-blush border border-rose-light rounded-lg text-xs font-semibold text-burgundy transition">
                     <Upload className="w-3.5 h-3.5" />
@@ -455,13 +455,13 @@ export default function AdminVideosPage() {
 
               {/* Linked Product ("Shop This Look") */}
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Linked Product (&quot;Shop This Look&quot;)
                 </label>
                 <select
                   value={formData.linkedProductId}
                   onChange={(e) => setFormData({ ...formData, linkedProductId: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 >
                   <option value="">No product linked</option>
                   {products.map((p) => (
@@ -473,14 +473,14 @@ export default function AdminVideosPage() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-stone-700 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                   Display Order
                 </label>
                 <input
                   type="number"
                   value={formData.displayOrder}
                   onChange={(e) => setFormData({ ...formData, displayOrder: e.target.value })}
-                  className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                  className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                 />
               </div>
 
@@ -492,7 +492,7 @@ export default function AdminVideosPage() {
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                   className="w-4 h-4 text-burgundy accent-burgundy rounded"
                 />
-                <label htmlFor="videoIsActive" className="text-xs text-stone-700 font-medium">
+                <label htmlFor="videoIsActive" className="text-xs text-[var(--text-secondary)] font-medium">
                   Video is active and visible in Video Showcase
                 </label>
               </div>
@@ -501,7 +501,7 @@ export default function AdminVideosPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200"
+                  className="px-4 py-2 text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg2)] rounded-lg hover:bg-[var(--surface-hover)]"
                 >
                   Cancel
                 </button>

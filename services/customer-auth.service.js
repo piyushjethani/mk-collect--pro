@@ -1,6 +1,6 @@
 import api from './api';
 
-const setSameOriginSessionFlag = (active) => {
+export const setSessionFlagCookie = (active) => {
   if (typeof document === 'undefined') return;
   if (active) {
     document.cookie = `mc_customer_session=1; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
@@ -9,41 +9,47 @@ const setSameOriginSessionFlag = (active) => {
   }
 };
 
-export const registerCustomer = async ({ name, phone, email, password }) => {
-  const res = await api.post('/customer-auth/register', {
-    name,
-    phone,
-    email: email || undefined,
-    password,
-  });
-  setSameOriginSessionFlag(true);
+export const loginCustomer = async (credentials) => {
+  const res = await api.post('/customer-auth/login', credentials);
+  setSessionFlagCookie(true);
   return res.data;
 };
 
-export const loginCustomer = async ({ identifier, password }) => {
-  const res = await api.post('/customer-auth/login', {
-    identifier,
-    password,
-  });
-  setSameOriginSessionFlag(true);
+export const registerCustomer = async (payload) => {
+  const res = await api.post('/customer-auth/register', payload);
+  setSessionFlagCookie(true);
   return res.data;
-};
-
-export const logoutCustomer = async () => {
-  try {
-    await api.post('/customer-auth/logout');
-  } finally {
-    setSameOriginSessionFlag(false);
-  }
 };
 
 export const getCustomerMe = async () => {
   const res = await api.get('/customer-auth/me');
-  setSameOriginSessionFlag(true);
+  if (res.data?.customer) {
+    setSessionFlagCookie(true);
+  }
   return res.data;
 };
 
 export const updateCustomerProfile = async (payload) => {
   const res = await api.patch('/customer-auth/profile', payload);
   return res.data;
+};
+
+export const changeCustomerPassword = async (payload) => {
+  const res = await api.post('/customer-auth/change-password', payload);
+  return res;
+};
+
+export const uploadCustomerPhoto = async (file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await api.post('/customer-auth/upload-photo', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+};
+
+export const logoutCustomer = async () => {
+  const res = await api.post('/customer-auth/logout');
+  setSessionFlagCookie(false);
+  return res;
 };

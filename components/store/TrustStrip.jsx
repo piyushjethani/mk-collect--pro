@@ -29,14 +29,14 @@ export default function TrustStrip({ items = [] }) {
 
             return (
               <div key={index} className="flex items-center gap-3.5 group">
-                <div className="w-10 h-10 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center shrink-0 text-[var(--ink)] group-hover:border-[var(--gold)] group-hover:text-[var(--gold)] transition-colors duration-300">
-                  <Icon className="w-4 h-4 stroke-[1.35px]" />
+                <div className="w-10 h-10 rounded-full border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center shrink-0 text-[var(--text-secondary)] group-hover:border-[var(--gold)] group-hover:text-[var(--gold)] transition-colors duration-300">
+                  <Icon className="w-4 h-4 stroke-[1.5px]" />
                 </div>
                 <div className="flex flex-col">
-                  <h4 className="font-serif text-sm sm:text-base font-normal text-[var(--ink)] tracking-wide leading-tight">
+                  <h4 className="font-serif text-sm sm:text-base font-medium text-[var(--text-primary)] tracking-wide leading-tight">
                     {item.title}
                   </h4>
-                  <p className="cap text-[9px] sm:text-[10px] text-[var(--mute)] mt-0.5">
+                  <p className="cap text-xs text-[var(--text-muted)] mt-0.5">
                     {item.subtitle}
                   </p>
                 </div>

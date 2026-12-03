@@ -1,24 +1,21 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function SplashScreen() {
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(true);
 
   useEffect(() => {
-    const hasSeenSplash = sessionStorage.getItem('muskan_splash_shown');
-    if (!hasSeenSplash) {
-      setShow(true);
-      const timer = setTimeout(() => {
-        handleDismiss();
-      }, 2200);
-      return () => clearTimeout(timer);
-    }
+    const timer = setTimeout(() => {
+      setShow(false);
+    }, 2200);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const handleDismiss = () => {
-    sessionStorage.setItem('muskan_splash_shown', 'true');
     setShow(false);
   };
 
@@ -29,45 +26,51 @@ export default function SplashScreen() {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.65, ease: 'easeInOut' }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#fbf9f6] px-6"
+          onClick={handleDismiss}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#030303] px-6 cursor-pointer select-none"
+          aria-label="Muskan Collection Welcome Splash Screen"
         >
-          <div className="w-full max-w-sm flex flex-col items-center text-center">
+          <div className="w-full max-w-md flex flex-col items-center text-center">
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
-              className="w-full py-14 px-8 border border-[#ddd5c9] bg-[#f1ece4]/40 flex flex-col items-center relative"
+              initial={{ opacity: 0, scale: 0.94, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.75, ease: [0.2, 0.7, 0.2, 1] }}
+              className="w-full flex flex-col items-center"
             >
-              {/* Hairline Gold Divider */}
-              <div className="w-10 h-[1px] bg-[#b08d4f] mb-8" />
+              {/* Official Muskan Collection Since 2002 Emblem */}
+              <div className="relative w-64 h-64 sm:w-80 sm:h-80">
+                <Image
+                  src="/logo/splash-logo.jpg"
+                  alt="Muskan Collection — Since 2002"
+                  fill
+                  priority
+                  className="object-contain"
+                  sizes="320px"
+                />
+              </div>
 
-              {/* Editorial Monogram Wordmark */}
-              <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-[0.35em] text-[#1a1816] uppercase leading-none">
-                MUSKAN
-              </h2>
-              <span className="font-sans text-[10px] tracking-[0.42em] text-[#6f6a63] uppercase mt-2">
-                COLLECTION · EST. 2015
-              </span>
-
-              {/* Tagline */}
-              <p className="font-serif italic text-[#6f6a63] text-base sm:text-lg mt-8 mb-8">
-                &ldquo;Elegance in Every Thread&rdquo;
-              </p>
-
-              {/* Minimal Gold Hairline Progress */}
-              <div className="w-24 h-[1px] bg-[#ddd5c9] overflow-hidden relative">
+              {/* Subtle Champagne Hairline Progress */}
+              <div className="w-32 h-[1.5px] bg-[#2a241c] overflow-hidden relative mt-4 rounded-full">
                 <motion.div
                   initial={{ x: '-100%' }}
                   animate={{ x: '100%' }}
                   transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                  className="w-1/2 h-full bg-[#b08d4f]"
+                  className="w-1/2 h-full bg-[#B69A69]"
                 />
               </div>
+
+              <p className="font-serif italic text-[#DDD6CA]/85 text-sm sm:text-base mt-4 tracking-wide">
+                &ldquo;Elegance in Every Thread&rdquo;
+              </p>
             </motion.div>
 
             <button
-              onClick={handleDismiss}
-              className="mt-6 cap text-[10px] text-[#6f6a63] hover:text-[#1a1816] border-b border-transparent hover:border-[#1a1816] pb-0.5 transition-colors"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDismiss();
+              }}
+              className="mt-6 cap text-xs tracking-[0.26em] text-[#B69A69] hover:text-[#FFFFFF] border-b border-transparent hover:border-[#B69A69] pb-0.5 transition-colors"
             >
               Enter Atelier
             </button>

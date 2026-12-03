@@ -38,12 +38,12 @@ export default function SizeGuideModal({ isOpen, onClose }) {
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b border-rose-light mb-4">
             <div>
-              <h3 className="font-serif text-xl font-bold text-burgundy">Size Guide</h3>
-              <p className="text-xs text-deep-rose/80">Standard Indian couture body measurements</p>
+              <h3 className="font-serif text-xl font-bold text-[var(--text-primary)]">Size Guide</h3>
+              <p className="text-xs text-[var(--text-muted)]">Standard Indian couture body measurements</p>
             </div>
             <button
               onClick={onClose}
-              className="p-1 rounded-full text-deep-rose hover:bg-rose-light"
+              className="p-1 rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -53,7 +53,7 @@ export default function SizeGuideModal({ isOpen, onClose }) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-blush text-burgundy font-bold border-b border-rose-light">
+                <tr className="bg-[var(--bg2)] text-[var(--text-primary)] font-bold border-b border-[var(--line)]">
                   <th className="py-2.5 px-3">Size</th>
                   <th className="py-2.5 px-3">Bust</th>
                   <th className="py-2.5 px-3">Waist</th>
@@ -61,23 +61,23 @@ export default function SizeGuideModal({ isOpen, onClose }) {
                   <th className="py-2.5 px-3">Length</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-rose-light/50">
+              <tbody className="divide-y divide-[var(--line)]">
                 {sizeChart.map((row) => (
-                  <tr key={row.size} className="hover:bg-offwhite transition-colors">
-                    <td className="py-2.5 px-3 font-bold text-burgundy">{row.size}</td>
-                    <td className="py-2.5 px-3 text-ink/80">{row.bust}</td>
-                    <td className="py-2.5 px-3 text-ink/80">{row.waist}</td>
-                    <td className="py-2.5 px-3 text-ink/80">{row.hip}</td>
-                    <td className="py-2.5 px-3 text-ink/80">{row.length}</td>
+                  <tr key={row.size} className="hover:bg-[var(--surface-hover)] transition-colors">
+                    <td className="py-2.5 px-3 font-semibold text-[var(--text-primary)]">{row.size}</td>
+                    <td className="py-2.5 px-3 text-[var(--text-secondary)]">{row.bust}</td>
+                    <td className="py-2.5 px-3 text-[var(--text-secondary)]">{row.waist}</td>
+                    <td className="py-2.5 px-3 text-[var(--text-secondary)]">{row.hip}</td>
+                    <td className="py-2.5 px-3 text-[var(--text-secondary)]">{row.length}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <div className="mt-5 p-3 rounded-xl bg-blush/40 border border-rose-light/60 text-xs text-ink/80 space-y-1">
-            <p className="font-semibold text-burgundy">Need Custom Stitching?</p>
-            <p className="text-[11px] leading-relaxed">
+          <div className="mt-5 p-3.5 rounded-xl bg-[var(--bg2)] border border-[var(--line)] text-xs text-[var(--text-secondary)] space-y-1">
+            <p className="font-semibold text-[var(--text-primary)]">Need Custom Stitching?</p>
+            <p className="text-xs leading-[1.6]">
               We offer bespoke made-to-measure tailoring for bridal and couture outfits. Reach out
               via WhatsApp with your order number.
             </p>

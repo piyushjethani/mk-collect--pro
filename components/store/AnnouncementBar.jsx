@@ -9,7 +9,7 @@ export default function AnnouncementBar({
 
   return (
     <div className="bg-[#171717] text-[#FFFFFF] border-b border-[#2a2723] py-2 px-4 sm:px-8 lg:px-14 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-2 text-[10px] sm:text-[10.5px] tracking-[0.2em] uppercase font-normal">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-2 text-xs sm:text-xs tracking-[0.2em] uppercase font-normal">
         {/* Left: Existing Promotional Announcement */}
         <div className="text-center md:text-left text-[#FFFFFF]/90 truncate">
           {text}

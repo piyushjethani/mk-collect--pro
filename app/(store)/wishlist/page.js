@@ -31,7 +31,7 @@ export default function WishlistPage() {
       title: product.title,
       slug: product.slug,
       price: variant.priceOverride || product.basePrice,
-      image: product.primaryImage?.url || product.images?.[0]?.url || '/logo/logo.png',
+      image: product.primaryImage?.url || product.images?.[0]?.url || '/logo/brand-emblem.jpg',
       sizeName: variant.size?.name || 'Standard',
       colorName: variant.color?.name || 'Original',
       sku: variant.sku,
@@ -55,7 +55,7 @@ export default function WishlistPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy mb-2">
             Your Wishlist is Empty
           </h1>
-          <p className="text-ink/70 text-sm mb-8 leading-relaxed">
+          <p className="text-[var(--text-secondary)] text-sm mb-8 leading-relaxed">
             Curate your personal collection of timeless Indian ethnic ensembles. Click the heart icon on any outfit to save it here.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -83,8 +83,8 @@ export default function WishlistPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb & Header */}
         <div className="mb-8">
-          <div className="flex items-center gap-2 text-xs text-deep-rose/70 uppercase tracking-widest mb-2 font-medium">
-            <Link href="/" className="hover:text-burgundy">Home</Link>
+          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] uppercase tracking-widest mb-2 font-medium">
+            <Link href="/" className="hover:text-[var(--text-primary)]">Home</Link>
             <span>/</span>
             <span className="text-burgundy font-semibold">Wishlist</span>
           </div>
@@ -92,7 +92,7 @@ export default function WishlistPage() {
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-burgundy">
               My Saved Ensembles
             </h1>
-            <span className="text-sm text-deep-rose/80">
+            <span className="text-sm text-[var(--text-secondary)]">
               {items.length} {items.length === 1 ? 'item' : 'items'} saved in your wishlist
             </span>
           </div>
@@ -101,7 +101,7 @@ export default function WishlistPage() {
         {/* Wishlist Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           {items.map((product) => {
-            const primaryImg = product.primaryImage?.url || product.images?.[0]?.url || '/logo/logo.png';
+            const primaryImg = product.primaryImage?.url || product.images?.[0]?.url || '/logo/brand-emblem.jpg';
             const price = product.basePrice || product.price || 0;
             const originalPrice = product.mrp || product.originalPrice || 0;
             const discountPercent = originalPrice > price
@@ -129,12 +129,12 @@ export default function WishlistPage() {
                   {/* Badges */}
                   <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
                     {product.isNew && (
-                      <span className="bg-burgundy text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                      <span className="bg-burgundy text-white text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                         New
                       </span>
                     )}
                     {discountPercent && (
-                      <span className="bg-champagne text-ink text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                      <span className="bg-champagne text-ink text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                         {discountPercent}% Off
                       </span>
                     )}
@@ -147,7 +147,7 @@ export default function WishlistPage() {
                       removeItem(product.id);
                       toast.info(`Removed "${product.title}" from wishlist`);
                     }}
-                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-deep-rose hover:text-burgundy flex items-center justify-center shadow-md transition-colors z-10"
+                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center shadow-md transition-colors z-10"
                     aria-label="Remove from wishlist"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -157,12 +157,12 @@ export default function WishlistPage() {
                 {/* Details */}
                 <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between">
                   <div>
-                    <div className="text-[10px] text-deep-rose/70 uppercase tracking-widest font-semibold mb-1">
+                    <div className="text-xs text-[var(--text-muted)] uppercase tracking-widest font-semibold mb-1">
                       {product.category?.name || 'Couture'}
                     </div>
                     <Link
                       href={`/product/${product.slug}`}
-                      className="font-serif text-sm sm:text-base font-bold text-burgundy hover:text-deep-rose transition-colors line-clamp-1"
+                      className="font-serif text-sm sm:text-base font-bold text-burgundy hover:text-[var(--text-primary)] transition-colors line-clamp-1"
                     >
                       {product.title}
                     </Link>
@@ -172,7 +172,7 @@ export default function WishlistPage() {
                         {formatINR(price)}
                       </span>
                       {originalPrice > price && (
-                        <span className="text-[11px] text-deep-rose/50 line-through">
+                        <span className="text-xs text-[var(--text-muted)] line-through">
                           {formatINR(originalPrice)}
                         </span>
                       )}

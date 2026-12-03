@@ -48,7 +48,7 @@ export default function ShopByCategory({ categories = [] }) {
                   {cat.name}
                 </span>
                 {cat._count?.products !== undefined && (
-                  <span className="text-[11px] text-[#fbf9f6]/80 font-light mt-1.5 block tracking-[0.14em] uppercase">
+                  <span className="text-xs text-[#fbf9f6]/80 font-light mt-1.5 block tracking-[0.14em] uppercase">
                     {cat._count.products} Designs
                   </span>
                 )}

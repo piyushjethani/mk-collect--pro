@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Heart } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
+import { computeProductPricing } from './product/ProductPriceBlock';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { useCartStore } from '@/store/cartStore';
 import { toast } from 'sonner';
@@ -71,23 +72,29 @@ export default function ProductCard({ product }) {
     openCart();
   };
 
+  const pricing = computeProductPricing(
+    product.basePrice,
+    product.discountType,
+    product.discountValue
+  );
+
   return (
     <article
       className="group flex flex-col rv"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Portrait Container matching .card-p .im */}
-      <div className="relative aspect-[3/4] w-full rounded-[12px] overflow-hidden bg-[#f1ece4]/45">
+      {/* Portrait Container 3:4 Ratio */}
+      <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-[var(--surface-raised)] border border-[var(--border)] shadow-sm group-hover:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] transition-shadow duration-250">
         <Link href={`/product/${product.slug}`} className="block w-full h-full relative">
           {/* Primary Image */}
           <Image
             src={primaryImage}
             alt={product.name}
             fill
-            className={`object-cover object-top transition-all duration-[800ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
+            className={`object-cover object-top transition-all duration-250 ease-out motion-reduce:transition-none ${
               isHovered && secondaryImage !== primaryImage ? 'opacity-0' : 'opacity-100'
-            } group-hover:scale-[1.05]`}
+            } group-hover:scale-[1.04]`}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
 
@@ -97,8 +104,8 @@ export default function ProductCard({ product }) {
               src={secondaryImage}
               alt={`${product.name} alternate view`}
               fill
-              className={`object-cover object-top transition-all duration-[800ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
-                isHovered ? 'opacity-100 scale-[1.05]' : 'opacity-0'
+              className={`object-cover object-top transition-all duration-250 ease-out motion-reduce:transition-none ${
+                isHovered ? 'opacity-100 scale-[1.04]' : 'opacity-0'
               }`}
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             />
@@ -106,72 +113,91 @@ export default function ProductCard({ product }) {
         </Link>
 
         {/* Minimal Editorial Badges */}
-        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10 pointer-events-none">
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10 pointer-events-none">
           {product.isNewArrival && (
-            <span className="px-2 py-0.5 bg-[#1a1816]/85 text-[#fbf9f6] cap text-[9px]">
+            <span className="px-2.5 py-1 rounded-md bg-[#0A0908]/90 border border-[rgba(212,175,55,0.4)] text-[#F5F1EA] text-xs font-semibold uppercase tracking-[0.08em]">
               New
             </span>
           )}
           {product.isTrending && (
-            <span className="px-2 py-0.5 bg-[#b08d4f] text-[#fbf9f6] cap text-[9px]">
+            <span className="px-2.5 py-1 rounded-md bg-[#D4AF37] text-[#111111] text-xs font-semibold uppercase tracking-[0.08em]">
               Trending
+            </span>
+          )}
+          {pricing.hasDiscount && pricing.percentOff > 0 && (
+            <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-white text-xs font-semibold uppercase tracking-[0.06em]">
+              {pricing.percentOff}% OFF
             </span>
           )}
         </div>
 
-        {/* Wishlist Heart Button matching .heart */}
+        {/* Wishlist Heart Button */}
         <button
           type="button"
           onClick={handleWishlistClick}
           aria-pressed={isInWishlist}
           aria-label={isInWishlist ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className={`absolute top-2.5 right-2.5 z-10 w-[34px] h-[34px] grid place-items-center rounded-full bg-[#fbf9f6]/90 transition-all duration-200 hover:scale-105 ${
+          title={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+          className={`absolute top-3 right-3 z-10 w-9 h-9 grid place-items-center rounded-full bg-[var(--surface)]/95 border border-[var(--border)] shadow-sm transition-all duration-200 hover:scale-105 ${
             isInWishlist
-              ? 'opacity-100 text-[#b4303c]'
-              : 'opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 text-[#1a1816]'
+              ? 'opacity-100 text-[var(--accent)]'
+              : 'opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 text-[var(--text-primary)]'
           }`}
         >
           <Heart
-            className={`w-4 h-4 stroke-[1.5] transition-colors ${
-              isInWishlist ? 'fill-[#b4303c] text-[#b4303c]' : ''
+            className={`w-4 h-4 stroke-[1.7] transition-colors ${
+              isInWishlist ? 'fill-[var(--accent)] text-[var(--accent)]' : ''
             }`}
           />
         </button>
 
-        {/* Desktop Slide-Up Quick Action Bar (.quick) */}
+        {/* Desktop Slide-Up Crimson Accent CTA */}
         <button
           type="button"
           onClick={handleQuickAdd}
-          className="hidden md:block absolute left-2.5 right-2.5 bottom-2.5 z-10 bg-[var(--btn)] hover:opacity-90 text-[var(--btnink)] py-2.5 text-center cap text-[10px] translate-y-[135%] group-hover:translate-y-0 focus-visible:translate-y-0 transition-transform duration-300"
+          className="hidden md:block absolute left-3 right-3 bottom-3 z-10 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white py-2.5 rounded-lg text-center text-xs font-semibold uppercase tracking-[0.08em] translate-y-[140%] group-hover:translate-y-0 focus-visible:translate-y-0 transition-transform duration-250 shadow-md"
         >
           Add to Bag
         </button>
       </div>
 
-      {/* Mobile Touch Add to Bag button (matches @media (hover:none) in reference) */}
+      {/* Mobile Touch Add to Bag button */}
       <button
         type="button"
         onClick={handleQuickAdd}
-        className="md:hidden mt-2.5 w-full bg-[var(--btn)] text-[var(--btnink)] py-2.5 text-center cap text-[10px]"
+        className="md:hidden mt-3 w-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white py-2.5 rounded-lg text-center text-xs font-semibold uppercase tracking-[0.08em] transition-colors"
       >
         Add to Bag
       </button>
 
-      {/* Centered Editorial Metadata (.card-p .m) */}
-      <div className="text-center pt-3.5 px-1">
+      {/* Centered Editorial Metadata */}
+      <div className="text-center pt-4 px-1 space-y-1">
         {product.category && (
-          <p className="cap text-[10px] text-[#6f6a63] mb-0.5">
+          <p className="text-xs uppercase tracking-[0.08em] font-semibold text-[var(--text-muted)]">
             {product.category.name}
           </p>
         )}
-        <Link href={`/product/${product.slug}`}>
-          <p className="font-serif text-base sm:text-[17px] font-normal text-[#1a1816] group-hover:text-[#b08d4f] line-clamp-1 transition-colors">
+        <Link href={`/product/${product.slug}`} className="block">
+          <h3 className="font-serif text-[17px] sm:text-[18px] font-semibold text-[var(--text-heading)] group-hover:text-[var(--gold-text)] line-clamp-1 transition-colors">
             {product.name}
-          </p>
+          </h3>
         </Link>
-        <p className="text-sm text-[#1a1816] font-light mt-0.5">
-          {formatINR(product.basePrice)}
-        </p>
+        <div className="flex items-center justify-center gap-2 text-[15px]">
+          {pricing.hasDiscount ? (
+            <>
+              <span className="font-semibold text-[var(--gold-text)]">
+                {formatINR(pricing.finalPrice)}
+              </span>
+              <span className="text-xs text-[var(--text-muted)] line-through">
+                {formatINR(pricing.mrp)}
+              </span>
+            </>
+          ) : (
+            <span className="font-semibold text-[var(--text-heading)]">
+              {formatINR(pricing.finalPrice)}
+            </span>
+          )}
+        </div>
       </div>
     </article>
   );

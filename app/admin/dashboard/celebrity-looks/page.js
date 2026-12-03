@@ -194,7 +194,7 @@ export default function AdminCelebrityLooksPage() {
               In MC & Seen On Icons
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-deep-rose/80">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
             Manage celebrity & influencer portrait slides shown in the editorial carousel below the Hero Banner.
           </p>
         </div>
@@ -203,7 +203,7 @@ export default function AdminCelebrityLooksPage() {
           <button
             onClick={fetchLooks}
             disabled={loading}
-            className="p-2.5 rounded-xl border border-rose-light text-deep-rose hover:bg-blush/30 hover:text-burgundy transition-all disabled:opacity-50"
+            className="p-2.5 rounded-xl border border-rose-light text-[var(--text-secondary)] hover:bg-blush/30 hover:text-[var(--text-primary)] transition-all disabled:opacity-50"
             title="Refresh list"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -282,11 +282,11 @@ export default function AdminCelebrityLooksPage() {
               className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col group ${
                 look.isActive
                   ? 'border-rose-light/80 shadow-sm hover:shadow-md'
-                  : 'border-charcoal/10 opacity-70 bg-stone-50/60'
+                  : 'border-charcoal/10 opacity-70 bg-[var(--bg2)]/60'
               }`}
             >
               {/* Image Preview Container */}
-              <div className="relative aspect-[3/4] w-full bg-stone-100 overflow-hidden">
+              <div className="relative aspect-[3/4] w-full bg-[var(--bg2)] overflow-hidden">
                 <Image
                   src={look.imageUrl}
                   alt={look.celebrity}
@@ -298,10 +298,10 @@ export default function AdminCelebrityLooksPage() {
                 {/* Status Badges Overlay */}
                 <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
                   <span
-                    className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full backdrop-blur-md shadow-sm ${
+                    className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full backdrop-blur-md shadow-sm ${
                       look.isActive
                         ? 'bg-emerald-600/90 text-white'
-                        : 'bg-stone-800/80 text-stone-200'
+                        : 'bg-stone-800/80 text-[#D6CFC4]'
                     }`}
                   >
                     {look.isActive ? (
@@ -315,14 +315,14 @@ export default function AdminCelebrityLooksPage() {
                     )}
                   </span>
 
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/90 text-burgundy backdrop-blur-md shadow-sm">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-white/90 text-burgundy backdrop-blur-md shadow-sm">
                     Order: {look.displayOrder}
                   </span>
                 </div>
 
                 {look.tag && (
                   <div className="absolute bottom-3 left-3 z-10">
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-burgundy/85 text-white backdrop-blur-sm">
+                    <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-burgundy/85 text-white backdrop-blur-sm">
                       {look.tag}
                     </span>
                   </div>
@@ -350,7 +350,7 @@ export default function AdminCelebrityLooksPage() {
                     className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors ${
                       look.isActive
                         ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                        : 'bg-[var(--bg2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]'
                     }`}
                   >
                     {look.isActive ? 'Active' : 'Hidden'}
@@ -359,7 +359,7 @@ export default function AdminCelebrityLooksPage() {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleOpenEdit(look)}
-                      className="p-1.5 text-deep-rose hover:text-burgundy hover:bg-blush/40 rounded-lg transition-colors"
+                      className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-blush/40 rounded-lg transition-colors"
                       title="Edit Look"
                     >
                       <Edit2 className="w-4 h-4" />
@@ -395,7 +395,7 @@ export default function AdminCelebrityLooksPage() {
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg text-charcoal/60 hover:text-burgundy hover:bg-blush/40"
+                className="p-1.5 rounded-lg text-charcoal/60 hover:text-[var(--text-primary)] hover:bg-blush/40"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -486,7 +486,7 @@ export default function AdminCelebrityLooksPage() {
 
                 {/* Image Live Preview */}
                 {formData.imageUrl && (
-                  <div className="mt-3 flex items-center gap-3 p-2 bg-stone-50 rounded-xl border border-rose-light/60">
+                  <div className="mt-3 flex items-center gap-3 p-2 bg-[var(--bg2)] rounded-xl border border-rose-light/60">
                     <div className="relative w-14 h-18 rounded-lg overflow-hidden bg-stone-200 shrink-0 aspect-[3/4]">
                       <Image
                         src={formData.imageUrl}
@@ -500,7 +500,7 @@ export default function AdminCelebrityLooksPage() {
                     </div>
                     <div className="text-xs text-charcoal/80 truncate">
                       <p className="font-medium text-burgundy">Image Preview Ready</p>
-                      <p className="text-[11px] text-charcoal/60 truncate font-mono">{formData.imageUrl}</p>
+                      <p className="text-xs text-charcoal/60 truncate font-mono">{formData.imageUrl}</p>
                     </div>
                   </div>
                 )}
@@ -521,7 +521,7 @@ export default function AdminCelebrityLooksPage() {
                     }
                     className="w-full px-3.5 py-2.5 rounded-xl border border-rose-light/80 text-sm focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy"
                   />
-                  <p className="text-[11px] text-charcoal/60 mt-1">Lower numbers appear first.</p>
+                  <p className="text-xs text-charcoal/60 mt-1">Lower numbers appear first.</p>
                 </div>
 
                 <div>
@@ -538,7 +538,7 @@ export default function AdminCelebrityLooksPage() {
                         }
                         className="sr-only peer"
                       />
-                      <div className="relative w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-burgundy"></div>
+                      <div className="relative w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-[var(--line)] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-burgundy"></div>
                       <span className="text-xs font-medium text-charcoal">
                         {formData.isActive ? 'Active (Visible)' : 'Hidden'}
                       </span>
@@ -552,7 +552,7 @@ export default function AdminCelebrityLooksPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-rose-light text-charcoal text-sm font-medium hover:bg-stone-50"
+                  className="px-4 py-2.5 rounded-xl border border-rose-light text-charcoal text-sm font-medium hover:bg-[var(--surface-hover)]"
                 >
                   Cancel
                 </button>
@@ -586,7 +586,7 @@ export default function AdminCelebrityLooksPage() {
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 onClick={() => setDeleteId(null)}
-                className="px-4 py-2 rounded-xl border border-rose-light text-charcoal text-xs font-medium hover:bg-stone-50"
+                className="px-4 py-2 rounded-xl border border-rose-light text-charcoal text-xs font-medium hover:bg-[var(--surface-hover)]"
               >
                 Cancel
               </button>

@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# local env files
+.env
+.env.local
+.env.*.local
+
+# uploaded runtime media
+public/uploads/
+
+# debug / OS
+*.log
+.DS_Store
+coverage/

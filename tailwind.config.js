@@ -18,18 +18,38 @@ export default {
         burgundy: '#111111',      // Deep black primary action (--btn)
         champagne: '#B89B65',     // Muted champagne gold (--gold)
         offwhite: '#FFFFFF',      // Pure white (--bg)
-        ink: '#222222',           // Elegant charcoal (--ink)
-        parchment: '#F8F7F5',
+        ink: 'var(--text-primary)',
+        'text-heading': 'var(--text-heading)',
+        'text-heading-sub': 'var(--text-heading-sub)',
+        'text-primary': 'var(--text-primary)',
+        'text-body': 'var(--text-body)',
+        'text-secondary': 'var(--text-secondary)',
+        'text-muted': 'var(--text-muted)',
+        'text-label': 'var(--text-label)',
+        'text-disabled': 'var(--text-disabled)',
+        surface: 'var(--surface)',
+        'surface-raised': 'var(--surface-raised)',
+        'surface-hover': 'var(--surface-hover)',
+        parchment: '#FAF7F2',
         stone: {
-          line: '#E8E5DF',
-          mute: '#6B665F',
+          line: 'var(--border)',
+          mute: 'var(--text-muted)',
         },
-        gold: '#B89B65',
-        border: 'hsl(var(--border))',
+        gold: {
+          DEFAULT: 'var(--gold)',
+          soft: 'var(--gold-soft)',
+          text: 'var(--gold-text)',
+        },
+        crimson: {
+          DEFAULT: 'var(--accent)',
+          hover: 'var(--accent-hover)',
+          soft: 'var(--accent-soft)',
+        },
+        border: 'var(--border)',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
-        background: 'hsl(var(--background))',
-        foreground: 'hsl(var(--foreground))',
+        background: 'var(--bg)',
+        foreground: 'var(--text-body)',
         primary: {
           DEFAULT: '#111111',
           foreground: '#FFFFFF',

@@ -40,8 +40,8 @@ export default function VideoShowcasePage() {
     <div className="bg-offwhite min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumbs */}
-        <nav className="text-xs text-stone-500 mb-6 flex items-center gap-1.5 font-medium">
-          <Link href="/" className="hover:text-burgundy transition">Home</Link>
+        <nav className="text-xs text-[var(--text-muted)] mb-6 flex items-center gap-1.5 font-medium">
+          <Link href="/" className="hover:text-[var(--text-primary)] transition">Home</Link>
           <span>/</span>
           <span className="text-burgundy font-semibold">Video Showcase</span>
         </nav>
@@ -58,18 +58,18 @@ export default function VideoShowcasePage() {
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-burgundy">
             Video Showcase & Reels
           </h1>
-          <p className="text-stone-600 text-sm mt-3 leading-relaxed">
+          <p className="text-[var(--text-secondary)] text-sm mt-3 leading-relaxed">
             Experience the exquisite hand-embroidery, silk drape, and regal grace of our boutique collections captured in motion. Click any reel to &quot;Shop This Look&quot;.
           </p>
         </div>
 
         {/* Videos Grid */}
         {loading ? (
-          <div className="py-20 text-center text-sm text-stone-500">
+          <div className="py-20 text-center text-sm text-[var(--text-muted)]">
             Loading boutique couture reels...
           </div>
         ) : videos.length === 0 ? (
-          <div className="py-20 text-center text-sm text-stone-500">
+          <div className="py-20 text-center text-sm text-[var(--text-muted)]">
             No videos available at the moment. Please check back shortly.
           </div>
         ) : (
@@ -116,13 +116,13 @@ export default function VideoShowcasePage() {
                     {vid.title}
                   </h3>
                   {vid.description && (
-                    <p className="text-xs text-stone-300 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[var(--text-muted)] mt-1 line-clamp-2 leading-relaxed">
                       {vid.description}
                     </p>
                   )}
 
                   {vid.product && (
-                    <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-semibold text-champagne border border-white/20">
+                    <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold text-champagne border border-white/20">
                       <ShoppingBag className="w-3 h-3 text-champagne" />
                       <span>Shop This Look</span>
                     </div>
@@ -172,7 +172,7 @@ export default function VideoShowcasePage() {
                 </div>
                 <h3 className="font-serif text-2xl font-bold text-burgundy">{activeVideo.title}</h3>
                 {activeVideo.description && (
-                  <p className="text-xs text-stone-600 mt-2 leading-relaxed">
+                  <p className="text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">
                     {activeVideo.description}
                   </p>
                 )}
@@ -180,7 +180,7 @@ export default function VideoShowcasePage() {
                 {/* Linked Product Card */}
                 {activeVideo.product ? (
                   <div className="mt-6 p-4 rounded-xl border border-rose-light bg-blush/20 space-y-3">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-deep-rose">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                       Featured in Video
                     </span>
                     <div className="flex items-center gap-3">
@@ -214,7 +214,7 @@ export default function VideoShowcasePage() {
                     </Link>
                   </div>
                 ) : (
-                  <div className="mt-6 p-4 rounded-xl border border-stone-200 bg-stone-50 text-xs text-stone-500">
+                  <div className="mt-6 p-4 rounded-xl border border-[var(--line)] bg-[var(--bg2)] text-xs text-[var(--text-muted)]">
                     Custom bespoke creation by Piyush Jethani. Enquire via WhatsApp for custom sizing and fabric selection.
                   </div>
                 )}

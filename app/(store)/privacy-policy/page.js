@@ -9,8 +9,8 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="bg-offwhite min-h-screen py-10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <nav className="text-xs text-stone-500 flex items-center gap-1.5 font-medium">
-          <Link href="/" className="hover:text-burgundy transition">Home</Link>
+        <nav className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 font-medium">
+          <Link href="/" className="hover:text-[var(--text-primary)] transition">Home</Link>
           <span>/</span>
           <span className="text-burgundy font-semibold">Privacy Policy</span>
         </nav>
@@ -18,10 +18,10 @@ export default function PrivacyPolicyPage() {
         <div className="bg-white rounded-2xl border border-rose-light p-6 sm:p-10 shadow-xs space-y-6">
           <div className="border-b border-rose-light pb-4">
             <h1 className="font-serif text-3xl font-bold text-burgundy">Privacy Policy</h1>
-            <p className="text-xs text-stone-500 mt-1">Last Updated: November 2026</p>
+            <p className="text-xs text-[var(--text-muted)] mt-1">Last Updated: November 2026</p>
           </div>
 
-          <div className="prose prose-stone text-xs sm:text-sm leading-relaxed space-y-4 text-stone-700">
+          <div className="prose prose-stone text-xs sm:text-sm leading-relaxed space-y-4 text-[var(--text-secondary)]">
             <p>
               At <strong>Muskan Collection</strong> (founded by Piyush Jethani, trusted boutique since 2015), we respect the privacy of our valued patrons and are committed to safeguarding personal data collected during visits to our website, boutique, and WhatsApp concierge.
             </p>

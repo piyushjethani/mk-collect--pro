@@ -114,7 +114,7 @@ export default function CartDrawer() {
           {/* Shipping strip */}
           <div className="py-3 border-b border-[var(--line)] text-xs">
             {isFreeShipping ? (
-              <p className="text-[var(--ink)] text-center cap text-[10px]">
+              <p className="text-[var(--ink)] text-center cap text-xs">
                 Complimentary Pan-India Delivery Unlocked
               </p>
             ) : (
@@ -254,7 +254,7 @@ export default function CartDrawer() {
                   <button
                     type="submit"
                     disabled={isValidatingCoupon || !couponCode.trim()}
-                    className="px-4 py-2 border border-[var(--ink)]/70 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-[10px] text-[var(--ink)] transition-colors"
+                    className="px-4 py-2 border border-[var(--ink)]/70 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-xs text-[var(--ink)] transition-colors"
                   >
                     {isValidatingCoupon ? '...' : 'Apply'}
                   </button>
@@ -287,7 +287,7 @@ export default function CartDrawer() {
               <button
                 type="button"
                 onClick={handleCheckoutClick}
-                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] cap text-[10.5px] tracking-[0.22em] transition-colors"
+                className="btn-accent w-full"
               >
                 Proceed to checkout
               </button>
@@ -295,7 +295,7 @@ export default function CartDrawer() {
               <Link
                 href="/cart"
                 onClick={closeCart}
-                className="block text-center cap text-[10px] text-[var(--mute)] hover:text-[var(--ink)] underline underline-offset-4 pt-0.5 transition-colors"
+                className="block text-center cap text-xs text-[var(--mute)] hover:text-[var(--ink)] underline underline-offset-4 pt-0.5 transition-colors"
               >
                 View full shopping bag
               </Link>

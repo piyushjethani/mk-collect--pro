@@ -156,7 +156,7 @@ export default function InteractiveZoomModal({
             <h3 className="font-serif text-sm sm:text-base font-bold text-champagne truncate">
               {productName}
             </h3>
-            <p className="text-[11px] text-stone-400">
+            <p className="text-xs text-[#D6CFC4]">
               {colorName ? `Color: ${colorName} · ` : ''}View {activeImageIndex + 1} of {images.length}
             </p>
           </div>
@@ -278,7 +278,7 @@ export default function InteractiveZoomModal({
         )}
 
         {/* Zoom Usage Hint Floating Pill */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 text-[11px] text-stone-300 pointer-events-none flex items-center gap-1.5 opacity-80">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 text-xs text-[#D6CFC4] pointer-events-none flex items-center gap-1.5 opacity-80">
           <Sparkles className="w-3 h-3 text-champagne" />
           <span>Scroll wheel or pinch to zoom · Drag to pan · Double-click to toggle zoom</span>
         </div>

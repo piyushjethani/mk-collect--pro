@@ -207,7 +207,7 @@ function AuthContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] disabled:opacity-45 cap text-[11px] tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] disabled:opacity-45 cap text-xs tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
               >
                 {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Log in</span>
@@ -283,7 +283,7 @@ function AuthContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] disabled:opacity-45 cap text-[11px] tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3.5 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] disabled:opacity-45 cap text-xs tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
               >
                 {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Create account</span>
@@ -295,7 +295,7 @@ function AuthContent() {
         <div className="mt-6 text-center">
           <Link
             href="/collections"
-            className="cap text-[10px] text-[var(--mute)] hover:text-[var(--ink)] underline underline-offset-4"
+            className="cap text-xs text-[var(--mute)] hover:text-[var(--ink)] underline underline-offset-4"
           >
             Return to Collections
           </Link>

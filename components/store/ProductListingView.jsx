@@ -66,19 +66,19 @@ export default function ProductListingView({
     <div className="bg-offwhite min-h-screen py-6 sm:py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-1.5 text-xs text-deep-rose/70 mb-4 sm:mb-6 overflow-x-auto whitespace-nowrap">
-          <Link href="/" className="hover:text-burgundy transition-colors">
+        <nav className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] mb-4 sm:mb-6 overflow-x-auto whitespace-nowrap">
+          <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
             Home
           </Link>
           {breadcrumbs.map((b, i) => (
             <span key={i} className="flex items-center gap-1.5">
-              <ChevronRight className="w-3.5 h-3.5 text-rose-gold/70" />
+              <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
               {b.href ? (
-                <Link href={b.href} className="hover:text-burgundy transition-colors">
+                <Link href={b.href} className="hover:text-[var(--text-primary)] transition-colors">
                   {b.label}
                 </Link>
               ) : (
-                <span className="font-semibold text-burgundy">{b.label}</span>
+                <span className="font-semibold text-[var(--text-primary)]">{b.label}</span>
               )}
             </span>
           ))}
@@ -86,10 +86,10 @@ export default function ProductListingView({
 
         {/* Page Title & Subtitle */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-          <h1 className="font-serif text-[clamp(28px,4vw,44px)] font-normal text-[#1a1816] tracking-[0.02em]">
+          <h1 className="font-serif text-[clamp(36px,4vw,44px)] font-semibold text-[var(--text-heading)] tracking-[0.02em] leading-tight">
             {title}
           </h1>
-          <p className="font-serif italic text-xs sm:text-sm text-[#6f6a63] mt-2">
+          <p className="font-serif italic text-[15px] text-[var(--text-muted)] mt-2">
             Luxury handwoven ethnic heirlooms &amp; contemporary silhouettes
           </p>
         </div>
@@ -106,7 +106,7 @@ export default function ProductListingView({
         {/* Active Filter Pills (if any filters are applied) */}
         {activeFilterCount > 0 && (
           <div className="flex flex-wrap items-center gap-2 mb-6 p-3 bg-white/70 rounded-2xl border border-rose-light/60">
-            <span className="text-xs font-semibold text-deep-rose mr-1">
+            <span className="text-xs font-semibold text-[var(--text-secondary)] mr-1">
               Active Filters:
             </span>
 
@@ -176,7 +176,7 @@ export default function ProductListingView({
             {/* Clear All Link */}
             <button
               onClick={clearAllFilters}
-              className="ml-auto text-xs font-semibold text-deep-rose hover:text-burgundy flex items-center gap-1 transition-colors pl-2"
+              className="ml-auto text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 transition-colors pl-2"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Clear All</span>
@@ -202,10 +202,10 @@ export default function ProductListingView({
             /* Empty State */
             <div className="py-20 text-center bg-[#f1ece4]/40 border border-[#ddd5c9] p-8">
               <Frown className="w-10 h-10 text-[#b08d4f] stroke-[1.3] mx-auto mb-3" />
-              <h3 className="font-serif text-2xl font-normal text-[#1a1816] mb-2">
+              <h3 className="font-serif text-2xl font-normal text-[var(--text-primary)] mb-2">
                 No matching designs found
               </h3>
-              <p className="text-xs sm:text-sm text-[#6f6a63] max-w-md mx-auto mb-6 leading-relaxed font-light">
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-md mx-auto mb-6 leading-relaxed font-light">
                 We could not find any products matching your selected filter criteria. Try
                 clearing filters or searching for another keyword.
               </p>

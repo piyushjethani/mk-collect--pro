@@ -47,41 +47,46 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
           animate={{ x: 0 }}
           exit={{ x: '-100%' }}
           transition={{ type: 'tween', duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-          className="relative w-4/5 max-w-sm bg-[#F8F5EF] dark:bg-[#171717] h-full shadow-2xl flex flex-col z-10 overflow-y-auto border-r border-[#DDD6CA] dark:border-[#2e2b26]"
+          className="relative w-4/5 max-w-sm bg-[var(--bg)] h-full shadow-2xl flex flex-col z-10 overflow-y-auto border-r border-[var(--border)]"
         >
-          {/* Combination Mark Logo Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#DDD6CA] dark:border-[#2e2b26]">
-            <Link href="/" onClick={onClose} className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-[#070707] border border-[#B69A69]/80 overflow-hidden shrink-0 flex items-center justify-center">
+          {/* Shorter Mobile Combination Mark Logo Header */}
+          <div className="flex items-center justify-between px-5 py-4 bg-[#0A0908] border-b border-[rgba(212,175,55,0.25)]">
+            <Link
+              href="/"
+              onClick={onClose}
+              aria-label="Muskan Collection — Since 2002 Home"
+              className="flex items-center gap-3 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded-md"
+            >
+              <div className="w-11 h-11 rounded-full bg-[#0A0908] border border-[#D4AF37] overflow-hidden shrink-0 flex items-center justify-center">
                 <Image
                   src="/logo/brand-emblem.jpg"
                   alt="Muskan Collection Logo"
-                  width={40}
-                  height={40}
+                  width={44}
+                  height={44}
                   className="w-full h-full object-contain"
                 />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="font-serif text-[15px] tracking-[0.14em] text-[#B69A69] uppercase leading-none truncate">
-                  Muskan Collection
+                <span className="font-serif text-[18px] font-semibold tracking-[0.18em] uppercase leading-tight mc-brand-title truncate">
+                  Muskan
                 </span>
-                <span className="font-sans text-[8px] tracking-[0.34em] text-[#B69A69] uppercase mt-1 leading-none">
-                  Since 2002
+                <span className="font-sans text-xs tracking-[0.22em] text-[#BDB5A8] uppercase mt-0.5 leading-none truncate">
+                  Collection · Since 2002
                 </span>
               </div>
             </Link>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-[#171717] dark:text-[#F8F5EF] hover:text-[#B69A69] transition-colors"
+              className="w-10 h-10 grid place-items-center text-[#F5F1EA] hover:text-[#D4AF37] transition-colors"
               aria-label="Close menu"
             >
-              <X className="w-5 h-5 stroke-[1.4]" />
+              <X className="w-5 h-5 stroke-[1.6]" />
             </button>
           </div>
 
           {/* Menu / Categories Switcher */}
-          <div className="grid grid-cols-2 border-b border-[#DDD6CA] dark:border-[#2e2b26] text-[10.5px] tracking-[0.2em] uppercase">
+          <div className="grid grid-cols-2 border-b border-[#DDD6CA] dark:border-[#2e2b26] text-xs tracking-[0.2em] uppercase">
             <button
               type="button"
               onClick={() => setActiveTab('menu')}
@@ -157,7 +162,7 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
                       onClick={() =>
                         setExpandedGroup((prev) => (prev === 'festivals' ? '' : 'festivals'))
                       }
-                      className="w-full flex items-center justify-between py-2 px-2 text-[10px] tracking-[0.2em] uppercase text-[#B69A69]"
+                      className="w-full flex items-center justify-between py-2 px-2 text-xs tracking-[0.2em] uppercase text-[#B69A69]"
                     >
                       <span>Festivals</span>
                       <ChevronDown
@@ -192,7 +197,7 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
                       onClick={() =>
                         setExpandedGroup((prev) => (prev === 'occasions' ? '' : 'occasions'))
                       }
-                      className="w-full flex items-center justify-between py-2 px-2 text-[10px] tracking-[0.2em] uppercase text-[#B69A69]"
+                      className="w-full flex items-center justify-between py-2 px-2 text-xs tracking-[0.2em] uppercase text-[#B69A69]"
                     >
                       <span>Occasions</span>
                       <ChevronDown
@@ -304,7 +309,7 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
             <button
               type="button"
               onClick={toggleTheme}
-              className="w-full flex items-center justify-center gap-2 py-2.5 border border-[#DDD6CA] dark:border-[#2e2b26] bg-[#F8F5EF] dark:bg-[#171717] text-[#171717] dark:text-[#F8F5EF] hover:border-[#B69A69] text-[10px] tracking-[0.2em] uppercase transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2.5 border border-[#DDD6CA] dark:border-[#2e2b26] bg-[#F8F5EF] dark:bg-[#171717] text-[#171717] dark:text-[#F8F5EF] hover:border-[#B69A69] text-xs tracking-[0.2em] uppercase transition-colors"
             >
               {theme === 'dark' ? (
                 <>
@@ -322,19 +327,19 @@ export default function MobileDrawer({ isOpen, onClose, categories = [], festiva
               href="https://wa.me/919829356967?text=Hello%20Muskan%20Collection,%20I%20have%20an%20enquiry"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 py-2.5 bg-[#25a35a] hover:bg-[#1f8a4b] text-white text-[10px] tracking-[0.2em] uppercase transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2.5 bg-[#25a35a] hover:bg-[#1f8a4b] text-white text-xs tracking-[0.2em] uppercase transition-colors"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               <span>WhatsApp Atelier</span>
             </a>
             <a
               href="tel:+919829356967"
-              className="w-full flex items-center justify-center gap-2 py-2.5 border border-[#171717] dark:border-[#F8F5EF] text-[#171717] dark:text-[#F8F5EF] hover:bg-[#171717] hover:text-white text-[10px] tracking-[0.2em] uppercase transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2.5 border border-[#171717] dark:border-[#F8F5EF] text-[#171717] dark:text-[#F8F5EF] hover:bg-[#171717] hover:text-white text-xs tracking-[0.2em] uppercase transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Call Boutique</span>
             </a>
-            <p className="text-[10px] text-center text-[#252525]/65 dark:text-[#F8F5EF]/60 pt-1 tracking-wide">
+            <p className="text-xs text-center text-[#252525]/65 dark:text-[#F8F5EF]/60 pt-1 tracking-wide">
               Since 2002 · Founder: Piyush Jethani
             </p>
           </div>

@@ -118,7 +118,7 @@ export default function AdminSettingsPage() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl border border-rose-light p-12 text-center text-sm text-stone-500">
+      <div className="bg-white rounded-xl border border-rose-light p-12 text-center text-sm text-[var(--text-muted)]">
         <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-burgundy" />
         Loading boutique settings...
       </div>
@@ -133,7 +133,7 @@ export default function AdminSettingsPage() {
           <h1 className="font-serif text-2xl lg:text-3xl font-bold text-burgundy">
             Storefront Settings & Details
           </h1>
-          <p className="text-sm text-stone-600 mt-1">
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
             Configure boutique brand info, WhatsApp helpline, delivery charges, and store locations.
           </p>
         </div>
@@ -158,52 +158,52 @@ export default function AdminSettingsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">Boutique Name</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Boutique Name</label>
               <input
                 type="text"
                 name="shopName"
                 value={form.shopName}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">Founder Name</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Founder Name</label>
               <input
                 type="text"
                 name="founderName"
                 value={form.founderName}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">Tagline</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Tagline</label>
               <input
                 type="text"
                 name="tagline"
                 value={form.tagline}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">Since Year</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Since Year</label>
               <input
                 type="text"
                 name="sinceYear"
                 value={form.sinceYear}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-stone-700 block mb-1">
+            <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
               Footer About Description
             </label>
             <textarea
@@ -212,7 +212,7 @@ export default function AdminSettingsPage() {
               value={form.footerAboutText}
               onChange={handleChange}
               placeholder="Muskan Collection offers curated luxury bridal couture and festive attire..."
-              className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+              className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
             />
           </div>
         </div>
@@ -226,7 +226,7 @@ export default function AdminSettingsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                 WhatsApp Number *
               </label>
               <input
@@ -235,12 +235,12 @@ export default function AdminSettingsPage() {
                 value={form.whatsappNumber}
                 onChange={handleChange}
                 placeholder="+91 98765 43210"
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy font-mono"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy font-mono"
               />
-              <span className="text-[10px] text-stone-400">Used for &quot;Enquire on WhatsApp&quot; buttons</span>
+              <span className="text-xs text-[var(--text-muted)]">Used for &quot;Enquire on WhatsApp&quot; buttons</span>
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                 Support Email
               </label>
               <input
@@ -248,24 +248,24 @@ export default function AdminSettingsPage() {
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">Primary Phone</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Primary Phone</label>
               <input
                 type="text"
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy font-mono"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy font-mono"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                 Alternate / Landline
               </label>
               <input
@@ -273,7 +273,7 @@ export default function AdminSettingsPage() {
                 name="alternatePhone"
                 value={form.alternatePhone}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy font-mono"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy font-mono"
               />
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-stone-700 block mb-1">
+            <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
               Top Announcement Bar Text
             </label>
             <input
@@ -295,7 +295,7 @@ export default function AdminSettingsPage() {
               name="announcementText"
               value={form.announcementText}
               onChange={handleChange}
-              className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+              className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
             />
             <div className="flex items-center gap-2 mt-2">
               <input
@@ -306,7 +306,7 @@ export default function AdminSettingsPage() {
                 onChange={handleChange}
                 className="w-4 h-4 text-burgundy accent-burgundy rounded"
               />
-              <label htmlFor="announcementActive" className="text-xs text-stone-600 font-medium">
+              <label htmlFor="announcementActive" className="text-xs text-[var(--text-secondary)] font-medium">
                 Show announcement ticker at top of website
               </label>
             </div>
@@ -314,7 +314,7 @@ export default function AdminSettingsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                 Free Shipping Above (₹)
               </label>
               <input
@@ -322,11 +322,11 @@ export default function AdminSettingsPage() {
                 name="freeShippingThreshold"
                 value={form.freeShippingThreshold}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                 Standard Shipping Fee (₹)
               </label>
               <input
@@ -334,7 +334,7 @@ export default function AdminSettingsPage() {
                 name="standardShippingCharge"
                 value={form.standardShippingCharge}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
           </div>
@@ -348,7 +348,7 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-stone-700 block mb-1">
+            <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
               Boutique Address
             </label>
             <input
@@ -356,45 +356,45 @@ export default function AdminSettingsPage() {
               name="address"
               value={form.address}
               onChange={handleChange}
-              className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+              className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">City</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">City</label>
               <input
                 type="text"
                 name="city"
                 value={form.city}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">State</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">State</label>
               <input
                 type="text"
                 name="state"
                 value={form.state}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">PIN Code</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">PIN Code</label>
               <input
                 type="text"
                 name="pincode"
                 value={form.pincode}
                 onChange={handleChange}
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-stone-700 block mb-1">
+            <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
               Google Maps Directions Link
             </label>
             <input
@@ -403,7 +403,7 @@ export default function AdminSettingsPage() {
               value={form.googleMapsDirectionsUrl}
               onChange={handleChange}
               placeholder="https://maps.google.com/?q=..."
-              className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+              className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
             />
           </div>
         </div>
@@ -417,47 +417,47 @@ export default function AdminSettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">Instagram URL</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Instagram URL</label>
               <input
                 type="text"
                 name="instagramUrl"
                 value={form.instagramUrl}
                 onChange={handleChange}
                 placeholder="https://instagram.com/muskancollection"
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">Facebook URL</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Facebook URL</label>
               <input
                 type="text"
                 name="facebookUrl"
                 value={form.facebookUrl}
                 onChange={handleChange}
                 placeholder="https://facebook.com/muskancollection"
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">YouTube URL</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">YouTube URL</label>
               <input
                 type="text"
                 name="youtubeUrl"
                 value={form.youtubeUrl}
                 onChange={handleChange}
                 placeholder="https://youtube.com/@muskancollection"
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-700 block mb-1">Pinterest URL</label>
+              <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">Pinterest URL</label>
               <input
                 type="text"
                 name="pinterestUrl"
                 value={form.pinterestUrl}
                 onChange={handleChange}
                 placeholder="https://pinterest.com/muskancollection"
-                className="w-full text-xs px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                className="w-full text-xs px-3 py-2 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
               />
             </div>
           </div>

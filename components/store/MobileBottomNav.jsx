@@ -35,18 +35,18 @@ export default function MobileBottomNav() {
               key={item.label}
               href={item.href}
               className={`flex flex-col items-center justify-center relative py-1 px-3 transition-colors ${
-                isActive ? 'text-[#1a1816]' : 'text-[#6f6a63] hover:text-[#1a1816]'
+                isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               <div className="relative">
                 <Icon className={`w-5 h-5 ${isActive ? 'stroke-[1.9px]' : 'stroke-[1.35px]'}`} />
                 {hydrated && item.count > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-[#b08d4f] text-white text-[9px] font-normal w-4 h-4 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2 bg-[#b08d4f] text-white text-xs font-normal w-4 h-4 rounded-full flex items-center justify-center">
                     {item.count}
                   </span>
                 )}
               </div>
-              <span className="text-[9px] uppercase tracking-[0.14em] mt-1 font-normal">
+              <span className="text-xs uppercase tracking-[0.14em] mt-1 font-normal">
                 {item.label}
               </span>
               {isActive && (

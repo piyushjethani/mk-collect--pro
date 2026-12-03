@@ -7,5 +7,5 @@ export default function OccasionsRedirect() {
   useEffect(() => {
     router.replace('/admin/dashboard/festivals');
   }, [router]);
-  return <div className="p-8 text-center text-xs text-stone-500">Redirecting to Festivals & Occasions...</div>;
+  return <div className="p-8 text-center text-xs text-[var(--text-muted)]">Redirecting to Festivals & Occasions...</div>;
 }

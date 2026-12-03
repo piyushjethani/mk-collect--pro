@@ -7,5 +7,5 @@ export default function ColorsRedirect() {
   useEffect(() => {
     router.replace('/admin/dashboard/products');
   }, [router]);
-  return <div className="p-8 text-center text-xs text-stone-500">Redirecting to Products & Variants...</div>;
+  return <div className="p-8 text-center text-xs text-[var(--text-muted)]">Redirecting to Products & Variants...</div>;
 }

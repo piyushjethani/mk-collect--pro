@@ -328,7 +328,7 @@ export default function CheckoutPage() {
           currency: rzpData?.currency || 'INR',
           name: 'Muskan Collection',
           description: `Order #${result.orderNumber} - Luxury Ethnic Wear`,
-          image: '/logo/logo.png',
+          image: '/logo/brand-emblem.jpg',
           order_id: rzpData?.orderId,
           prefill: {
             name: formData.customerName.trim(),
@@ -472,7 +472,7 @@ export default function CheckoutPage() {
                     }`}
                   />
                   {errors.customerName && (
-                    <p className="text-[11px] text-red-600 mt-1">{errors.customerName.message}</p>
+                    <p className="text-xs text-red-600 mt-1">{errors.customerName.message}</p>
                   )}
                 </div>
 
@@ -490,7 +490,7 @@ export default function CheckoutPage() {
                     }`}
                   />
                   {errors.customerPhone && (
-                    <p className="text-[11px] text-red-600 mt-1">{errors.customerPhone.message}</p>
+                    <p className="text-xs text-red-600 mt-1">{errors.customerPhone.message}</p>
                   )}
                 </div>
 
@@ -512,13 +512,13 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={() => runPincodeCheck(pincodeValue, false)}
                       disabled={checkingPincode || !/^\d{6}$/.test(String(pincodeValue || '').trim())}
-                      className="px-4 py-2.5 border border-[var(--ink)]/65 bg-transparent hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-[10px] text-[var(--ink)] transition-colors"
+                      className="px-4 py-2.5 border border-[var(--ink)]/65 bg-transparent hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-xs text-[var(--ink)] transition-colors"
                     >
                       {checkingPincode ? '...' : 'Check'}
                     </button>
                   </div>
                   {errors.pincode && (
-                    <p className="text-[11px] text-red-600 mt-1">{errors.pincode.message}</p>
+                    <p className="text-xs text-red-600 mt-1">{errors.pincode.message}</p>
                   )}
                 </div>
 
@@ -535,7 +535,7 @@ export default function CheckoutPage() {
                     }`}
                   />
                   {errors.city && (
-                    <p className="text-[11px] text-red-600 mt-1">{errors.city.message}</p>
+                    <p className="text-xs text-red-600 mt-1">{errors.city.message}</p>
                   )}
                 </div>
 
@@ -568,7 +568,7 @@ export default function CheckoutPage() {
                     }`}
                   />
                   {errors.shippingAddress && (
-                    <p className="text-[11px] text-red-600 mt-1">{errors.shippingAddress.message}</p>
+                    <p className="text-xs text-red-600 mt-1">{errors.shippingAddress.message}</p>
                   )}
                 </div>
               </div>
@@ -720,7 +720,7 @@ export default function CheckoutPage() {
                         <span>{opt.label}</span>
                       </span>
                       {isCodBlocked && (
-                        <span className="text-[11px] text-[var(--mute)]">Unavailable for PIN</span>
+                        <span className="text-xs text-[var(--mute)]">Unavailable for PIN</span>
                       )}
                     </label>
                   );
@@ -750,7 +750,7 @@ export default function CheckoutPage() {
                   <div key={item.variantId} className="flex items-center gap-3.5">
                     <div className="relative w-14 h-16 bg-[var(--line)] shrink-0 overflow-hidden">
                       <Image
-                        src={item.image || '/logo/logo.png'}
+                        src={item.image || '/logo/brand-emblem.jpg'}
                         alt={item.title || item.name}
                         fill
                         unoptimized={(item.image || '').startsWith('/uploads')}
@@ -762,7 +762,7 @@ export default function CheckoutPage() {
                       <p className="text-xs sm:text-sm text-[var(--ink)] font-normal truncate">
                         {item.title || item.name} × {item.quantity}
                       </p>
-                      <p className="text-[11px] text-[var(--mute)] font-light">
+                      <p className="text-xs text-[var(--mute)] font-light">
                         Size {item.sizeName || item.size || 'Std'} · {formatINR(item.price * item.quantity)}
                       </p>
                     </div>
@@ -798,7 +798,7 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={handleApplyCoupon}
                       disabled={isValidatingCoupon || !couponInput.trim()}
-                      className="px-4 py-2 border border-[var(--ink)]/65 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-[10px] text-[var(--ink)] transition-colors"
+                      className="px-4 py-2 border border-[var(--ink)]/65 hover:bg-[var(--btn)] hover:text-[var(--btnink)] disabled:opacity-45 cap text-xs text-[var(--ink)] transition-colors"
                     >
                       {isValidatingCoupon ? '...' : 'Apply'}
                     </button>
@@ -835,7 +835,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || Boolean(deliveryInfo && !deliveryInfo.serviceable)}
-                className="w-full py-3.5 mt-2 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] disabled:opacity-45 cap text-[11px] tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3.5 mt-2 bg-[var(--btn)] text-[var(--btnink)] border border-[var(--btn)] hover:bg-transparent hover:text-[var(--ink)] disabled:opacity-45 cap text-xs tracking-[0.22em] transition-colors flex items-center justify-center gap-2"
               >
                 {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>{isSubmitting ? 'Processing...' : 'Place order'}</span>

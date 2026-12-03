@@ -227,7 +227,7 @@ export default function AdminCategoriesPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy">
             Categories & Subcategories
           </h1>
-          <p className="text-xs sm:text-sm text-ink/70 mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
             Organize bridal arch categories, ethnic silhouettes, and subcategory filters.
           </p>
         </div>
@@ -246,11 +246,11 @@ export default function AdminCategoriesPage() {
         {loading ? (
           <div className="py-20 text-center">
             <Loader2 className="w-8 h-8 text-burgundy animate-spin mx-auto mb-3" />
-            <p className="text-xs text-deep-rose font-medium">Loading categories...</p>
+            <p className="text-xs text-[var(--text-secondary)] font-medium">Loading categories...</p>
           </div>
         ) : categories.length === 0 ? (
           <div className="py-16 text-center">
-            <Layers className="w-12 h-12 text-deep-rose/40 mx-auto mb-3" />
+            <Layers className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-3" />
             <h3 className="font-serif text-base font-bold text-burgundy mb-1">No categories yet</h3>
             <button
               onClick={() => openCategoryModal()}
@@ -272,7 +272,7 @@ export default function AdminCategoriesPage() {
                     <div className="flex items-center gap-4">
                       <button
                         onClick={() => toggleCategoryExpand(cat.id)}
-                        className="p-1 rounded-lg hover:bg-rose-light text-deep-rose transition-colors"
+                        className="p-1 rounded-lg hover:bg-rose-light text-[var(--text-secondary)] transition-colors"
                       >
                         {isExpanded ? (
                           <ChevronDown className="w-4 h-4" />
@@ -291,7 +291,7 @@ export default function AdminCategoriesPage() {
                             className="object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-deep-rose/50">
+                          <div className="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
                             <Layers className="w-5 h-5" />
                           </div>
                         )}
@@ -302,11 +302,11 @@ export default function AdminCategoriesPage() {
                           <h3 className="font-serif text-base font-bold text-burgundy">
                             {cat.name}
                           </h3>
-                          <span className="text-[10px] bg-blush text-burgundy px-2 py-0.5 rounded-full font-bold">
+                          <span className="text-xs bg-blush text-burgundy px-2 py-0.5 rounded-full font-bold">
                             {productCount} products
                           </span>
                         </div>
-                        <p className="text-xs text-deep-rose/70 font-mono mt-0.5">
+                        <p className="text-xs text-[var(--text-muted)] font-mono mt-0.5">
                           slug: /{cat.slug} · order: {cat.displayOrder}
                         </p>
                       </div>
@@ -324,7 +324,7 @@ export default function AdminCategoriesPage() {
 
                       <button
                         onClick={() => openCategoryModal(cat)}
-                        className="p-1.5 rounded-lg text-deep-rose hover:text-burgundy hover:bg-rose-light transition-colors"
+                        className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-rose-light transition-colors"
                         title="Edit Category"
                       >
                         <Edit className="w-4 h-4" />
@@ -343,7 +343,7 @@ export default function AdminCategoriesPage() {
                   {/* Subcategories Expandable Drawer */}
                   {isExpanded && (
                     <div className="mt-4 ml-12 pl-4 border-l-2 border-rose-light space-y-2">
-                      <div className="text-[11px] font-bold text-deep-rose uppercase tracking-wider mb-2">
+                      <div className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2">
                         Subcategories ({cat.subcategories?.length || 0})
                       </div>
                       {cat.subcategories && cat.subcategories.length > 0 ? (
@@ -355,14 +355,14 @@ export default function AdminCategoriesPage() {
                             >
                               <div>
                                 <span className="text-xs font-bold text-burgundy">{sub.name}</span>
-                                <span className="text-[10px] text-deep-rose/60 block font-mono">
+                                <span className="text-xs text-[var(--text-muted)] block font-mono">
                                   /{sub.slug}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => openSubModal(cat.id, sub)}
-                                  className="p-1 text-deep-rose hover:text-burgundy"
+                                  className="p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                                   title="Edit Subcategory"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
@@ -379,7 +379,7 @@ export default function AdminCategoriesPage() {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-deep-rose/60">
+                        <p className="text-xs text-[var(--text-muted)]">
                           No subcategories added yet. Click &ldquo;Add Subcategory&rdquo; above.
                         </p>
                       )}
@@ -398,7 +398,7 @@ export default function AdminCategoriesPage() {
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-rose-light shadow-2xl relative">
             <button
               onClick={() => setCategoryModalOpen(false)}
-              className="absolute top-5 right-5 p-1.5 rounded-full text-deep-rose hover:bg-rose-light"
+              className="absolute top-5 right-5 p-1.5 rounded-full text-[var(--text-secondary)] hover:bg-rose-light"
             >
               <X className="w-4 h-4" />
             </button>
@@ -409,7 +409,7 @@ export default function AdminCategoriesPage() {
 
             <form onSubmit={handleSaveCategory} noValidate className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-deep-rose mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Category Name <span className="text-burgundy">*</span>
                 </label>
                 <input
@@ -423,8 +423,8 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-deep-rose mb-1">
-                  Slug <span className="text-deep-rose/60">(optional, auto-generated)</span>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                  Slug <span className="text-[var(--text-muted)]">(optional, auto-generated)</span>
                 </label>
                 <input
                   type="text"
@@ -436,7 +436,7 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-deep-rose mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Arch Image URL
                 </label>
                 <input
@@ -449,7 +449,7 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-deep-rose mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Display Order
                 </label>
                 <input
@@ -461,7 +461,7 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-deep-rose mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Description
                 </label>
                 <textarea
@@ -477,7 +477,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setCategoryModalOpen(false)}
-                  className="px-4 py-2 rounded-full border border-rose-light text-xs font-semibold text-deep-rose hover:bg-rose-light"
+                  className="px-4 py-2 rounded-full border border-rose-light text-xs font-semibold text-[var(--text-secondary)] hover:bg-rose-light"
                 >
                   Cancel
                 </button>
@@ -501,7 +501,7 @@ export default function AdminCategoriesPage() {
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-rose-light shadow-2xl relative">
             <button
               onClick={() => setSubModalOpen(false)}
-              className="absolute top-5 right-5 p-1.5 rounded-full text-deep-rose hover:bg-rose-light"
+              className="absolute top-5 right-5 p-1.5 rounded-full text-[var(--text-secondary)] hover:bg-rose-light"
             >
               <X className="w-4 h-4" />
             </button>
@@ -512,7 +512,7 @@ export default function AdminCategoriesPage() {
 
             <form onSubmit={handleSaveSubcategory} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-deep-rose mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Subcategory Name <span className="text-burgundy">*</span>
                 </label>
                 <input
@@ -526,8 +526,8 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-deep-rose mb-1">
-                  Slug <span className="text-deep-rose/60">(optional)</span>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                  Slug <span className="text-[var(--text-muted)]">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -539,7 +539,7 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-deep-rose mb-1">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                   Display Order
                 </label>
                 <input
@@ -554,7 +554,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setSubModalOpen(false)}
-                  className="px-4 py-2 rounded-full border border-rose-light text-xs font-semibold text-deep-rose hover:bg-rose-light"
+                  className="px-4 py-2 rounded-full border border-rose-light text-xs font-semibold text-[var(--text-secondary)] hover:bg-rose-light"
                 >
                   Cancel
                 </button>

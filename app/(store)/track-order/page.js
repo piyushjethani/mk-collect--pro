@@ -85,10 +85,10 @@ function TrackOrderContent() {
         {/* Heading */}
         <div className="text-center mb-10">
           <span className="cap text-[#b08d4f] block mb-2">Live Shipment Tracking</span>
-          <h1 className="font-serif text-[clamp(28px,4vw,42px)] font-normal text-[#1a1816]">
+          <h1 className="font-serif text-[clamp(28px,4vw,42px)] font-normal text-[var(--text-primary)]">
             Track Your Boutique Order
           </h1>
-          <p className="text-sm text-[#6f6a63] font-light mt-2 max-w-md mx-auto">
+          <p className="text-sm text-[var(--text-muted)] font-light mt-2 max-w-md mx-auto">
             Enter your Order Number (e.g. MC-2026-000001) or AWB number alongside the mobile number used at checkout.
           </p>
         </div>
@@ -97,7 +97,7 @@ function TrackOrderContent() {
         <div className="bg-white border border-[#ddd5c9] p-6 sm:p-8 mb-10">
           <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
             <div className="sm:col-span-5">
-              <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
+              <label className="block cap text-xs text-[var(--text-muted)] mb-1.5">
                 Order Number or AWB
               </label>
               <input
@@ -111,7 +111,7 @@ function TrackOrderContent() {
             </div>
 
             <div className="sm:col-span-5">
-              <label className="block cap text-[10px] text-[#6f6a63] mb-1.5">
+              <label className="block cap text-xs text-[var(--text-muted)] mb-1.5">
                 Mobile Number
               </label>
               <input
@@ -158,11 +158,11 @@ function TrackOrderContent() {
             <div className="bg-white border border-[#ddd5c9] p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#ddd5c9]">
                 <div>
-                  <span className="cap text-[10px] text-[#6f6a63]">Order Reference</span>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[#1a1816] mt-0.5">
+                  <span className="cap text-xs text-[var(--text-muted)]">Order Reference</span>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-normal text-[var(--text-primary)] mt-0.5">
                     #{orderData.orderNumber}
                   </h2>
-                  <p className="text-xs text-[#6f6a63] font-light mt-1 flex items-center gap-2">
+                  <p className="text-xs text-[var(--text-muted)] font-light mt-1 flex items-center gap-2">
                     <Calendar className="w-3.5 h-3.5" />
                     Placed on{' '}
                     {new Date(orderData.createdAt).toLocaleDateString('en-IN', {
@@ -175,12 +175,12 @@ function TrackOrderContent() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   {orderData.shipmentStatus && (
-                    <span className="px-3 py-1.5 border border-[#b08d4f] text-[#1a1816] cap text-[10px]">
+                    <span className="px-3 py-1.5 border border-[#b08d4f] text-[var(--text-primary)] cap text-xs">
                       {orderData.shipmentStatus.replace(/_/g, ' ')}
                     </span>
                   )}
                   <span
-                    className={`px-3.5 py-1.5 cap text-[10px] ${
+                    className={`px-3.5 py-1.5 cap text-xs ${
                       orderData.status === 'DELIVERED'
                         ? 'bg-[#25a35a] text-white'
                         : orderData.status === 'CANCELLED'
@@ -223,20 +223,20 @@ function TrackOrderContent() {
                               className={`w-10 h-10 rounded-full flex items-center justify-center text-xs transition-colors flex-shrink-0 ${
                                 isDone
                                   ? 'bg-[#1a1816] text-[#fbf9f6]'
-                                  : 'bg-[#fbf9f6] border border-[#ddd5c9] text-[#6f6a63]'
+                                  : 'bg-[#fbf9f6] border border-[#ddd5c9] text-[var(--text-muted)]'
                               }`}
                             >
                               {isDone ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
                             </div>
                             <div>
                               <div
-                                className={`cap text-[10px] ${
-                                  isCurrent || isDone ? 'text-[#1a1816]' : 'text-[#6f6a63]/60'
+                                className={`cap text-xs ${
+                                  isCurrent || isDone ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                                 }`}
                               >
                                 {step.label}
                               </div>
-                              <div className="text-[11px] text-[#6f6a63] font-light hidden sm:block mt-0.5">
+                              <div className="text-xs text-[var(--text-muted)] font-light hidden sm:block mt-0.5">
                                 {step.desc}
                               </div>
                             </div>
@@ -259,19 +259,19 @@ function TrackOrderContent() {
               {(orderData.trackingNumber || orderData.awbCode || orderData.courier) && (
                 <div className="mt-4 p-4 bg-[#f1ece4]/60 border border-[#ddd5c9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
-                    <Truck className="w-6 h-6 text-[#1a1816] stroke-[1.4] flex-shrink-0" />
+                    <Truck className="w-6 h-6 text-[var(--text-primary)] stroke-[1.4] flex-shrink-0" />
                     <div className="space-y-0.5">
-                      <h4 className="font-serif text-base text-[#1a1816]">
+                      <h4 className="font-serif text-base text-[var(--text-primary)]">
                         Courier Partner: {orderData.courier || orderData.courierName || 'Express Logistics'}
                       </h4>
-                      <p className="text-xs text-[#6f6a63] font-light">
+                      <p className="text-xs text-[var(--text-muted)] font-light">
                         AWB / Tracking No:{' '}
-                        <strong className="font-mono font-normal text-[#1a1816]">
+                        <strong className="font-mono font-normal text-[var(--text-primary)]">
                           {orderData.awbCode || orderData.trackingNumber}
                         </strong>
                       </p>
                       {orderData.estimatedDelivery && orderData.status !== 'DELIVERED' && (
-                        <p className="text-[11px] text-[#b08d4f]">
+                        <p className="text-xs text-[#b08d4f]">
                           Estimated Delivery:{' '}
                           {new Date(orderData.estimatedDelivery).toLocaleDateString('en-IN', {
                             day: 'numeric',
@@ -299,7 +299,7 @@ function TrackOrderContent() {
               {/* Live Courier Scan & Webhook Activity Log */}
               {Array.isArray(orderData.statusHistory) && orderData.statusHistory.length > 0 && (
                 <div className="mt-8 pt-6 border-t border-[#ddd5c9]">
-                  <h3 className="cap text-[11px] text-[#1a1816] mb-4 flex items-center gap-2">
+                  <h3 className="cap text-xs text-[var(--text-primary)] mb-4 flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-[#b08d4f]" />
                     <span>Shipment Activity &amp; Courier Scans</span>
                   </h3>
@@ -312,11 +312,11 @@ function TrackOrderContent() {
                           }`}
                         />
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="cap text-[10px] text-[#1a1816]">
+                          <span className="cap text-xs text-[var(--text-primary)]">
                             {(entry.eventCode || entry.status).replace(/_/g, ' ')}
                             {entry.location ? ` · ${entry.location}` : ''}
                           </span>
-                          <span className="text-[11px] text-[#6f6a63] font-light">
+                          <span className="text-xs text-[var(--text-muted)] font-light">
                             {new Date(entry.createdAt).toLocaleString('en-IN', {
                               day: 'numeric',
                               month: 'short',
@@ -326,7 +326,7 @@ function TrackOrderContent() {
                           </span>
                         </div>
                         {entry.notes && (
-                          <p className="text-xs text-[#6f6a63] font-light mt-0.5">{entry.notes}</p>
+                          <p className="text-xs text-[var(--text-muted)] font-light mt-0.5">{entry.notes}</p>
                         )}
                       </div>
                     ))}
@@ -339,7 +339,7 @@ function TrackOrderContent() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
               {/* Items (7 cols) */}
               <div className="md:col-span-7 bg-white border border-[#ddd5c9] p-6 space-y-4">
-                <h3 className="font-serif text-xl font-normal text-[#1a1816] border-b border-[#ddd5c9] pb-3">
+                <h3 className="font-serif text-xl font-normal text-[var(--text-primary)] border-b border-[#ddd5c9] pb-3">
                   Ensemble Items ({orderData.items?.length || 0})
                 </h3>
                 <div className="divide-y divide-[#ddd5c9]/60 space-y-3">
@@ -347,26 +347,26 @@ function TrackOrderContent() {
                     <div key={item.id} className="pt-3 first:pt-0 flex gap-4 items-center">
                       <div className="relative w-16 aspect-[3/4] rounded-[6px] overflow-hidden bg-[#f1ece4] flex-shrink-0">
                         <Image
-                          src={item.productImage || '/logo/logo.png'}
+                          src={item.productImage || '/logo/brand-emblem.jpg'}
                           alt={item.productTitle || item.productName}
                           fill
                           className="object-cover object-top"
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-serif text-base font-normal text-[#1a1816] line-clamp-1">
+                        <h4 className="font-serif text-base font-normal text-[var(--text-primary)] line-clamp-1">
                           {item.productTitle || item.productName}
                         </h4>
-                        <div className="text-xs text-[#6f6a63] font-light mt-0.5">
+                        <div className="text-xs text-[var(--text-muted)] font-light mt-0.5">
                           Size: {item.sizeName}
                           {item.colorName ? ` · Color: ${item.colorName}` : ''}
                         </div>
-                        <div className="text-xs text-[#6f6a63] font-light mt-0.5">
+                        <div className="text-xs text-[var(--text-muted)] font-light mt-0.5">
                           Qty: {item.quantity} × {formatINR(item.unitPrice)}
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="text-sm text-[#1a1816]">
+                        <span className="text-sm text-[var(--text-primary)]">
                           {formatINR(item.totalPrice || item.subtotal)}
                         </span>
                       </div>
@@ -378,26 +378,26 @@ function TrackOrderContent() {
               {/* Destination & Totals (5 cols) */}
               <div className="md:col-span-5 space-y-6">
                 <div className="bg-white border border-[#ddd5c9] p-6 space-y-3">
-                  <h3 className="font-serif text-lg font-normal text-[#1a1816] border-b border-[#ddd5c9] pb-2 flex items-center gap-2">
+                  <h3 className="font-serif text-lg font-normal text-[var(--text-primary)] border-b border-[#ddd5c9] pb-2 flex items-center gap-2">
                     <MapPin className="w-4 h-4 stroke-[1.4]" /> Delivery Destination
                   </h3>
-                  <div className="text-xs text-[#6f6a63] font-light space-y-1">
-                    <p className="font-normal text-[#1a1816]">{orderData.customerName}</p>
+                  <div className="text-xs text-[var(--text-muted)] font-light space-y-1">
+                    <p className="font-normal text-[var(--text-primary)]">{orderData.customerName}</p>
                     <p>{orderData.shippingAddress}</p>
                     <p>
                       {orderData.city}, {orderData.state} - {orderData.pincode}
                     </p>
-                    <p className="text-[#1a1816] pt-1">Phone: +91 {orderData.customerPhone}</p>
+                    <p className="text-[var(--text-primary)] pt-1">Phone: +91 {orderData.customerPhone}</p>
                   </div>
                 </div>
 
                 <div className="bg-white border border-[#ddd5c9] p-6 space-y-2.5 text-xs">
-                  <h3 className="font-serif text-lg font-normal text-[#1a1816] border-b border-[#ddd5c9] pb-2">
+                  <h3 className="font-serif text-lg font-normal text-[var(--text-primary)] border-b border-[#ddd5c9] pb-2">
                     Payment &amp; Totals
                   </h3>
-                  <div className="flex justify-between text-[#6f6a63]">
+                  <div className="flex justify-between text-[var(--text-muted)]">
                     <span>Subtotal</span>
-                    <span className="text-[#1a1816]">{formatINR(orderData.subtotal)}</span>
+                    <span className="text-[var(--text-primary)]">{formatINR(orderData.subtotal)}</span>
                   </div>
                   {(orderData.discountAmount || orderData.discount) > 0 && (
                     <div className="flex justify-between text-[#25a35a]">
@@ -405,19 +405,19 @@ function TrackOrderContent() {
                       <span>- {formatINR(orderData.discountAmount ?? orderData.discount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-[#6f6a63]">
+                  <div className="flex justify-between text-[var(--text-muted)]">
                     <span>Delivery Charge</span>
-                    <span className="text-[#1a1816]">
+                    <span className="text-[var(--text-primary)]">
                       {orderData.deliveryCharge === 0 ? 'FREE' : formatINR(orderData.deliveryCharge)}
                     </span>
                   </div>
-                  <div className="flex justify-between items-baseline pt-2 border-t border-[#ddd5c9] text-[#1a1816]">
-                    <span className="cap text-[10px]">Total Amount</span>
+                  <div className="flex justify-between items-baseline pt-2 border-t border-[#ddd5c9] text-[var(--text-primary)]">
+                    <span className="cap text-xs">Total Amount</span>
                     <span className="font-serif text-xl">
                       {formatINR(orderData.total ?? orderData.totalAmount)}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#6f6a63] font-light pt-1">
+                  <div className="text-xs text-[var(--text-muted)] font-light pt-1">
                     Payment: {orderData.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online Payment'} (
                     {orderData.paymentStatus || 'PENDING'})
                   </div>
@@ -430,7 +430,7 @@ function TrackOrderContent() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#25a35a] hover:bg-[#1e8a4b] text-white cap text-[10px] transition-colors"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#25a35a] hover:bg-[#1e8a4b] text-white cap text-xs transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Ask Concierge on WhatsApp</span>
@@ -449,7 +449,7 @@ export default function TrackOrderPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#fbf9f6] flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-[#1a1816]" />
+          <Loader2 className="w-6 h-6 animate-spin text-[var(--text-primary)]" />
         </div>
       }
     >

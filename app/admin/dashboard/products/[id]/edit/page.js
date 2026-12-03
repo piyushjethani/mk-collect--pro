@@ -36,7 +36,7 @@ export default function EditProductPage() {
       <div className="min-h-[50vh] flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 text-burgundy animate-spin mx-auto mb-3" />
-          <p className="text-xs text-deep-rose font-medium">Loading ensemble specifications...</p>
+          <p className="text-xs text-[var(--text-secondary)] font-medium">Loading ensemble specifications...</p>
         </div>
       </div>
     );

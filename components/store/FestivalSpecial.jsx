@@ -20,9 +20,9 @@ export default function FestivalSpecial({ festivals = [] }) {
           </p>
         </div>
 
-        {/* 4 Editorial 3:4 Portrait Cards matching UI */}
+        {/* Editorial Portrait Cards Grid matching UI */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-11 rv">
-          {festivals.slice(0, 4).map((f) => (
+          {festivals.slice(0, 8).map((f) => (
             <Link
               key={f.id}
               href={`/festival/${f.slug}`}
@@ -45,9 +45,20 @@ export default function FestivalSpecial({ festivals = [] }) {
                 <span className="cap text-[#ffffff] block group-hover:text-[#B89B65] transition-colors">
                   {f.name}
                 </span>
+                {f._count?.products > 0 && (
+                  <span className="text-xs text-[#ffffff]/75 block mt-1 tracking-wider uppercase font-light">
+                    {f._count.products} {f._count.products === 1 ? 'Dress' : 'Dresses'}
+                  </span>
+                )}
               </div>
             </Link>
           ))}
+        </div>
+
+        <div className="mt-12 text-center rv">
+          <Link href="/festival" className="atelier-btn">
+            Explore All Festivals
+          </Link>
         </div>
       </div>
     </section>

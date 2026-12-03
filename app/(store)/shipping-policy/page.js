@@ -10,8 +10,8 @@ export default function ShippingPolicyPage() {
   return (
     <div className="bg-offwhite min-h-screen py-10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <nav className="text-xs text-stone-500 flex items-center gap-1.5 font-medium">
-          <Link href="/" className="hover:text-burgundy transition">Home</Link>
+        <nav className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 font-medium">
+          <Link href="/" className="hover:text-[var(--text-primary)] transition">Home</Link>
           <span>/</span>
           <span className="text-burgundy font-semibold">Shipping Policy</span>
         </nav>
@@ -19,10 +19,10 @@ export default function ShippingPolicyPage() {
         <div className="bg-white rounded-2xl border border-rose-light p-6 sm:p-10 shadow-xs space-y-6">
           <div className="border-b border-rose-light pb-4">
             <h1 className="font-serif text-3xl font-bold text-burgundy">Shipping & Delivery Policy</h1>
-            <p className="text-xs text-stone-500 mt-1">Pan-India Insured Doorstep Delivery</p>
+            <p className="text-xs text-[var(--text-muted)] mt-1">Pan-India Insured Doorstep Delivery</p>
           </div>
 
-          <div className="prose prose-stone text-xs sm:text-sm leading-relaxed space-y-4 text-stone-700">
+          <div className="prose prose-stone text-xs sm:text-sm leading-relaxed space-y-4 text-[var(--text-secondary)]">
             <p>
               Muskan Collection delivers to over 19,000+ PIN codes across India through premier courier partners including BlueDart, Delhivery, and DTDC.
             </p>

@@ -216,6 +216,11 @@ export const updateAdminFestival = async (id, payload) => {
   return res.data;
 };
 
+export const updateAdminFestivalProducts = async (id, productIds) => {
+  const res = await api.put(`/admin/festivals/${id}/products`, { productIds });
+  return res.data;
+};
+
 export const deleteAdminFestival = async (id) => {
   const res = await api.delete(`/admin/festivals/${id}`);
   return res.data;

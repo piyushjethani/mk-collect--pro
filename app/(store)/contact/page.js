@@ -67,8 +67,8 @@ export default function ContactPage() {
     <div className="bg-offwhite min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <nav className="text-xs text-stone-500 mb-6 flex items-center gap-1.5 font-medium">
-          <Link href="/" className="hover:text-burgundy transition">Home</Link>
+        <nav className="text-xs text-[var(--text-muted)] mb-6 flex items-center gap-1.5 font-medium">
+          <Link href="/" className="hover:text-[var(--text-primary)] transition">Home</Link>
           <span>/</span>
           <span className="text-burgundy font-semibold">Contact Us</span>
         </nav>
@@ -85,7 +85,7 @@ export default function ContactPage() {
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-burgundy">
             Visit Our Boutique or Get in Touch
           </h1>
-          <p className="text-stone-600 text-sm mt-3 leading-relaxed">
+          <p className="text-[var(--text-secondary)] text-sm mt-3 leading-relaxed">
             Whether you are planning bridal trousseau selections, need custom sizing, or have queries regarding Pan-India shipping, our concierge team is at your service.
           </p>
         </div>
@@ -98,20 +98,20 @@ export default function ContactPage() {
             <div className="bg-white p-6 rounded-2xl border border-rose-light shadow-xs space-y-5">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-champagne flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" /> Trusted Boutique Since 2015
+                  <Sparkles className="w-3.5 h-3.5" /> Trusted Boutique Since 2002
                 </span>
                 <h2 className="font-serif text-2xl font-bold text-burgundy mt-1">Muskan Collection</h2>
-                <p className="text-xs text-stone-500 font-medium mt-0.5">Founder: Piyush Jethani</p>
+                <p className="text-xs text-[var(--text-muted)] font-medium mt-0.5">Founder: Piyush Jethani</p>
               </div>
 
-              <div className="space-y-4 text-xs text-stone-700">
+              <div className="space-y-4 text-xs text-[var(--text-secondary)]">
                 <div className="flex items-start gap-3">
                   <div className="p-2 rounded-lg bg-blush/60 text-burgundy shrink-0">
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
                     <strong className="block text-ink font-semibold">Boutique Address</strong>
-                    <span>Shop No. 12-14, Heritage Couture Plaza, Fashion Street, Mumbai, Maharashtra 400001, India</span>
+                    <span>Shop N, 13 D, Azad Chowk Rd, Azad Chowk, Bhopal Ganj, Bhilwara, Rajasthan 311001, India</span>
                   </div>
                 </div>
 
@@ -121,7 +121,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <strong className="block text-ink font-semibold">Phone Inquiries</strong>
-                    <span className="font-mono">+91 98765 43210 / +91 98765 43211</span>
+                    <span className="font-mono">+91 9216456967 / +91 98293 56967</span>
                   </div>
                 </div>
 
@@ -169,7 +169,7 @@ export default function ContactPage() {
               <h3 className="font-serif text-xl sm:text-2xl font-bold text-burgundy mb-2">
                 Send Us a Message
               </h3>
-              <p className="text-xs text-stone-600 mb-6">
+              <p className="text-xs text-[var(--text-secondary)] mb-6">
                 Fill in your details below and our styling team will contact you directly via phone or WhatsApp.
               </p>
 
@@ -177,7 +177,7 @@ export default function ContactPage() {
                 <div className="p-8 text-center bg-blush/30 rounded-xl border border-rose-light space-y-3">
                   <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
                   <h4 className="font-serif text-lg font-bold text-ink">Thank You!</h4>
-                  <p className="text-xs text-stone-600 max-w-md mx-auto">
+                  <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
                     Your request has been received by Piyush Jethani and the Muskan Collection team. We will reach out to you within a few hours.
                   </p>
                   <button
@@ -191,7 +191,7 @@ export default function ContactPage() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-xs font-semibold text-stone-700 block mb-1">
+                      <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                         Your Full Name *
                       </label>
                       <input
@@ -200,11 +200,11 @@ export default function ContactPage() {
                         placeholder="e.g. Ananya Mehra"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full text-xs px-3.5 py-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                        className="w-full text-xs px-3.5 py-2.5 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-stone-700 block mb-1">
+                      <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                         Mobile Number * (for WhatsApp/Call)
                       </label>
                       <input
@@ -213,13 +213,13 @@ export default function ContactPage() {
                         placeholder="e.g. 9876543210"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full text-xs px-3.5 py-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy font-mono"
+                        className="w-full text-xs px-3.5 py-2.5 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy font-mono"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-stone-700 block mb-1">
+                    <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                       Email Address (Optional)
                     </label>
                     <input
@@ -227,12 +227,12 @@ export default function ContactPage() {
                       placeholder="e.g. ananya@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full text-xs px-3.5 py-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                      className="w-full text-xs px-3.5 py-2.5 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-stone-700 block mb-1">
+                    <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                       Your Message or Bridal Inquiry *
                     </label>
                     <textarea
@@ -241,7 +241,7 @@ export default function ContactPage() {
                       placeholder="Tell us about the outfit you are looking for, wedding date, or custom sizing requirements..."
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full text-xs px-3.5 py-2.5 border border-stone-200 rounded-lg focus:outline-none focus:border-burgundy"
+                      className="w-full text-xs px-3.5 py-2.5 border border-[var(--line)] rounded-lg focus:outline-none focus:border-burgundy"
                     />
                   </div>
 
@@ -263,26 +263,26 @@ export default function ContactPage() {
         <div className="bg-white rounded-2xl border border-rose-light shadow-xs overflow-hidden">
           <div className="p-4 sm:p-6 bg-offwhite border-b border-rose-light flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="font-serif text-lg font-bold text-burgundy">Find Us in Mumbai</h3>
-              <p className="text-xs text-stone-500">
-                Heritage Couture Plaza, Fashion Street, Mumbai
+              <h3 className="font-serif text-lg font-bold text-burgundy">Find Us in Bhilwara</h3>
+              <p className="text-xs text-[var(--text-muted)]">
+                Shop N, 13 D, Azad Chowk Rd, Azad Chowk, Bhopal Ganj, Bhilwara, Rajasthan 311001
               </p>
             </div>
             <a
-              href="https://maps.google.com/?q=Fashion+Street+Mumbai"
+              href="https://maps.app.goo.gl/GLE5Yd1Ask1x53zZA"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-rose-light text-deep-rose hover:text-burgundy rounded-lg text-xs font-semibold shadow-2xs hover:bg-blush/30 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-rose-light text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-lg text-xs font-semibold shadow-2xs hover:bg-blush/30 transition"
             >
               <span>Get Directions</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
 
-          <div className="w-full h-80 sm:h-96 bg-stone-100">
+          <div className="w-full h-80 sm:h-96 bg-[var(--bg2)]">
             <iframe
               title="Muskan Collection Boutique Location"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3773.8427618956877!2d72.8288593!3d18.9372173!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7d1ddaa39e317%3A0x8e87493a1c86e246!2sFashion%20St%2C%20New%20Marine%20Lines%2C%20Churchgate%2C%20Mumbai%2C%20Maharashtra%20400020!5e0!3m2!1sen!2sin!4v1700000000000"
+              src="https://www.google.com/maps?q=Muskan+Collection+Azad+Chowk+Bhopal+Ganj+Bhilwara+Rajasthan+311001&output=embed"
               width="100%"
               height="100%"
               style={{ border: 0 }}

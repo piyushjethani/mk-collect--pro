@@ -1,0 +1,293 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Typography Families */
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Jost', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Light Mode Surfaces */
+  --bg: #FAF7F2;
+  --bg2: #F3EFE7;
+  --surface: #FFFFFF;
+  --surface-raised: #F3EFE7;
+  --surface-hover: #ECE6DC;
+  --border: rgba(17, 17, 17, 0.12);
+  --line: #E2DBD0;
+  --navbar-bg: #0A0908;
+
+  /* Light Mode Typography Colors */
+  --text-heading: #111111;
+  --text-heading-sub: #171717;
+  --text-primary: #111111;
+  --text-body: #2A2622;
+  --text-secondary: #4A443D;
+  --text-muted: #5C554E;
+  --text-label: #222222;
+  --text-disabled: #8C857C;
+  --ink: var(--text-primary);
+  --mute: var(--text-muted);
+
+  /* Brand Accents & Metallic Gold */
+  --accent: #C2185B;
+  --accent-hover: #D81B6A;
+  --accent-soft: #9E144A;
+  --gold: #D4AF37;
+  --gold-soft: #E6C766;
+  --gold-text: #9A7B1C;
+
+  /* Semantic Action Tokens */
+  --btn: #111111;
+  --btnink: #FFFFFF;
+  --ann-bg: #0A0908;
+  --ann-ink: #F5F1EA;
+
+  /* Semantic Status & Badges (Light Mode WCAG AA Verified) */
+  --success: #15803D;
+  --success-text: #166534;
+  --success-bg: rgba(21, 128, 61, 0.12);
+  --info: #1D4ED8;
+  --info-bg: rgba(29, 78, 216, 0.12);
+  --warning: #B45309;
+  --warning-text: #92400E;
+  --warning-bg: rgba(180, 83, 9, 0.12);
+  --danger: #B91C1C;
+  --danger-text: #B91C1C;
+  --danger-bg: rgba(185, 28, 28, 0.12);
+
+  /* Backwards-compatible stock variables */
+  --stock-in-text: var(--success-text);
+  --stock-in-bg: var(--success-bg);
+  --stock-low-text: var(--warning-text);
+  --stock-low-bg: var(--warning-bg);
+  --stock-out-text: var(--danger-text);
+  --stock-out-bg: var(--danger-bg);
+
+  /* Shadcn/Semantic HSL Channels */
+  --background: 37 44% 96%;
+  --foreground: 0 0% 7%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 7%;
+  --primary: 0 0% 7%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 38 33% 93%;
+  --secondary-foreground: 30 10% 22%;
+  --muted: 38 33% 93%;
+  --muted-foreground: 30 8% 34%;
+  --shadcn-accent: 336 78% 43%;
+  --shadcn-accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 98%;
+  --shadcn-border: 36 24% 85%;
+  --input: 36 24% 85%;
+  --ring: 46 65% 52%;
+  --radius: 0.75rem;
+}
+
+:root[data-theme='dark'] {
+  /* Dark Mode Couture Surfaces */
+  --bg: #0F0E0D;
+  --bg2: #151412;
+  --surface: #1A1817;
+  --surface-raised: #232120;
+  --surface-hover: #2A2725;
+  --border: rgba(255, 255, 255, 0.10);
+  --line: rgba(255, 255, 255, 0.10);
+  --navbar-bg: #0A0908;
+
+  /* Dark Mode Typography Colors (WCAG AA/AAA Verified) */
+  --text-heading: #FFFFFF;
+  --text-heading-sub: #F5F1EA;
+  --text-primary: #F5F1EA;
+  --text-body: #E4DED4;
+  --text-secondary: #BDB5A8;
+  --text-muted: #A9A195;
+  --text-label: #D6CFC4;
+  --text-disabled: #75706A;
+  --ink: var(--text-primary);
+  --mute: var(--text-muted);
+
+  /* Brand Accents & Metallic Gold */
+  --accent: #C2185B;
+  --accent-hover: #D81B6A;
+  --accent-soft: #E0709F;
+  --gold: #D4AF37;
+  --gold-soft: #E6C766;
+  --gold-text: #D4AF37;
+
+  /* Primary Invert Actions */
+  --btn: #F5F1EA;
+  --btnink: #111111;
+  --ann-bg: #0A0908;
+  --ann-ink: #F5F1EA;
+
+  /* Semantic Status & Badges (Dark Mode: 12-14% tinted backgrounds) */
+  --success: #4ADE80;
+  --success-text: #86EFAC;
+  --success-bg: rgba(74, 222, 128, 0.13);
+  --info: #8AB4FF;
+  --info-bg: rgba(138, 180, 255, 0.13);
+  --warning: #FBBF24;
+  --warning-text: #FCD34D;
+  --warning-bg: rgba(251, 191, 36, 0.13);
+  --danger: #F87171;
+  --danger-text: #FCA5A5;
+  --danger-bg: rgba(248, 113, 113, 0.13);
+
+  --stock-in-text: var(--success-text);
+  --stock-in-bg: var(--success-bg);
+  --stock-low-text: var(--warning-text);
+  --stock-low-bg: var(--warning-bg);
+  --stock-out-text: var(--danger-text);
+  --stock-out-bg: var(--danger-bg);
+
+  /* Shadcn/Semantic HSL Channels */
+  --background: 24 7% 6%;
+  --foreground: 38 30% 94%;
+  --card: 24 6% 10%;
+  --card-foreground: 38 30% 94%;
+  --popover: 24 6% 10%;
+  --popover-foreground: 38 30% 94%;
+  --primary: 38 30% 94%;
+  --primary-foreground: 0 0% 7%;
+  --secondary: 20 5% 13%;
+  --secondary-foreground: 36 16% 80%;
+  --muted: 20 5% 13%;
+  --muted-foreground: 36 11% 62%;
+  --shadcn-accent: 336 78% 43%;
+  --shadcn-accent-foreground: 0 0% 100%;
+  --destructive: 0 91% 71%;
+  --destructive-foreground: 0 0% 7%;
+  --shadcn-border: 0 0% 100% / 0.1;
+  --input: 0 0% 100% / 0.12;
+  --ring: 46 65% 52%;
+}
+
+/* Editorial Gold Wordmark Gradient & Slow Shimmer Sweep */
+.mc-brand-title {
+  color: #D4AF37;
+  background-image: linear-gradient(
+    135deg,
+    #B8902F 0%,
+    #F1D88A 35%,
+    #D4AF37 60%,
+    #F6E299 80%,
+    #B8902F 100%
+  );
+  background-size: 220% auto;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: background-position 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .mc-brand-title,
+.group:focus-visible .mc-brand-title {
+  background-position: 100% 50%;
+}
+
+@supports not (-webkit-background-clip: text) {
+  .mc-brand-title {
+    background: none;
+    color: #D4AF37;
+    -webkit-text-fill-color: #D4AF37;
+  }
+}
+
+/* Luxury Button System */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--btn);
+  color: var(--btnink);
+  border: 1px solid var(--btn);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.875rem 1.75rem;
+  border-radius: 0.5rem;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 150ms ease;
+}
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.btn-primary:disabled {
+  background-color: var(--surface-raised);
+  color: var(--text-disabled);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--accent);
+  color: #FFFFFF;
+  border: 1px solid var(--accent);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.875rem 1.75rem;
+  border-radius: 0.5rem;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 150ms ease, box-shadow 200ms ease;
+}
+.btn-accent:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  box-shadow: 0 8px 24px -6px rgba(194, 24, 91, 0.45);
+}
+.btn-accent:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.btn-accent:disabled {
+  background-color: var(--surface-raised);
+  color: var(--text-disabled);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid rgba(245, 241, 234, 0.30);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.875rem 1.75rem;
+  border-radius: 0.5rem;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 150ms ease;
+}
+:root:not([data-theme='dark']) .btn-secondary {
+  border-color: rgba(17, 17, 17, 0.30);
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-raised);
+  border-color: var(--text-primary);
+}
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.btn-secondary:disabled {
+  color: var(--text-disabled);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
